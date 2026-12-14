@@ -32,7 +32,7 @@
 - [世界规模、探索节奏与参考作品](docs/game-design.md#世界规模与探索节奏)
 - [灰石镇与首趟远征](docs/game-design.md#灰石镇与首趟远征)
 - [两次崩溃与隐藏主线](docs/game-design.md#两次崩溃与隐藏主线)
-- [人物与伙伴](docs/game-design.md#人物与伙伴) · [四维基础属性与后天特质](docs/game-design.md#基础属性与后天特质)
+- [人物与伙伴](docs/game-design.md#人物与伙伴) · [职业身份与自学](docs/game-design.md#职业身份与自学) · [四维基础属性与后天特质](docs/game-design.md#基础属性与后天特质)
 - [回合制战斗](docs/game-design.md#回合制战斗) · [角色技能与车辆改装](docs/game-design.md#角色技能与车辆改装)
 - [车队编成与共乘](docs/game-design.md#车队编成与共乘) · [车辆成长与改装](docs/game-design.md#车辆成长与改装) · [两种基地](docs/game-design.md#两种基地的分工)
 - [下一轮需要决定的事](docs/game-design.md#下一轮需要决定的事)
