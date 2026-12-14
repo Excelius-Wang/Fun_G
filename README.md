@@ -34,7 +34,7 @@
 - [两次崩溃与隐藏主线](docs/game-design.md#两次崩溃与隐藏主线)
 - [人物与伙伴](docs/game-design.md#人物与伙伴)
 - [回合制战斗](docs/game-design.md#回合制战斗) · [角色技能与车辆改装](docs/game-design.md#角色技能与车辆改装)
-- [车队编成与共乘](docs/game-design.md#车队编成与共乘) · [载具](docs/game-design.md#载具) · [两种基地](docs/game-design.md#两种基地的分工)
+- [车队编成与共乘](docs/game-design.md#车队编成与共乘) · [车辆成长与改装](docs/game-design.md#车辆成长与改装) · [两种基地](docs/game-design.md#两种基地的分工)
 - [下一轮需要决定的事](docs/game-design.md#下一轮需要决定的事)
 
 项目目前处于设计阶段。文档中的情境、数值和原型范围供讨论及验证，尚无可运行版本。
