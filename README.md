@@ -22,7 +22,7 @@
 
 ## 设计文档
 
-[《Fun_G 游戏设计纲要》](docs/game-design.md) 记录当前共识、精简建议和待定问题。以下入口按讨论主题排列。
+[《Fun_G 游戏设计纲要》](docs/game-design.md) 记录当前共识、精简建议和待定问题。遇到多个可行方案时，Codex 会按[讨论约定](AGENTS.md)逐项给出推荐和理由。
 
 最新内容以 GitHub 的 `main` 分支为准。[v0.5 离线阅读版](docs/archives/Fun_G-design-v0.5.html) 内嵌两张地图，下载后可直接用浏览器打开。它保留发布时的内容。
 
@@ -33,7 +33,7 @@
 - [灰石镇与首趟远征](docs/game-design.md#灰石镇与首趟远征)
 - [两次崩溃与隐藏主线](docs/game-design.md#两次崩溃与隐藏主线)
 - [人物与伙伴](docs/game-design.md#人物与伙伴)
-- [车队与家园](docs/game-design.md#车队与家园)
+- [车队编成与共乘](docs/game-design.md#车队编成与共乘) · [载具](docs/game-design.md#载具) · [两种基地](docs/game-design.md#两种基地的分工)
 - [下一轮需要决定的事](docs/game-design.md#下一轮需要决定的事)
 
 项目目前处于设计阶段。文档中的情境、数值和原型范围供讨论及验证，尚无可运行版本。
