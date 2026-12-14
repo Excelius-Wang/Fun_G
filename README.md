@@ -1,6 +1,6 @@
 # Fun_G
 
-[项目进度与本地管理](PROJECT.md) · [游戏设计纲要](docs/game-design.md) · [大陆地图](docs/world-map.svg) · [北岸路书](docs/north-shore.svg)
+[项目进度](PROJECT.md) · [GitHub 同步](PROJECT.md#通过-github-同步) · [游戏设计纲要](docs/game-design.md) · [大陆地图](docs/world-map.svg) · [北岸路书](docs/north-shore.svg)
 
 一款筹划中的原创 2.5D 废土角色扮演游戏，首选平台为 PC。两次文明崩溃后，人们正艰难复苏。荒野依然危险，玩家是这片废土上希望的星火。
 
@@ -23,6 +23,8 @@
 ## 设计文档
 
 [《Fun_G 游戏设计纲要》](docs/game-design.md) 记录当前共识、精简建议和待定问题。以下入口按讨论主题排列。
+
+最新内容以 GitHub 的 `main` 分支为准。[v0.5 离线阅读版](docs/archives/Fun_G-design-v0.5.html) 内嵌两张地图，下载后可直接用浏览器打开。它保留发布时的内容。
 
 - [设计原则与开发顺序](docs/game-design.md#设计原则与开发顺序)
 - [一次远征与首个原型](docs/game-design.md#一次远征与首个原型)

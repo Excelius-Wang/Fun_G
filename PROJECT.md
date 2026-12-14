@@ -14,19 +14,39 @@
 | 待讨论 | 载重、撤离与战败回收 | 用[灰石镇电机委托](docs/game-design.md#灰石镇与首趟远征)走一遍成功与失败的路径 |
 | 尚未开始 | 引擎选型与 PC 原型 | 用[首趟远征的验证目标](docs/game-design.md#怎么判断这轮原型值得继续扩展)检验方案 |
 
-## 在本地工作
+## 通过 GitHub 同步
 
-1. 解压后，在本地 Codex 或编辑器中打开包含本文件的 `Fun_G` 文件夹。保留隐藏的 `.git` 目录，其中有提交历史。无需再次初始化。
-2. 阅读和编辑 Markdown、SVG 无需游戏引擎。下载包内的 HTML 是导出时的离线快照，编辑请用 `docs/` 下的源文件。
-3. 每次确定一项设计，把结论和仍待验证的部分写入纲要，同步更新本页进度。修改涉及地图时检查相应 SVG。
-4. 用编辑器的源代码管理面板查看差异、选择文件并提交。Git 第一次提交如提示缺少身份，请设置自己的提交姓名和邮箱。
+云端和本地通过 [Excelius-Wang/Fun_G](https://github.com/Excelius-Wang/Fun_G) 的 `main` 分支交换已提交的改动。只保存文件或在本地提交，另一台电脑还看不到更新。保留 `.git` 目录，在本地 Codex 或编辑器中打开项目根目录。
 
-在装有 Git 的电脑上，可从项目根目录运行以下只读命令。
+### 首次在 Windows 上使用
 
-```sh
-git status
-git log --oneline --decorate
-git diff design-v0.5 -- docs/
+以下两种方式任选其一，需要安装 Git。
+
+**电脑上还没有项目**，在 PowerShell 中克隆到指定位置。
+
+```powershell
+git clone --branch main https://github.com/Excelius-Wang/Fun_G.git D:\Projects\Fun_G
 ```
 
-下载包的本地分支为 `main`，没有配置远程仓库。改动保存在本机，云端会话和 GitHub 不会自动收到更新。可定期在另一块磁盘备份整个文件夹，包括 `.git`。后续如启用 GitHub，先核对远程分支和仓库可见性。
+**已经解压了带 Git 历史的 v0.5 本地包**，先检查分支、工作区和远程名称。
+
+```powershell
+Set-Location D:\Projects\Fun_G
+git status --short --branch
+git remote
+```
+
+仅在当前分支为 `main`、没有未提交修改且尚无 `origin` 时执行下面三条命令。若已有同名远程仓库，先核对地址。若本地有修改，先保留并提交这些改动。
+
+```powershell
+git remote add origin https://github.com/Excelius-Wang/Fun_G.git
+git fetch origin --tags
+git branch --set-upstream-to=origin/main main
+```
+
+### 日常工作
+
+1. 开始前用 `git status` 核对当前分支和改动。在干净的 `main` 上执行 `git pull --ff-only`。
+2. 编辑 `docs/` 下的 Markdown 或 SVG 源文件。确定一项设计后，把结论和待验证部分写入纲要，同步更新本页进度。保留 [v0.5 离线快照](docs/archives/Fun_G-design-v0.5.html)。
+3. 检查差异和文档链接，选择本次改动的文件提交，执行 `git push origin main`。切换电脑时，先在新电脑上拉取。
+4. 如果分支已经分叉，先用 `git log --oneline --left-right HEAD...origin/main` 确认双方提交，再处理合并，避免强制推送覆盖另一端的工作。
