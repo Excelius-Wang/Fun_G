@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="708" viewBox="0 0 1280 708" role="img" aria-labelledby="title desc">
+  <title id="title">北岸路书 · 灰石镇到白盐港</title>
+  <desc id="desc">北岸公路经过桥下集、盐灯驿到白盐港，可到西岸货站、旧车场或盐下转运库探险。干湖床上，旧堤经双塔和搁浅拖船通往白盐港。上下两条路线都能双向通行。</desc>
+  <defs>
+    <style>
+      text{font-family:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif;fill:#223530}
+      .title{font-size:31px;font-weight:700;fill:#fff4d6}
+      .header{font-size:19px;fill:#e6d6b7}
+      .place{font-size:24px;font-weight:700;text-anchor:middle}
+      .note{font-size:18px;text-anchor:middle}
+      .end{font-size:25px;font-weight:700;fill:#fff3cf;text-anchor:middle}
+      .key{font-size:20px;fill:#fff1cf}
+    </style>
+    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.3" fill="#ac884b" opacity=".26"/></pattern>
+    <path id="salt" d="M144 560 Q230 377 405 385 Q569 423 716 354 T1150 430 L1290 610 H0Z"/>
+    <path id="road" d="M122 350 232 271 433 226 653 252 822 226 1019 262 1159 350"/>
+    <path id="lake" d="M122 350 255 450 432 500 672 500 859 478 1017 441 1159 350"/>
+    <g id="dot"><circle r="11" fill="#fff2ca" stroke="#773721" stroke-width="5"/></g>
+    <g id="risk"><path d="M0 -16 16 0 0 16 -16 0Z" fill="#b44627" stroke="#fff6d9" stroke-width="3"/></g>
+    <g id="tower"><path d="M-9 0 -4 -45H4L9 0Z" fill="#fff6da" stroke="#34403a" stroke-width="2"/><path d="M-6 -30H6M-7 -14H7" stroke="#a9462e" stroke-width="7"/><rect x="-7" y="-51" width="14" height="8" fill="#34403a"/></g>
+  </defs>
+  <rect width="1280" height="708" fill="#183739"/>
+  <text x="40" y="51" class="title">北岸路书　灰石镇 — 白盐港</text>
+  <text x="1238" y="47" text-anchor="end" class="header">旧岸大陆局部　/　路线提案　·　非等比例</text>
+  <rect y="80" width="1280" height="526" fill="#e6bc84"/>
+  <path d="M0 142 136 113 272 152 534 101 681 161 948 97 1044 149 1148 114 1280 144V80H0Z" fill="#c39d71"/>
+  <g fill="none" stroke="#a16f43" stroke-width="2" opacity=".54">
+    <path d="m427 118 25 -20 27 20m-18 -4 24 -18 30 22m-14 -6 20 -16 24 22"/>
+    <path d="M65 192q18 -9 36 0t36 0M85 206q18 -9 36 0t36 0M1084 195q18 -9 36 0t36 0M1104 209q18 -9 36 0t36 0"/>
+  </g>
+  <use href="#salt" fill="#f8e8bc"/>
+  <use href="#salt" fill="url(#dots)"/>
+  <path d="M0 543 Q211 317 407 350T779 315 Q954 265 1280 474V605H0Z" fill="#f7e7be" opacity=".34"/>
+  <use href="#road" fill="none" stroke="#fff2cf" stroke-width="14" stroke-linejoin="round"/>
+  <use href="#road" fill="none" stroke="#883f29" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M232 271V205 M433 226 498 306H575 M1019 262 975 315V364" fill="none" stroke="#71523d" stroke-width="4" stroke-dasharray="3 8" stroke-linecap="round"/>
+  <use href="#lake" fill="none" stroke="#1f6362" stroke-width="6" stroke-dasharray="14 8" stroke-linejoin="round"/>
+  <use href="#dot" x="433" y="226"/><use href="#dot" x="822" y="226"/>
+  <use href="#risk" x="232" y="205"/><use href="#risk" x="975" y="364"/>
+  <circle cx="575" cy="306" r="7" fill="#5c493a"/>
+  <g class="place">
+    <text x="232" y="151">西岸货站</text>
+    <text x="433" y="170">桥下集</text>
+    <text x="822" y="170">盐灯驿</text>
+    <text x="975" y="405">盐下转运库</text>
+    <text x="659" y="306">旧车场</text>
+    <text x="432" y="539">双塔</text>
+    <text x="859" y="525">搁浅拖船</text>
+  </g>
+  <g class="note">
+    <text x="232" y="178">电机与乘客名单</text>
+    <text x="433" y="198">修车 · 换货</text>
+    <text x="822" y="198">停驻 · 听路况</text>
+    <text x="659" y="335">追查回收车的去向</text>
+    <text x="432" y="568">航标指向堤顶</text>
+    <text x="859" y="554">从甲板看旧航道</text>
+  </g>
+  <g transform="translate(122 350)">
+    <rect x="-87" y="-28" width="174" height="56" rx="8" fill="#183739"/>
+    <text class="end" y="9">灰石镇</text>
+    <text class="note" x="-26" y="57">整备 · 交货</text>
+  </g>
+  <g transform="translate(1159 350)">
+    <rect x="-87" y="-28" width="174" height="56" rx="8" fill="#183739"/>
+    <text class="end" y="9">白盐港</text>
+    <text class="note" x="18" y="57">接单 · 读海图</text>
+  </g>
+  <use href="#tower" x="414" y="490"/><use href="#tower" x="450" y="490"/>
+  <g transform="translate(856 458) rotate(-8)" fill="#704534">
+    <path d="M-42 -11H46L31 4H-31Z M-23 -12V-28H13V-12Z M-16 -28V-39H-8V-28Z"/>
+    <path d="M-17 -20H6" fill="none" stroke="#f8e8bc" stroke-width="5"/>
+  </g>
+  <path d="M50 654h70" stroke="#edab7e" stroke-width="6"/>
+  <text x="136" y="662" class="key">北岸公路 · 有补给</text>
+  <path d="M396 654h77" stroke="#83c8b7" stroke-width="6" stroke-dasharray="14 8"/>
+  <text x="485" y="662" class="key">湖床旧堤 · 捷径</text>
+  <path d="M734 654h64" stroke="#dfccad" stroke-width="4" stroke-dasharray="3 8" stroke-linecap="round"/>
+  <text x="814" y="662" class="key">可选支路</text>
+  <use href="#risk" x="1024" y="654"/>
+  <text x="1055" y="662" class="key">高危区入口</text>
+</svg>

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1020" viewBox="0 0 1320 1020" role="img" aria-labelledby="title description">
+  <title id="title">旧岸大陆与灰石镇远征路线提案</title>
+  <desc id="description">北为极昼冻土，西为断脊高原和赤砂荒原，中央白盐盆地，东为锈河工业带和沉没都市，南为静默禁区和绿蚀森林。环湖公路串联灰石镇、白盐港、炉桥城、上层街和伞棚集。下图是灰石镇至西岸货站的两条路线。</desc>
+  <defs>
+    <path id="coast" d="M101 286 155 264 168 225 249 211 282 181 390 189 411 147 480 157 530 106 557 131 640 104 690 135 724 104 783 127 806 168 859 153 898 197 990 189 964 226 1025 255 1012 285 1122 312 1162 354 1120 371 1171 397 1119 427 1152 460 1115 482 1133 502 1101 526 1142 555 1094 591 1054 594 1011 644 1041 675 953 709 915 759 854 741 814 761 740 728 677 750 607 711 573 727 486 710 394 762 342 724 270 733 257 705 181 674 183 612 128 585 146 557 100 516 130 476 78 440 116 416 85 381 134 345Z"/>
+    <clipPath id="land"><use href="#coast"/></clipPath>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#80a49f" stroke-width="1" opacity=".26"/></pattern>
+    <pattern id="salt" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.3" fill="#b89e69"/></pattern>
+    <pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 12 12 0" stroke="#493a38" opacity=".22" stroke-width="2"/></pattern>
+    <path id="ridge" d="M0 17 14 0 30 17M19 14 32 3 49 17M10 13 14 7 18 12" stroke="#705644" stroke-width="2" fill="none"/>
+    <g id="tree" fill="none" stroke="#35574d" stroke-width="2"><path d="M0 16 8 0 16 16H0M8 16V22"/></g>
+    <g id="town"><circle r="9" fill="#fff5d6" stroke="#293532" stroke-width="4"/></g>
+    <path id="main" d="M225 395 279 424 349 430 425 471 Q504 358 561 356 Q647 337 730 403 L815 407 917 369 Q958 406 963 473 L1000 511 1082 519 Q971 578 911 578 L830 610 Q719 636 603 602 Q509 579 425 471 M917 369 851 326 837 267 779 246 630 212"/>
+    <path id="trail" d="M425 471 520 448 615 432 730 403 M425 471 422 548 361 564 330 621"/>
+    <style>
+      text{font-family:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif}
+      .region{font-size:28px;font-weight:bold;fill:#282f2a;letter-spacing:4px;text-anchor:middle}
+      .town{font-size:21px;font-weight:bold;fill:#fff6df}
+      .note{font-size:18px;fill:#ecdfc1}
+      .small{font-size:17px;fill:#a9c8bd}
+      .stop{font-size:21px;fill:#172f32;text-anchor:middle;font-weight:bold}
+    </style>
+  </defs>
+  <rect width="1320" height="1020" fill="#172f32"/>
+  <rect y="86" width="1320" height="696" fill="#21444a"/>
+  <rect y="86" width="1320" height="696" fill="url(#grid)"/>
+  <text x="42" y="56" font-size="34" font-weight="bold" fill="#fff3d7">旧岸大陆</text>
+  <text x="216" y="54" font-size="22" fill="#aecec1">商路与聚落　/　设计提案</text>
+  <text x="1278" y="52" class="note" text-anchor="end">纪年 157 年　·　设计者视图　·　非等比例</text>
+
+  <!-- 海岸、流域与地貌 -->
+  <use href="#coast" fill="none" stroke="#77a59f" opacity=".28" stroke-linejoin="round" stroke-width="28"/>
+  <use href="#coast" fill="none" stroke="#92bab1" opacity=".5" stroke-width="11"/>
+  <g clip-path="url(#land)">
+    <rect width="1320" height="780" fill="#e0ad72"/>
+    <path d="M0 140H464L404 235 418 280 332 316 290 419 313 489 290 514 280 590 102 653H0Z" fill="#bda583"/>
+    <path d="M669 166 905 99 1163 166 1241 431 1048 409 997 470 913 458 818 416 768 341Z" fill="#c58e70"/>
+    <path d="M60 547 233 520 323 551 408 531 500 620 645 667 607 790H45Z" fill="#bd9b88"/>
+    <path d="M60 547 233 520 323 551 408 531 500 620 645 667 607 790H45Z" fill="url(#hatch)"/>
+    <path d="M510 784 580 636 674 611 790 527 883 549 935 491 1025 505 1134 561 1095 768Z" fill="#8fb28b"/>
+    <path d="M1230 597 1061 605 1042 566 985 570 939 522 968 482 1002 455 990 418 1095 383 1170 402Z" fill="#9dbbb1"/>
+    <path d="M246 178 388 270 486 245 565 277 656 245 744 264 806 223 918 242 925 126 672 55 330 102Z" fill="#c6d8d2"/>
+    <path d="M488 453Q512 390 580 375T717 389Q793 404 800 475T744 558Q660 613 587 570T513 508Z" fill="#f8e8bc" stroke="#ab8056" stroke-width="3"/>
+    <path d="M504 461Q566 322 748 419Q818 526 697 565Q570 592 504 461Z" fill="url(#salt)" opacity=".46"/>
+    <path d="M520 469Q552 410 608 404M556 510Q620 575 697 539T763 451" stroke="#c5a369" stroke-width="3" fill="none"/>
+    <g fill="none" stroke="#537f80" stroke-linecap="round">
+      <path d="M792 192Q791 229 833 273T899 330Q891 372 935 381T1027 403Q1038 440 1109 435L1146 446" stroke-width="9"/>
+      <path d="M1062 432 1080 460 1126 470 M986 393 1016 367 1105 372" stroke-width="4"/>
+    </g>
+    <g opacity=".7">
+      <use href="#ridge" x="184" y="286"/><use href="#ridge" x="215" y="262"/><use href="#ridge" x="248" y="292"/>
+      <use href="#ridge" x="312" y="240"/><use href="#ridge" x="164" y="472"/><use href="#ridge" x="201" y="483"/>
+      <use href="#ridge" x="766" y="288"/><use href="#ridge" x="732" y="309"/><use href="#ridge" x="785" y="319"/>
+      <use href="#tree" x="674" y="669"/><use href="#tree" x="698" y="651"/><use href="#tree" x="700" y="685"/>
+      <use href="#tree" x="735" y="699"/><use href="#tree" x="944" y="600"/><use href="#tree" x="964" y="617"/>
+      <use href="#tree" x="983" y="597"/><use href="#tree" x="876" y="696"/><use href="#tree" x="905" y="707"/>
+      <path d="M450 297q24 -12 48 0t48 0 M422 310q24 -12 48 0t48 0 M455 324q24 -12 48 0t48 0 M437 532q24 -12 48 0" fill="none" stroke="#a57449" stroke-width="2.5"/>
+    </g>
+  </g>
+  <use href="#coast" fill="none" stroke="#f0dfb3" stroke-width="2.5"/>
+
+  <!-- 主路、支路和待考的旧航线 -->
+  <use href="#main" stroke="#fbecc9" stroke-width="10" fill="none" stroke-linejoin="round"/>
+  <use href="#main" stroke="#803e28" stroke-width="5" fill="none" stroke-linejoin="round"/>
+  <use href="#trail" stroke="#573d39" stroke-width="4.5" stroke-dasharray="11 7" fill="none"/>
+  <path d="M1096 534 Q1180 554 1268 646" fill="none" stroke="#a2d7c9" stroke-width="4" stroke-dasharray="3 9"/>
+  <text x="1247" y="676" class="note" text-anchor="end">旧航线？</text>
+  <g class="region">
+    <text x="626" y="176">极昼冻土</text>
+    <text x="225" y="357">断脊高原</text>
+    <text x="418" y="376">赤砂荒原</text>
+    <text x="656" y="493">白盐盆地</text>
+    <text x="949" y="310">锈河工业带</text>
+    <text x="1055" y="487">沉没都市</text>
+    <text x="834" y="675">绿蚀森林</text>
+    <text x="337" y="680">静默禁区</text>
+  </g>
+  <g class="town">
+    <g transform="translate(630 212)"><use href="#town"/><rect x="-103" y="-18" width="85" height="35" rx="5" fill="#263937"/><text x="-92" y="7">冬线站</text></g>
+    <g transform="translate(225 395)"><use href="#town"/><rect x="17" y="-22" width="85" height="35" rx="5" fill="#263937"/><text x="28" y="3">天梯镇</text></g>
+    <g transform="translate(425 471)"><circle r="19" fill="#ba4827" stroke="#ffe8a8" stroke-width="3"/><circle r="7" fill="#fff3d0"/><rect x="-178" y="-17" width="149" height="35" rx="5" fill="#95371e"/><text x="-166" y="8">灰石镇 · 起点</text></g>
+    <g transform="translate(730 403)"><use href="#town"/><rect x="-40" y="-53" width="85" height="35" rx="5" fill="#263937"/><text x="-29" y="-28">白盐港</text></g>
+    <g transform="translate(917 369)"><use href="#town"/><rect x="17" y="-20" width="85" height="35" rx="5" fill="#263937"/><text x="28" y="5">炉桥城</text></g>
+    <g transform="translate(1082 519)"><use href="#town"/><rect x="17" y="-14" width="85" height="35" rx="5" fill="#263937"/><text x="28" y="11">上层街</text></g>
+    <g transform="translate(830 610)"><use href="#town"/><rect x="22" y="-6" width="85" height="35" rx="5" fill="#263937"/><text x="33" y="19">伞棚集</text></g>
+    <g transform="translate(330 621)"><use href="#town"/><rect x="-101" y="-18" width="85" height="35" rx="5" fill="#263937"/><text x="-90" y="7">无声台</text></g>
+  </g>
+  <g transform="translate(1224 154)" fill="#f5e3bd">
+    <text text-anchor="middle" y="-14" font-size="22">北</text>
+    <path d="M0 0 16 52 0 40 -16 52Z"/><path d="M0 10V40L-12 47Z" fill="#21444a"/>
+  </g>
+  <path d="M48 813h62" stroke="#edb080" stroke-width="5"/>
+  <text class="note" x="125" y="820">商路</text>
+  <path d="M206 813h64" stroke="#f0d6ae" stroke-width="4" stroke-dasharray="11 7"/>
+  <text class="note" x="283" y="820">探路支线</text>
+  <path d="M393 813h64" stroke="#a2d7c9" stroke-width="4" stroke-dasharray="3 9"/>
+  <text class="note" x="472" y="820">档案线索</text>
+  <text class="small" x="1276" y="819" text-anchor="end">每区仅标一座代表聚落　/　小聚落与遗迹见局部路书</text>
+  <rect x="26" y="846" width="1268" height="151" rx="6" fill="#f1e7cf"/>
+  <text x="50" y="885" font-size="22" font-weight="bold" fill="#95371e">首趟远征</text>
+  <text x="50" y="912" font-size="16" fill="#745646">局部路线提案</text>
+  <path d="M234 922 H358 L428 883 H627 L704 922 H1210 M358 922 428 960H627L704 922" stroke="#a35030" stroke-width="4" fill="none"/>
+  <path d="M875 922H1225" stroke="#f1e7cf" stroke-width="7"/><path d="M875 922H1225" stroke="#a35030" stroke-width="4" stroke-dasharray="7 5"/>
+  <g class="stop">
+    <rect x="177" y="900" width="135" height="44" fill="#d2b581" rx="6"/><text x="245" y="930">灰石镇</text>
+    <rect x="425" y="861" width="205" height="44" fill="#e5c18f" rx="6"/><text x="527" y="891">高架桥 · 遭遇</text>
+    <rect x="425" y="938" width="205" height="44" fill="#c3cdb3" rx="6"/><text x="527" y="968">干河床 · 绕行</text>
+    <rect x="738" y="900" width="163" height="44" fill="#d2b581" rx="6"/><text x="819" y="930">西岸货站</text>
+    <rect x="1004" y="900" width="247" height="44" fill="#c3cdb3" rx="6"/><text x="1127" y="930">候车厅与二站台</text>
+  </g>
+  <text x="819" y="972" text-anchor="middle" font-size="17" fill="#745646">车行货场 · 原路撤离</text>
+  <text x="1127" y="972" text-anchor="middle" font-size="17" fill="#745646">下车后徒步搜索</text>
+</svg>
