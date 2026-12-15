@@ -22,11 +22,12 @@
 
 ## 设计文档
 
-[《Fun_G 游戏设计纲要》](docs/game-design.md) 记录当前共识、精简建议和待定问题。遇到多个可行方案时，Codex 会按[讨论约定](AGENTS.md)逐项给出推荐和理由。
+[《Fun_G 游戏设计纲要》](docs/game-design.md) 记录当前共识、建议和待定问题。讨论重要系统时，按[讨论规范](AGENTS.md#游戏设计讨论规范)查证案例、比较方案，逐项给出推荐理由和验证方法。
 
 最新内容以 GitHub 的 `main` 分支为准。[v0.5 离线阅读版](docs/archives/Fun_G-design-v0.5.html) 内嵌两张地图，下载后可直接用浏览器打开。它保留发布时的内容。
 
 - [设计原则与开发顺序](docs/game-design.md#设计原则与开发顺序) · [数值推导与验证](docs/balance.md)
+- [研究笔记 · 玩家为什么还想再出发](docs/long-term-play.md)
 - [一次远征与首个原型](docs/game-design.md#一次远征与首个原型)
 - [世界基调 · 艰难复苏与希望的星火](docs/game-design.md#艰难复苏与希望的星火)
 - [世界规模、探索节奏与参考作品](docs/game-design.md#世界规模与探索节奏)
