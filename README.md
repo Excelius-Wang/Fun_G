@@ -33,7 +33,7 @@
 - [灰石镇与首趟远征](docs/game-design.md#灰石镇与首趟远征)
 - [两次崩溃与隐藏主线](docs/game-design.md#两次崩溃与隐藏主线)
 - [人物与伙伴](docs/game-design.md#人物与伙伴) · [职业身份与自学](docs/game-design.md#职业身份与自学) · [六项专业熟练度](docs/game-design.md#专业熟练度) · [四维基础属性与后天特质](docs/game-design.md#基础属性与后天特质)
-- [技能学习与装备](docs/game-design.md#技能学习与装备) · [回合制战斗](docs/game-design.md#回合制战斗) · [技能消耗与恢复](docs/game-design.md#技能消耗与恢复) · [角色技能与车辆改装](docs/game-design.md#角色技能与车辆改装)
+- [技能学习与装备](docs/game-design.md#技能学习与装备) · [回合制战斗](docs/game-design.md#回合制战斗) · [技能消耗与恢复](docs/game-design.md#技能消耗与恢复) · [生命值、倒地与重伤](docs/game-design.md#生命值倒地与重伤) · [角色技能与车辆改装](docs/game-design.md#角色技能与车辆改装)
 - [车队编成与共乘](docs/game-design.md#车队编成与共乘) · [车辆成长与改装](docs/game-design.md#车辆成长与改装) · [两种基地](docs/game-design.md#两种基地的分工)
 - [下一轮需要决定的事](docs/game-design.md#下一轮需要决定的事)
 
