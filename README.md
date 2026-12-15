@@ -34,6 +34,7 @@
 - [两次崩溃与隐藏主线](docs/game-design.md#两次崩溃与隐藏主线)
 - [人物与伙伴](docs/game-design.md#人物与伙伴) · [职业身份与自学](docs/game-design.md#职业身份与自学) · [六项专业熟练度](docs/game-design.md#专业熟练度) · [四维基础属性与后天特质](docs/game-design.md#基础属性与后天特质)
 - [技能学习与装备](docs/game-design.md#技能学习与装备) · [回合制战斗](docs/game-design.md#回合制战斗) · [技能消耗与恢复](docs/game-design.md#技能消耗与恢复) · [角色技能与车辆改装](docs/game-design.md#角色技能与车辆改装)
+- [战斗节奏与 Boss 分级](docs/game-design.md#战斗节奏与-boss-分级) · [弱敌快速处理](docs/game-design.md#弱敌快速处理) · [战斗用时试算](docs/balance.md#战斗用时试算)
 - [伤害属性与异常状态](docs/game-design.md#伤害属性与异常状态) · [废土生物与机械图鉴](docs/game-design.md#废土生物与机械图鉴) · [命中、闪避与暴击](docs/game-design.md#命中闪避与暴击)
 - [生命值、倒地与重伤](docs/game-design.md#生命值倒地与重伤) · [医疗、救援与重伤恢复](docs/game-design.md#医疗救援与重伤恢复) · [伤员运输与外部救援](docs/game-design.md#伤员运输与外部救援)
 - [车队编成与共乘](docs/game-design.md#车队编成与共乘) · [车辆成长与改装](docs/game-design.md#车辆成长与改装) · [两种基地](docs/game-design.md#两种基地的分工)
