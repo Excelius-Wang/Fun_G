@@ -26,7 +26,7 @@
 
 最新内容以 GitHub 的 `main` 分支为准。[v0.5 离线阅读版](docs/archives/Fun_G-design-v0.5.html) 内嵌两张地图，下载后可直接用浏览器打开。它保留发布时的内容。
 
-- [设计原则与开发顺序](docs/game-design.md#设计原则与开发顺序)
+- [设计原则与开发顺序](docs/game-design.md#设计原则与开发顺序) · [数值推导与验证](docs/balance.md)
 - [一次远征与首个原型](docs/game-design.md#一次远征与首个原型)
 - [世界基调 · 艰难复苏与希望的星火](docs/game-design.md#艰难复苏与希望的星火)
 - [世界规模、探索节奏与参考作品](docs/game-design.md#世界规模与探索节奏)
@@ -34,6 +34,7 @@
 - [两次崩溃与隐藏主线](docs/game-design.md#两次崩溃与隐藏主线)
 - [人物与伙伴](docs/game-design.md#人物与伙伴) · [职业身份与自学](docs/game-design.md#职业身份与自学) · [六项专业熟练度](docs/game-design.md#专业熟练度) · [四维基础属性与后天特质](docs/game-design.md#基础属性与后天特质)
 - [技能学习与装备](docs/game-design.md#技能学习与装备) · [回合制战斗](docs/game-design.md#回合制战斗) · [技能消耗与恢复](docs/game-design.md#技能消耗与恢复) · [角色技能与车辆改装](docs/game-design.md#角色技能与车辆改装)
+- [伤害属性与异常状态](docs/game-design.md#伤害属性与异常状态) · [废土生物与机械图鉴](docs/game-design.md#废土生物与机械图鉴) · [命中、闪避与暴击](docs/game-design.md#命中闪避与暴击)
 - [生命值、倒地与重伤](docs/game-design.md#生命值倒地与重伤) · [医疗、救援与重伤恢复](docs/game-design.md#医疗救援与重伤恢复) · [伤员运输与外部救援](docs/game-design.md#伤员运输与外部救援)
 - [车队编成与共乘](docs/game-design.md#车队编成与共乘) · [车辆成长与改装](docs/game-design.md#车辆成长与改装) · [两种基地](docs/game-design.md#两种基地的分工)
 - [下一轮需要决定的事](docs/game-design.md#下一轮需要决定的事)
