@@ -38,7 +38,7 @@
 - [人物与伙伴](docs/game-design.md#人物与伙伴) · [职业身份与自学](docs/game-design.md#职业身份与自学) · [六项专业熟练度](docs/game-design.md#专业熟练度) · [四维基础属性与后天特质](docs/game-design.md#基础属性与后天特质)
 - [人物防御与装备](docs/game-design.md#人物防御与装备) · [装备的四种乐趣](docs/game-design.md#装备的四种乐趣) · [独特装备与随机生成装备](docs/game-design.md#独特装备与随机生成装备) · [装备部位方案](docs/game-design.md#装备部位方案) · [人物防御试算](docs/balance.md#人物防御试算)
 - [装备品质、稀有度与等级的共识](docs/game-design.md#装备品质稀有度与等级) · [装备外观与功能改造](docs/game-design.md#装备外观与功能改造) · [地区装备改造文化](docs/game-design.md#地区装备改造文化)
-- [人物装备词条与随机生成研究](docs/equipment-affixes.md) · [西岸货站的配装选择](docs/equipment-affixes.md#西岸货站的配装选择) · [指定词条组合的获取试算](docs/equipment-affixes.md#多等一条指定词条要付出什么)
+- [装备词条与随机生成](docs/game-design.md#装备词条与随机生成) · [词条研究笔记](docs/equipment-affixes.md) · [西岸货站的配装选择](docs/equipment-affixes.md#西岸货站的配装选择) · [指定词条组合的获取试算](docs/equipment-affixes.md#多等一条指定词条要付出什么)
 - [装备制作与地方手艺](docs/game-design.md#装备制作与地方手艺) · [打造、培养和委托研究](docs/equipment-crafting.md)
 - [技能学习与装备](docs/game-design.md#技能学习与装备) · [回合制战斗](docs/game-design.md#回合制战斗) · [技能消耗与恢复](docs/game-design.md#技能消耗与恢复) · [角色技能与车辆改装](docs/game-design.md#角色技能与车辆改装)
 - [战斗节奏与 Boss 分级](docs/game-design.md#战斗节奏与-boss-分级) · [弱敌快速处理](docs/game-design.md#弱敌快速处理) · [战斗用时试算](docs/balance.md#战斗用时试算)
