@@ -29,7 +29,7 @@
 最新内容以 GitHub 的 `main` 分支为准。[v0.5 离线阅读版](docs/archives/Fun_G-design-v0.5.html) 内嵌两张地图，下载后可直接用浏览器打开。它保留发布时的内容。
 
 - [设计原则与开发顺序](docs/game-design.md#设计原则与开发顺序) · [数值推导与验证](docs/balance.md)
-- [研究笔记 · 玩家为什么还想再出发](docs/long-term-play.md) · [废土人生与远征收获](docs/expedition-rewards.md)
+- [研究笔记 · 玩家为什么还想再出发](docs/long-term-play.md) · [废土人生与远征收获](docs/expedition-rewards.md) · [人物装备与战利品](docs/gear-and-loot.md)
 - [一次远征与首个原型](docs/game-design.md#一次远征与首个原型) · [远征中的 Roguelike 元素](docs/game-design.md#远征中的随机性与物品组合) · [永久性遗迹与特殊高危区域](docs/game-design.md#永久性遗迹与可反复挑战的高危区域)
 - [世界基调 · 艰难复苏与希望的星火](docs/game-design.md#艰难复苏与希望的星火)
 - [世界规模、探索节奏与参考作品](docs/game-design.md#世界规模与探索节奏)
