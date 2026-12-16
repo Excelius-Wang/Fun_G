@@ -116,6 +116,8 @@ func start(reload_game: bool):
 		for i in 90:
 			if yard.sim.person.y <= 1.3:
 				break
+			if not Input.is_physical_key_pressed(KEY_W):
+				send(KEY_W, true)
 			await wait_frames(1)
 		check(not yard.sim.running and yard.sim.person.y <= 1.3, "walk to pavement")
 		send(KEY_W, false)
