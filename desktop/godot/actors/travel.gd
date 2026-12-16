@@ -12,13 +12,17 @@ const FOOT_RADIUS := .34
 const SEAT_GAP := FOOT_RADIUS + .38
 const TURN_SAMPLE := PI / 90.
 const WALL_SKIN := .002
-# Handling trial. Keep the old cruise speed as the comparison baseline.
-const CRUISE := 7.3
+# Town trial on the 23.45 m garage-to-station route. Keep the old quick
+# walk, aim for a four-second run and a drive under 60% of the run time.
+const FOOT_SPEED := 3.65
+const RUN_SPEED := 5.84
+const CRUISE := 10.95
+# Preserve the established acceleration, tight turns and parking controls.
+const MANEUVER_SPEED := 7.3
 const TURN_TIME := .25
 const TURN_RATE := PI / TURN_TIME
-const ACCEL := CRUISE / .28
+const ACCEL := MANEUVER_SPEED / .28
 const FINE_SPEED := 2.4
-const FOOT_SPEED := 2.52
 const SWEEP_STEP := PI / 24.
 const SWEEP_PAD := AXLE * SWEEP_STEP * .5
 const DECK_Y := sin(deg_to_rad(Map.PITCH))
@@ -29,6 +33,7 @@ var angle := 0.
 var speed := 0.
 var aboard := false
 var walking := Vector2.ZERO
+var running := false
 var blocked := false
 var backing := false
 var motion := Vector2.ZERO
@@ -83,7 +88,7 @@ func switch_seat() -> bool:
 		if not near():
 			return false
 		aboard = true
-		walking = Vector2.ZERO
+		stop_on_foot()
 		return true
 	if absf(speed) > .7 or pivoting:
 		return false
@@ -120,18 +125,24 @@ func clear_arc(to: float, at: Vector2 = car) -> bool:
 	return true
 
 
-func advance(axis: Vector2, brake: bool, dt: float, precision := false):
+func stop_on_foot():
+	walking = Vector2.ZERO
+	running = false
+
+
+func advance(axis: Vector2, brake: bool, dt: float, shift := false):
 	if dt <= 0.:
 		return
 	blocked = false
 	var intent := Vector2(axis.x, axis.y / DECK_Y).normalized()
 	if not aboard:
 		var prev := person
-		var step := intent * dt * (3.65 if precision else FOOT_SPEED)
+		var step := intent * dt * (RUN_SPEED if shift else FOOT_SPEED)
 		for delta in [Vector2(step.x, 0), Vector2(0, step.y)]:
 			if safe_on_foot(person + delta):
 				person += delta
 		walking = (person - prev) / dt
+		running = shift and not walking.is_zero_approx()
 		return
 	if brake:
 		halt()
@@ -145,7 +156,7 @@ func advance(axis: Vector2, brake: bool, dt: float, precision := false):
 		elif pivoting:
 			finish_turn(dt)
 		return
-	drive_car(intent, dt, precision)
+	_drive_car(intent, dt, shift)
 
 
 # Move the centre only as far as needed to keep both ends clear of the wall.
@@ -207,7 +218,8 @@ func plan_turn(target: float, intent: Vector2) -> bool:
 
 func turn_at_wall(intent: Vector2, dt: float, precision: bool):
 	# Cap wheel-end travel by the requested street speed even on a slow frame.
-	var yaw := rotate_toward(angle, pivot_target, dt * (FINE_SPEED if precision else CRUISE) / AXLE)
+	var cap := FINE_SPEED if precision else MANEUVER_SPEED
+	var yaw := rotate_toward(angle, pivot_target, dt * cap / AXLE)
 	var next := corner_path(yaw, intent)
 	if not next.is_finite():
 		halt()
@@ -217,7 +229,7 @@ func turn_at_wall(intent: Vector2, dt: float, precision: bool):
 	# the remaining sweep at that position before committing the movement.
 	var shift := next - car
 	var lateral := shift - intent * shift.dot(intent)
-	var limit := minf(FINE_SPEED if precision else CRUISE, absf(speed) + ACCEL * dt) * dt
+	var limit := minf(cap, absf(speed) + ACCEL * dt) * dt
 	var available := sqrt(maxf(0., limit * limit - lateral.length_squared()))
 	var dest := next + intent * maxf(0., available - shift.dot(intent))
 	if fits(dest, yaw) and corner_path(pivot_target, intent, dest, yaw).is_finite():
@@ -310,13 +322,24 @@ func take_step(delta: Vector2, dt: float) -> bool:
 	return true
 
 
-func drive_car(intent: Vector2, dt: float, precision: bool):
+func _drive_car(intent: Vector2, dt: float, precision: bool):
 	intent = slide_axis(intent)
 	var correction := Vector2.ZERO
 	if not precision and (intent.x == 0. or intent.y == 0.):
 		correction = opening(intent)
 	var target := -intent.angle()
-	var magnitude := minf(FINE_SPEED if precision else CRUISE, absf(speed) + ACCEL * dt)
+	# Reserve cruise for open road. On a bend, while reversing, or without
+	# enough room to step out on both sides, keep the original handling.
+	var cap := MANEUVER_SPEED
+	if precision:
+		cap = FINE_SPEED
+	elif (
+		correction.is_zero_approx()
+		and absf(angle_difference(angle, target)) < .001
+		and fits(car, angle, SEAT_GAP)
+	):
+		cap = CRUISE
+	var magnitude := minf(cap, absf(speed) + ACCEL * dt)
 	var distance := magnitude * dt
 	# If the tail is still between the rails, advance along them until the
 	# turn actually fits. Releasing the key cancels this on the next frame.

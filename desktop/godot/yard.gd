@@ -257,7 +257,7 @@ func _process(dt: float):
 			replay.mode.is_empty() and Input.is_physical_key_pressed(KEY_SHIFT)
 		)
 	elif not sim.aboard:
-		sim.walking = Vector2.ZERO
+		sim.stop_on_foot()
 	var town_dt := d if book.mode in ["", "talk"] else 0.
 	stage.in_dialogue = book.mode == "talk"
 	if stage.in_dialogue:

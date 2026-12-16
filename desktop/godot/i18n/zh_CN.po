@@ -253,7 +253,7 @@ msgid "hud.talk"
 msgstr "空格  和 {person} 交谈"
 
 msgid "hud.move"
-msgstr "W A S D  行走     Shift  快走"
+msgstr "W A S D  行走     按住 Shift 奔跑"
 
 msgid "hud.car"
 msgstr "E  上车"

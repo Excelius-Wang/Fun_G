@@ -48,16 +48,31 @@ func capture(filename: String):
 
 func walk(key: Key, x: float):
 	var east := key == KEY_D
+	var start_x: float = yard.sim.person.x
+	var ticks := 0
 	send(KEY_SHIFT, true)
 	send(key, true)
 	for i in 540:
 		if yard.sim.person.x >= x if east else yard.sim.person.x <= x:
 			break
+		# Reassert held keys after a window focus change, as in corner_review.
+		for held in [KEY_SHIFT, key]:
+			if not Input.is_physical_key_pressed(held):
+				send(held, true)
 		await wait_frames(1)
+		ticks += 1
+		if ticks == 6:
+			check(
+				yard.sim.running and yard.stage.walker.texture in yard.stage.walker.run_frames,
+				"run animation"
+			)
+	print("Shift route ", start_x, " to ", x, " frames=", ticks)
 	send(key, false)
 	send(KEY_SHIFT, false)
+	var stopped: Vector2 = yard.sim.person
 	await wait_frames(10)
-	check(absf(yard.sim.person.x - x) < .12, "walk")
+	check(not yard.sim.running and yard.sim.person == stopped, "stop on release")
+	check(absf(yard.sim.person.x - x) < .12, "run")
 
 
 func meet(job: String):
@@ -97,7 +112,12 @@ func start(reload_game: bool):
 	else:
 		await capture("start")
 		send(KEY_W, true)
-		await wait_frames(56)
+		# Stop on the pavement in front of the parked truck.
+		for i in 90:
+			if yard.sim.person.y <= 1.3:
+				break
+			await wait_frames(1)
+		check(not yard.sim.running and yard.sim.person.y <= 1.3, "walk to pavement")
 		send(KEY_W, false)
 		await walk(KEY_A, -6.)
 		await meet("garage")

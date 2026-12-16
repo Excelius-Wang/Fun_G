@@ -81,6 +81,7 @@ func _ready():
 	plants = Meadow.plant(self, Travel.WATER, Travel.RADII)
 	truck.scale = Vector3.ONE * Travel.BODY_SCALE
 	add_child(truck)
+	walker.can_run = true
 	add_child(walker)
 	plants.set_shader_parameter("vehicle_scale", Travel.BODY_SCALE)
 	var pebbles := Parts.new()
@@ -187,7 +188,7 @@ func sync(m: Travel, dt: float, px: float):
 	# plane towards the lens without moving its footprint on screen.
 	walker.position = Vector3(m.person.x, .05, m.person.y) + cam.basis.z * .87
 	walker.visible = not m.aboard
-	walker.tick(m.walking, dt)
+	walker.tick(m.walking, dt, m.running)
 	plants.set_shader_parameter("walker", m.person if not m.aboard else Vector2(99, 99))
 	plants.set_shader_parameter("truck", m.car)
 	plants.set_shader_parameter("angle", m.angle)

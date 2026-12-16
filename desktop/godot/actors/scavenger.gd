@@ -28,8 +28,12 @@ const Map = preload("res://world/streets.gd")
 const CELL_H = 84
 const PIXELS_PER_UNIT := 40.
 const CYCLE_METRES := 1.68
+const RUN_CYCLE_METRES := CYCLE_METRES * 1.5
 const POSES := 20
 const CONTACT := .45
+# A foot crosses roughly the same distance under the hip during stance.
+# The remaining frames allow both feet to leave the road.
+const RUN_CONTACT := CONTACT * CYCLE_METRES / RUN_CYCLE_METRES
 var c
 var mid: Vector2
 var side: float
@@ -39,6 +43,7 @@ var lift: float
 var lean: float
 var breeze: float
 var moving: bool
+var running: bool
 var phase: float
 var stride_px: float
 var body_shift: float
@@ -74,19 +79,27 @@ func limb(a: Vector2, b: Vector2, thigh: float, cuff: float, color: Color):
 # travels backwards by exactly the distance the body moved in the world.
 func leg(signum: float):
 	var t := fposmod(phase / TAU + (.5 if signum < 0. else 0.), 1.)
-	var planted := t < CONTACT
-	var u := clampf((t - CONTACT) / (1. - CONTACT), 0., 1.)
-	var step := .5 * CONTACT - t if planted else CONTACT * (smoothstep(0., 1., u) - .5)
+	var contact := RUN_CONTACT if running else CONTACT
+	var planted := t < contact
+	var u := clampf((t - contact) / (1. - contact), 0., 1.)
+	var step := .5 * contact - t if planted else contact * (smoothstep(0., 1., u) - .5)
 	var swing := sin(PI * u) if moving else 0.
 	var travel := step * stride_px if moving else -signum * 2.3
+	var heel_lift := 5. * swing
+	if running:
+		# Fold the heel back first, then swing the knee through before landing.
+		travel -= 6. * swing * (1. - u)
+		heel_lift += 14. * swing * (1. - u)
 	var width := 4.4 * (1. - .72 * side)
 	var hip := Vector2(32. + signum * width + body_shift, mid.y + 19.)
 	var near := signum > 0.
 	var ground := Vector2(
 		32. + signum * width + travel * side_ground,
-		64. + travel * depth_ground - 5. * swing + signum * 1.65 * side
+		64. + travel * depth_ground - heel_lift + signum * 1.65 * side
 	)
 	var knee := hip.lerp(ground, .5) + Vector2(side * (2.3 + 5.2 * swing), -1.7 * swing)
+	if running:
+		knee += Vector2(side * 4., -4. * u) * swing
 	var trouser := KNEE if near else FOLD
 	limb(hip, knee, 4.35, 3.18, trouser)
 	limb(knee, ground - Vector2(0, 2), 3.25, 2.19, HEM)
@@ -115,6 +128,9 @@ func arm(signum: float):
 		+ Vector2(signum * (2.4 - side) + side * (swing * 4. - 2.4), 8.7 + swing * (1. - side))
 	)
 	var palm := elbow + Vector2(side * (3.7 + swing * 4.4), 6.8 - maxf(0., swing) * 3.2)
+	if running:
+		elbow = shoulder + Vector2(signum * 2. + side * (swing * 7. - 3.), 7. - 2. * absf(swing))
+		palm = elbow + Vector2(side * 6. - signum * 3.5, 1. - swing * 6.)
 	var key := signum > 0.
 	limb(shoulder, elbow, 3.83, 2.78, COAT if key else FOLD)
 	c.oval(elbow, 3., 3., FOLD)
@@ -129,6 +145,8 @@ func arm(signum: float):
 
 func coat():
 	var wind := Vector2(-2. * side - absf(sway) * 2.8, sin(phase - .74) * 1.4)
+	if running:
+		wind += Vector2(-4. * side, -3.)
 	shape(
 		[
 			Vector2(-7, 0),
@@ -318,6 +336,8 @@ func scarf():
 	for j in range(1, 19):
 		var t := float(j) / 18.
 		var y := t * (3.5 if moving else 6.) + (1.6 + absf(sway)) * sin(t * 6. - breeze) * t
+		if running:
+			y -= t * (7. + sin(phase * 2. - t * 3.) * 2.)
 		var p := mid + Vector2(-4. - t * (24. if moving else 17.), y)
 		c.line(last + Vector2.DOWN, p + Vector2.DOWN, RUST, 4 if j < 15 else 2)
 		c.line(last, p, RED, 3 if j < 15 else 1)
@@ -327,7 +347,7 @@ func scarf():
 		last = p
 
 
-func draw_pose(dir: int, frame: int, walk: bool) -> ImageTexture:
+func draw_pose(dir: int, frame: int, walk: bool, run := false) -> ImageTexture:
 	c = Ink.new(64, CELL_H)
 	var pitch := sin(deg_to_rad(Map.PITCH))
 	var diagonal := Vector2(pitch, 1.).normalized()
@@ -336,14 +356,19 @@ func draw_pose(dir: int, frame: int, walk: bool) -> ImageTexture:
 	side = [0., .64, 1., .64, 0.][dir]
 	back = dir >= 3
 	moving = walk
+	running = run
 	phase = TAU * frame / POSES
-	stride_px = PIXELS_PER_UNIT * CYCLE_METRES
+	stride_px = PIXELS_PER_UNIT * (RUN_CYCLE_METRES if running else CYCLE_METRES)
 	breeze = phase
 	sway = cos(phase - .12) if walk else -.13
 	lift = sin(phase - .32) if walk else 0.
 	lean = side * 2. if walk else 0.
 	body_shift = (1. - side) * sin(phase) * 1.23 if walk else 0.
 	var bob := 1.25 * cos(phase * 2. - .61) if walk else sin(phase) * .6
+	if running:
+		sway = cos(phase + PI * (.5 - RUN_CONTACT))
+		lean = side * 4.
+		bob = 2.4 * cos(phase * 2. - TAU * RUN_CONTACT)
 	mid = Vector2(32. + roundf(lean + body_shift), 20. + roundf(bob))
 	scarf()
 	leg(-1)
@@ -352,5 +377,7 @@ func draw_pose(dir: int, frame: int, walk: bool) -> ImageTexture:
 	coat()
 	satchel()
 	arm(1)
+	if running:
+		mid.x += roundf(side * 2.)
 	face()
 	return c.texture()

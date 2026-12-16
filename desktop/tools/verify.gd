@@ -50,6 +50,67 @@ func test_people():
 	expect(sim.switch_seat() and sim.person.y < sim.car.y, "Exit opposite blocked door")
 
 
+func test_running(hz: int):
+	var dt := 1. / hz
+	var start := Vector2(-6., 1.27)
+	var sim := Travel.new()
+	sim.person = start
+	var frames := 0
+	while sim.person.x < 17.45 and frames < 10 * hz:
+		sim.advance(Vector2.RIGHT, false, dt, true)
+		frames += 1
+	var expected := (17.45 - start.x) / Travel.RUN_SPEED
+	expect(sim.running and absf(frames * dt - expected) <= dt, "Run to water station")
+	var stopped := sim.person
+	sim.advance(Vector2.ZERO, false, dt, true)
+	expect(not sim.running and sim.person == stopped, "No drift with Shift held")
+	sim.person = start
+	for i in hz:
+		sim.advance(Vector2.ONE, false, dt, true)
+	expect(absf(sim.person.distance_to(start) - Travel.RUN_SPEED) < .001, "No diagonal bonus")
+	sim.advance(Vector2.LEFT, false, dt)
+	expect(
+		not sim.running and absf(sim.walking.length() - Travel.FOOT_SPEED) < .001, "Ease to walk"
+	)
+	sim = Travel.new()
+	for i in hz:
+		sim.advance(Vector2.RIGHT, false, dt, true)
+	expect(sim.safe_on_foot(sim.person) and not sim.running and sim.near(), "Stop against car")
+	sim.advance(Vector2.LEFT, false, dt, true)
+	expect(sim.running and sim.switch_seat() and not sim.running, "Board from run")
+	sim.advance(Vector2.RIGHT, false, dt, true)
+	expect(sim.aboard and sim.speed <= Travel.FINE_SPEED, "Shift still slows the car")
+
+
+func test_street_pace(hz: int):
+	# Same straight lane and finish line. The vehicle starts parked and has
+	# to accelerate. Move the parked car out of the way on both foot trials.
+	var ticks := {}
+	for mode in ["walk", "run", "car"]:
+		var sim := Travel.new()
+		sim.aboard = mode == "car"
+		sim.person = Vector2(-6., 3.12)
+		sim.car = sim.person if sim.aboard else Vector2(-13., 3.12)
+		for i in 10 * hz:
+			sim.advance(Vector2.RIGHT, false, 1. / hz, mode == "run")
+			if (sim.car.x if sim.aboard else sim.person.x) >= 17.45:
+				ticks[mode] = i + 1
+				break
+	expect(ticks.size() == 3, "All modes reach the station")
+	if ticks.size() != 3:
+		return
+	print("Street ", hz, " Hz ticks ", ticks)
+	expect(ticks.run < ticks.walk and ticks.car <= ticks.run * .6, "Street travel time hierarchy")
+	var m := spawn(Vector2(Streets.GAP, 12.), -PI * .5)
+	m.speed = Travel.CRUISE
+	m.advance(Vector2.DOWN, false, 1. / hz)
+	expect(m.speed <= Travel.MANEUVER_SPEED + .001, "Return to maneuver speed in salt lane")
+	m = spawn(Vector2(0., 3.12), 0.)
+	m.speed = Travel.CRUISE
+	m.advance(Vector2.DOWN, false, 1. / hz)
+	expect(m.speed <= Travel.MANEUVER_SPEED + .001, "Return to maneuver speed when turning")
+
+
 func test_handling(hz: int):
 	var d := 1. / hz
 	var sim := Travel.new()
@@ -257,6 +318,8 @@ func test_route():
 func _init():
 	test_people()
 	for hz in [30, 60, 120]:
+		test_running(hz)
+		test_street_pace(hz)
 		test_handling(hz)
 		test_wall(hz)
 	test_overlap()
