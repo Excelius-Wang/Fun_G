@@ -12,17 +12,7 @@ const WATER := Vector2(6.65, 3.47)
 const RADII := Vector2(2.48, 1.03)
 # id, frontage centre, length, depth, eaves, wall, trim, place, notice
 const HOUSES := [
-	[
-		"west",
-		Vector2(-34, -.54),
-		10.4,
-		5.6,
-		3.5,
-		"9a6550",
-		"634045",
-		"西口客栈",
-		"北面的旧桥断了。住店的司机把钥匙挂在灶边。"
-	],
+	["west", Vector2(-34, -.54), 10.4, 5.6, 3.5, "9a6550", "634045", "place.west", "notice.west"],
 	[
 		"market",
 		Vector2(-16.85, -1.04),
@@ -31,20 +21,10 @@ const HOUSES := [
 		3.06,
 		"8e523c",
 		"b85c39",
-		"拆车行",
-		"架上还有一扇印着西岸货站徽记的旧车门。"
+		"place.market",
+		"notice.market"
 	],
-	[
-		"tea",
-		Vector2(4.66, -.21),
-		6.23,
-		3.46,
-		2.34,
-		"37615c",
-		"cc6336",
-		"末班车面摊",
-		"老板留了两只搪瓷碗，等从白盐港回来的夜班司机。"
-	],
+	["tea", Vector2(4.66, -.21), 6.23, 3.46, 2.34, "37615c", "cc6336", "place.tea", "notice.tea"],
 	[
 		"water",
 		Vector2(17.98, -.72),
@@ -53,8 +33,8 @@ const HOUSES := [
 		3.07,
 		"437479",
 		"427983",
-		"配水站",
-		"旧水厂剩下两根柱子。镇民把新水管固定在上面，给南街送水。"
+		"place.water",
+		"notice.water"
 	],
 	[
 		"freight",
@@ -64,8 +44,8 @@ const HOUSES := [
 		4.29,
 		"715052",
 		"be843f",
-		"东货栈",
-		"路报写着「湖床回潮，空车也走高处」。"
+		"place.freight",
+		"notice.freight"
 	],
 	[
 		"clinic",
@@ -75,8 +55,8 @@ const HOUSES := [
 		3.03,
 		"c49062",
 		"548276",
-		"南街诊所",
-		"药柜上压着一张手写的值班表，红字是今晚出诊的人。"
+		"place.clinic",
+		"notice.clinic"
 	],
 	[
 		"mill",
@@ -86,8 +66,8 @@ const HOUSES := [
 		3.12,
 		"576362",
 		"995045",
-		"制盐工坊",
-		"梁上挂着一排旧船桨，已经磨成翻盐用的木耙。"
+		"place.mill",
+		"notice.mill"
 	],
 	[
 		"mail",
@@ -97,8 +77,8 @@ const HOUSES := [
 		2.96,
 		"81644a",
 		"b45e34",
-		"旧邮站",
-		"信件夹在晾衣绳上。风一吹，就能听见纸片拍打的声音。"
+		"place.mail",
+		"notice.mail"
 	],
 ]
 const EXTRAS := [
@@ -139,7 +119,7 @@ static func roadway(x: float, z: float) -> bool:
 
 static func place(pos: Vector2) -> Array:
 	if absf(pos.x + 6.55) < 4.6 and pos.y < 2.1:
-		return ["灰石修理铺", "屋檐上有三种漆色。师傅说，最老的一片来自他父亲那条船。"]
+		return ["place.garage", "notice.garage"]
 	for h in HOUSES:
 		if absf(pos.x - h[1].x) < h[2] * .5 and pos.y > h[1].y and pos.y < h[1].y + 2.42:
 			return [h[7], h[8]]

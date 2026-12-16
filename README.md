@@ -6,7 +6,9 @@
 
 > [近处有人间烟火，远处有文明遗迹，天地之间留有想象](docs/game-design.md#美术方向与世界观)
 
-[灰石镇回潮 v0.5 · 运行与操作](desktop/README.md) · [实机截图](desktop/previews/brine/fine.png) · [Godot 工程](desktop/godot/project.godot)
+[灰石镇 · 两只碗 v0.6 · 运行与操作](desktop/README.md) · [实机截图](desktop/previews/people/xu.png) · [Godot 工程](desktop/godot/project.godot)
+
+首趟远征用 Godot 开发。目前可以在镇里帮梁师傅取张拓印，顺路看看面摊那两只碗是给谁留的。按 J 翻手记，按 I 切换简体中文和英文。镇外的西岸货站还没开放。
 
 **在这片废土上，成为什么样的人、做哪些事、过怎样的一生，都由你自己选。**
 

@@ -1,0 +1,358 @@
+msgid ""
+msgstr ""
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "name.liang"
+msgstr "梁师傅"
+
+msgid "place.garage"
+msgstr "灰石修理铺"
+
+msgid "name.xu"
+msgstr "许嫂"
+
+msgid "place.tea"
+msgstr "末班车面摊"
+
+msgid "name.lu"
+msgstr "阿芦"
+
+msgid "place.water"
+msgstr "配水站"
+
+msgid "option.leave"
+msgstr "那先这样，回见。"
+
+msgid "liang.ask"
+msgstr "配水站坏了台泵。电机上那行小字，阿芦给拓下来了。\n你瞧我这一手油……能帮我把那张纸取来吗？"
+
+msgid "option.accept"
+msgstr "行，我去拿。"
+
+msgid "option.later"
+msgstr "我先随便转转。"
+
+msgid "liang.wait"
+msgstr "拓印拿到没？不急，我先把这几颗锈螺母松一松。"
+
+msgid "liang.return"
+msgstr "拿回来了？先别递我手里。喏，桌角那块儿干净。"
+
+msgid "option.file"
+msgstr "把拓印摊在桌角。"
+
+msgid "option.wait"
+msgstr "我先收着，等会儿给。"
+
+msgid "liang.done"
+msgstr "型号抄好了。等能出趟门了，咱去西岸货站打听打听。"
+
+msgid "lu.idle"
+msgstr "一台泵歇了，另一台还顶着。好在今晚水车照来。\n你从修理铺那边来？梁师傅刚还在找人帮忙呢。"
+
+msgid "lu.offer"
+msgstr "给，刚晾干。今晚水车来得晚，那俩卸完水还得赶路。\n你要路过面摊，顺嘴跟许嫂说声，别白等。"
+
+msgid "option.take"
+msgstr "接过拓印。"
+
+msgid "option.comeback"
+msgstr "我待会儿再来拿。"
+
+msgid "lu.receive"
+msgstr "许嫂还真给拌了两份？搁我这儿吧。等卸完水，我给他俩递进驾驶室。"
+
+msgid "option.deliver"
+msgstr "把两份干拌面交给阿芦。"
+
+msgid "lu.delivered"
+msgstr "饭盒搁桌上了，车一到我就给他俩。明早下班，正好顺路还给许嫂。"
+
+msgid "lu.lamp"
+msgstr "许嫂真留灯了？那太好了，等卸完水，我让他俩绕过去吃口热的。"
+
+msgid "lu.message"
+msgstr "我得去接管子了。你要是往面摊走，记得跟许嫂说一声。"
+
+msgid "xu.ask"
+msgstr "水车又晚点啊？那俩人，忙起来能拿凉水当晚饭。\n要不我留盏灯？你要还回配水站，我拌两份干面，你给捎去？"
+
+msgid "option.lamp"
+msgstr "留盏灯吧，等他们来吃。"
+
+msgid "option.pack"
+msgstr "拌两份吧，我带给阿芦。"
+
+msgid "option.think"
+msgstr "我再想想，待会儿说。"
+
+msgid "xu.carrying"
+msgstr "葱多的那份，盖上我系了根绳。别给晃散了。"
+
+msgid "xu.lamp"
+msgstr "灯挂外头了。汤先温着，等车停稳了再煮，面才筋道。"
+
+msgid "xu.delivered"
+msgstr "阿芦收着了？那就好。明早等他来还饭盒，我得看看谁又把葱剩下了。"
+
+msgid "xu.idle"
+msgstr "那两只蓝边碗有人了。跑白盐港的，一人一只。\n一个要多搁葱，一个见了葱就挑我桌上。"
+
+msgid "reply.accept"
+msgstr "谢了。见着阿芦，提我老梁就行，他知道是哪张。"
+
+msgid "reply.take"
+msgstr "得，腾出手来了。我去接管子。"
+
+msgid "reply.file"
+msgstr "这下看清了。西岸货站以前收过这款电机。\n挪挪手，容我把型号抄下来。"
+
+msgid "reply.lamp"
+msgstr "成。我去挂灯。人到了我再下面。"
+
+msgid "reply.pack"
+msgstr "提稳点，底下烫。明早我找阿芦收饭盒。"
+
+msgid "reply.deliver"
+msgstr "还热乎着呢！哎，哪份不搁葱的？我得掀开瞧瞧。"
+
+msgid "task.start"
+msgstr "去修理铺找梁师傅"
+
+msgid "task.asked"
+msgstr "向配水站的阿芦取拓印"
+
+msgid "task.rubbing"
+msgstr "把拓印交给梁师傅"
+
+msgid "task.filed"
+msgstr "型号已记下 · 暂未开放出镇"
+
+msgid "supper.message"
+msgstr "顺路捎话给面摊的许嫂（可选）"
+
+msgid "supper.carrying"
+msgstr "把两份面送给配水站的阿芦"
+
+msgid "supper.lamp"
+msgstr "许嫂已经为晚归的司机留了灯"
+
+msgid "supper.delivered"
+msgstr "两份面已送到配水站"
+
+msgid "notice.delivered"
+msgstr "值班桌上摆着两份干拌面，等着晚到的司机。"
+
+msgid "place.west"
+msgstr "西口客栈"
+
+msgid "notice.west"
+msgstr "北面的旧桥断了。住店的司机把钥匙挂在灶边。"
+
+msgid "place.market"
+msgstr "拆车行"
+
+msgid "notice.market"
+msgstr "架上还有一扇印着西岸货站徽记的旧车门。"
+
+msgid "notice.tea"
+msgstr "老板留了两只搪瓷碗，等从白盐港回来的夜班司机。"
+
+msgid "notice.water"
+msgstr "旧水厂剩下两根柱子。镇民把新水管固定在上面，给南街送水。"
+
+msgid "place.freight"
+msgstr "东货栈"
+
+msgid "notice.freight"
+msgstr "路报写着「湖床回潮，空车也走高处」。"
+
+msgid "place.clinic"
+msgstr "南街诊所"
+
+msgid "notice.clinic"
+msgstr "药柜上压着一张手写的值班表，红字是今晚出诊的人。"
+
+msgid "place.mill"
+msgstr "制盐工坊"
+
+msgid "notice.mill"
+msgstr "梁上挂着一排旧船桨，已经磨成翻盐用的木耙。"
+
+msgid "place.mail"
+msgstr "旧邮站"
+
+msgid "notice.mail"
+msgstr "信件夹在晾衣绳上。风一吹，就能听见纸片拍打的声音。"
+
+msgid "notice.garage"
+msgstr "屋檐上有三种漆色。师傅说，最老的一片来自他父亲那条船。"
+
+msgid "sign.harbor"
+msgstr "白盐港→"
+
+msgid "save.incompatible"
+msgstr "存档版本不兼容，已保护原文件"
+
+msgid "save.backup"
+msgstr "已从备份恢复"
+
+msgid "save.resumed"
+msgstr "继续上次旅程"
+
+msgid "save.loaded"
+msgstr "已读取手动存档"
+
+msgid "save.damaged"
+msgstr "存档损坏，已保护原文件"
+
+msgid "save.empty"
+msgstr "还没有手动存档"
+
+msgid "save.error"
+msgstr "保存失败，请检查存档目录"
+
+msgid "save.auto"
+msgstr "进度已保存"
+
+msgid "save.manual"
+msgstr "已写入手动存档"
+
+msgid "town"
+msgstr "灰石镇"
+
+msgid "area.road"
+msgstr "北岸公路"
+
+msgid "area.south"
+msgstr "南街"
+
+msgid "area.lane"
+msgstr "盐工巷"
+
+msgid "area.west"
+msgstr "西街口"
+
+msgid "area.east"
+msgstr "东街口"
+
+msgid "area.freight"
+msgstr "货站路"
+
+msgid "area.garage"
+msgstr "修理铺"
+
+msgid "area.tide"
+msgstr "远景预览    /    回潮"
+
+msgid "area.dry"
+msgstr "远景预览    /    退水"
+
+msgid "hud.talk"
+msgstr "空格  和 {person} 交谈"
+
+msgid "hud.move"
+msgstr "W A S D  行走     Shift  快走"
+
+msgid "hud.car"
+msgstr "E  上车"
+
+msgid "hud.view"
+msgstr "空格  查看"
+
+msgid "hud.note"
+msgstr "空格  收起"
+
+msgid "hud.drive"
+msgstr "按方向行驶"
+
+msgid "hud.back"
+msgstr "窄处倒行"
+
+msgid "hud.blocked"
+msgstr "前方受阻，按侧向或反向离开"
+
+msgid "hud.vehicle"
+msgstr "Shift  慢行     空格  停车     E  下车"
+
+msgid "hud.tools"
+msgstr "J  手记     Esc  菜单"
+
+msgid "hud.reply"
+msgstr "知道了。"
+
+msgid "hud.controls"
+msgstr "↑ ↓  选择     空格  确认     Esc  离开"
+
+msgid "hud.inspect"
+msgstr "Q  查看店铺"
+
+msgid "journal.title"
+msgstr "旧岸手记"
+
+msgid "journal.pump"
+msgstr "水泵的铭牌"
+
+msgid "journal.supper"
+msgstr "两只搪瓷碗"
+
+msgid "journal.idle"
+msgstr "修理铺门口，有人在跟几颗锈死的螺母较劲。"
+
+msgid "journal.asked"
+msgstr "梁师傅要核对旧电机的型号。沿街向右，过了面摊就是配水站。"
+
+msgid "journal.rubbing"
+msgstr "阿芦拓下了电机铭牌。别弄脏了纸，带回修理铺。"
+
+msgid "journal.filed"
+msgstr "梁师傅认出了这款电机。西岸货站以前收过一批，得抽空去问问。"
+
+msgid "journal.empty"
+msgstr "面摊上摆着两只蓝边碗。"
+
+msgid "journal.return"
+msgstr "J  /  Esc    收起手记"
+
+msgid "menu.title"
+msgstr "灰石镇   /   旅途小憩"
+
+msgid "menu.continue"
+msgstr "继续"
+
+msgid "menu.save"
+msgstr "手动保存    K"
+
+msgid "menu.load"
+msgstr "读取手动存档    L"
+
+msgid "menu.language"
+msgstr "语言    I     简体中文  /  English"
+
+msgid "menu.new"
+msgstr "重新开始"
+
+msgid "menu.quit"
+msgstr "保存并退出"
+
+msgid "menu.controls"
+msgstr "R  位置复位     H  界面     F  全屏     Tab  精度     T  远景"
+
+msgid "menu.confirm"
+msgstr "重新开始会覆盖自动进度，保留手动存档。"
+
+msgid "menu.reset"
+msgstr "确认重新开始"
+
+msgid "menu.cancel"
+msgstr "取消"
+
+msgid "menu.force"
+msgstr "未能保存，仍然退出"
+
+msgid "menu.auto"
+msgstr "每次任务进展自动保存。手动存档单独保留。"
+
+msgid "save.settings"
+msgstr "语言偏好未能写入"

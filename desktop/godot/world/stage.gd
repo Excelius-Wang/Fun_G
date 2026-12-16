@@ -16,6 +16,8 @@ var cover: Array[ShaderMaterial] = []
 var view := Vector2.ZERO
 var horizon := preload("res://world/horizon.gd").new()
 var elapsed := 0.
+var in_dialogue := false
+var framing := 0.
 var pump: MeshInstance3D
 var wakes := PackedVector4Array()
 var marks := PackedVector4Array()
@@ -202,6 +204,9 @@ func sync(m: Travel, dt: float, px: float):
 	var target := m.car + m.motion * .13 if m.aboard else m.person
 	target.x = signf(target.x) * maxf(0., absf(target.x) - 3.3)
 	target.y = clampf(target.y - 3.55, -2.6, 20.4)
+	# Make room for the conversation without hiding the speakers behind the text.
+	framing = move_toward(framing, 1. if in_dialogue else 0., dt * 5.)
+	target.y = lerpf(target.y, subject.y + .7, smoothstep(0., 1., framing))
 	view = view.lerp(target, 1. - exp(-7.5 * dt))
 	# Snap only the projected camera. Physics stays continuous.
 	# Open a view of the lake from the high road. Keep the familiar

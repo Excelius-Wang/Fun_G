@@ -2,6 +2,13 @@ extends Node
 const Stage = preload("res://world/stage.gd")
 const Travel = preload("res://actors/travel.gd")
 const Map = preload("res://world/streets.gd")
+const Order = preload("res://gameplay/pump_order.gd")
+const Saves = preload("res://persistence/save_store.gd")
+var order := Order.new()
+var locals := preload("res://world/locals.gd").new()
+var book := preload("res://interface/fieldbook.gd").new()
+var save_folder := "user://v06"
+var saves: Saves
 var sim := Travel.new()
 var stage := Stage.new()
 var buffer := SubViewport.new()
@@ -17,10 +24,34 @@ var transient := 0.
 
 
 func _ready():
+	# Tool-driven scenes never share the player's slot.
+	if (
+		save_folder == "user://v06"
+		and (
+			not replay.mode.is_empty()
+			or OS.get_cmdline_args().has("--script")
+			or DisplayServer.get_name() == "headless"
+		)
+	):
+		save_folder = ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--town-check=") or arg.begins_with("--town-reload="):
+			var walk := preload("res://check/town_walk.gd").new()
+			walk.output = arg.split("=", true, 1)[1]
+			save_folder = walk.output.path_join("review-slots")
+			add_child(walk)
+			walk.call_deferred("start", arg.begins_with("--town-reload="))
+	var settings := ConfigFile.new()
+	if not save_folder.is_empty():
+		saves = Saves.new(save_folder)
+		settings.load(save_folder.path_join("settings.cfg"))
+		get_tree().auto_accept_quit = false
+	TranslationServer.set_locale(settings.get_value("interface", "language", "zh_CN"))
 	buffer.size = Vector2i(960, 540)
 	buffer.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(buffer)
 	buffer.add_child(stage)
+	stage.add_child(locals)
 	monitor.texture = buffer.get_texture()
 	monitor.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	monitor.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -46,30 +77,132 @@ func _ready():
 	help.position = Vector2(24, 650)
 	street.position = Vector2(24, 24)
 	scale_readout.position = Vector2(24, 72)
+	book.font = face
+	book.order = order
+	add_child(book)
+	restore(Saves.AUTO)
 	stage.reset(sim)
 	stage.sync(sim, 0, buffer.size.x / stage.cam.size)
 	show_hud = replay.mode.is_empty()
 
 
+func restore(slot: String):
+	if not saves:
+		return
+	var result := saves.read(slot)
+	if not result.is_empty():
+		sim = result.travel
+		order = result.order
+		book.order = order
+		book.open("")
+		note = ""
+		stage.reset(sim)
+	if not saves.message.is_empty():
+		book.tell(saves.message)
+
+
+func save(slot: String) -> bool:
+	if not saves:
+		return true
+	var ok := saves.write(slot, sim, order)
+	book.tell(saves.message)
+	return ok
+
+
+func _notification(what: int):
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_safely()
+
+
+func quit_safely():
+	if save(Saves.AUTO):
+		get_tree().quit()
+	else:
+		book.open("unsaved")
+
+
+func language():
+	var locale := "en" if TranslationServer.get_locale().begins_with("zh") else "zh_CN"
+	TranslationServer.set_locale(locale)
+	transient = 0.
+	if saves:
+		var prefs := ConfigFile.new()
+		prefs.set_value("interface", "language", locale)
+		DirAccess.make_dir_recursive_absolute(save_folder)
+		if prefs.save(save_folder.path_join("settings.cfg")) != OK:
+			book.tell("save.settings")
+
+
+func action(id: String):
+	match id:
+		"save":
+			save(Saves.AUTO)
+		"menu.continue", "menu.cancel":
+			book.open("")
+		"menu.save":
+			if save(Saves.MANUAL):
+				book.open("")
+		"menu.load":
+			restore(Saves.MANUAL)
+		"menu.new":
+			book.open("reset")
+		"menu.reset":
+			var fresh := Travel.new()
+			var story := Order.new()
+			if saves and not saves.write(Saves.AUTO, fresh, story):
+				book.tell(saves.message)
+				return
+			sim = fresh
+			order = story
+			book.order = order
+			note = ""
+			book.open("")
+			stage.reset(sim)
+		"menu.language":
+			language()
+		"menu.quit":
+			quit_safely()
+		"menu.force":
+			get_tree().quit()
+
+
 func _unhandled_key_input(e: InputEvent):
 	if not e.pressed or e.echo:
 		return
-	match e.physical_keycode:
+	var key: Key = e.physical_keycode if e.physical_keycode != KEY_NONE else e.keycode
+	if key == KEY_I:
+		language()
+		return
+	if not book.mode.is_empty():
+		action(book.step(key))
+		return
+	match key:
 		KEY_ESCAPE:
-			get_tree().quit()
+			book.open("menu")
+		KEY_J:
+			book.open("journal")
+		KEY_K, KEY_F5:
+			action("menu.save")
+		KEY_L, KEY_F9:
+			action("menu.load")
 		KEY_E:
 			sim.switch_seat()
 			note = ""
-		KEY_SPACE:
+		KEY_SPACE, KEY_Q:
 			if not sim.aboard:
+				var job := locals.nearby(sim)
 				var place := Map.place(sim.person)
-				if not place.is_empty():
-					note = place[1] if note.is_empty() else ""
+				if not note.is_empty():
+					note = ""
+				elif key == KEY_SPACE and not job.is_empty():
+					book.talk(job, locals.actors[job].frames[0])
+				elif not place.is_empty():
+					note = order.notice(place)
 		KEY_H:
 			show_hud = not show_hud
 		KEY_T:
 			stage.horizon.set_flood(not stage.horizon.flooded)
-			scale_readout.text = "远景预览    /    " + ("回潮" if stage.horizon.flooded else "退水")
+			scale_readout.text = tr("area.tide" if stage.horizon.flooded else "area.dry")
 			transient = 1.7
 		KEY_TAB:
 			resolution(not at_high_res)
@@ -95,7 +228,7 @@ func resolution(high: bool):
 	at_high_res = high
 	buffer.size = Vector2i(960, 540) if high else Vector2i(640, 360)
 	transient = 1.7
-	scale_readout.text = "灰石镇    /    %d × %d" % [buffer.size.x, buffer.size.y]
+	scale_readout.text = tr("town") + "    /    %d × %d" % [buffer.size.x, buffer.size.y]
 
 
 func axis(neg, neg2, pos, pos2) -> float:
@@ -115,52 +248,101 @@ func _process(dt: float):
 		d = 1. / 60.
 		direction = replay.drive(self)
 		braking = replay.braking()
-	sim.advance(
-		direction, braking, d, replay.mode.is_empty() and Input.is_physical_key_pressed(KEY_SHIFT)
-	)
-	stage.sync(sim, d, buffer.size.x / stage.cam.size)
-	transient -= d
-	help.visible = show_hud
-	street.visible = show_hud
-	var focus := sim.car if sim.aboard else sim.person
-	var area := "北岸公路"
-	if focus.y > 16.:
-		area = "南街"
-	elif focus.y > 7.0:
-		if absf(focus.x - Map.GAP) < 2.:
-			area = "盐工巷"
-		else:
-			area = "西街口" if focus.x < 0 else "东街口"
-	elif focus.x < -24.:
-		area = "西口客栈"
-	elif focus.x > 25.:
-		area = "货站路"
-	elif focus.x > 13.:
-		area = "配水站"
-	elif focus.x < -11.:
-		area = "拆车行"
-	elif focus.x < 2.:
-		area = "修理铺"
-	street.text = "灰石镇    /    " + area
-	scale_readout.visible = show_hud and transient > 0
-	if sim.aboard:
-		var cue := "按方向行驶" if not sim.backing else "窄处倒行"
-		if sim.blocked:
-			cue = "前方受阻，按侧向或反向离开"
-		help.text = "%s     Shift  慢行     T  水位预览     空格  停车     E  下车     R  复位     H  隐藏" % cue
-	else:
-		var place := Map.place(sim.person)
-		var prompt := "E  上车" if sim.near() else "靠近店铺查看"
-		if not place.is_empty():
-			street.text = "灰石镇    /    " + place[0]
-			prompt = "空格  查看" + ("     E  上车" if sim.near() else "")
-		if place.is_empty() or sim.walking.length_squared() > .01:
-			note = ""
-		help.text = (
-			"W A S D  行走     %s     Shift  快走     T  水位预览     2  南墙试车     Tab  画面精度     R  复位     H  隐藏"
-			% prompt
+	var paused := not book.mode.is_empty()
+	if not paused:
+		sim.advance(
+			direction,
+			braking,
+			d,
+			replay.mode.is_empty() and Input.is_physical_key_pressed(KEY_SHIFT)
 		)
-		if not note.is_empty():
-			help.text = note + "      空格  收起"
+	elif not sim.aboard:
+		sim.walking = Vector2.ZERO
+	var town_dt := d if book.mode in ["", "talk"] else 0.
+	stage.in_dialogue = book.mode == "talk"
+	if stage.in_dialogue:
+		var speaker: Vector2 = locals.spots[book.who]
+		stage.walker.facing = 1 if speaker.x >= sim.person.x else -1
+		stage.walker.pose_dir = 3 if speaker.y + .4 < sim.person.y else 1
+	stage.sync(sim, town_dt, buffer.size.x / stage.cam.size)
+	locals.tick(town_dt, sim, book.who, order.supper, stage.cam, stage.road)
+	transient -= d
+	book.remaining -= d
+	book.active = show_hud and not paused
+	help.visible = book.active
+	street.visible = book.active
+	scale_readout.visible = book.active and transient > 0
+	if book.active:
+		update_hud()
+	book.queue_redraw()
 	if not replay.mode.is_empty():
 		replay.check(self)
+
+
+func update_hud():
+	var focus := sim.car if sim.aboard else sim.person
+	var area := "area.road"
+	if focus.y > 16.:
+		area = "area.south"
+	elif focus.y > 7.0:
+		if absf(focus.x - Map.GAP) < 2.:
+			area = "area.lane"
+		else:
+			area = "area.west" if focus.x < 0 else "area.east"
+	elif focus.x < -24.:
+		area = "place.west"
+	elif focus.x > 25.:
+		area = "area.freight"
+	elif focus.x > 13.:
+		area = "place.water"
+	elif focus.x < -11.:
+		area = "place.market"
+	elif focus.x < 2.:
+		area = "area.garage"
+	street.text = tr("town") + "    /    " + tr(area)
+	var job := locals.nearby(sim)
+	var goal := order.target()
+	if not goal.is_empty():
+		var dest: Vector2 = locals.spots[goal]
+		book.pin = (
+			(
+				(
+					stage.cam.unproject_position(Vector3(dest.x, 0., dest.y))
+					* Vector2(1280, 720)
+					/ Vector2(buffer.size)
+				)
+				. round()
+			)
+			- Vector2(0, 88)
+		)
+		book.near = job == goal
+		var delta := dest - focus
+		if absf(delta.x) > absf(delta.y):
+			book.direction = "→" if delta.x > 0 else "←"
+		else:
+			book.direction = "↓" if delta.y > 0 else "↑"
+		if book.near:
+			book.direction = "◆"
+	var hints: Array[String] = []
+	if sim.aboard:
+		var cue := "hud.drive" if not sim.backing else "hud.back"
+		hints.append(tr("hud.blocked" if sim.blocked else cue))
+		hints.append(tr("hud.vehicle"))
+	else:
+		var place := Map.place(sim.person)
+		if place.is_empty() or sim.walking.length_squared() > .01:
+			note = ""
+		if not place.is_empty():
+			street.text = tr("town") + "    /    " + tr(place[0])
+		if not note.is_empty():
+			help.text = tr(note) + "    " + tr("hud.note")
+			return
+		hints.append(tr("hud.move"))
+		if not job.is_empty():
+			hints.append(tr("hud.talk").format({"person": tr(Order.PEOPLE[job][0])}))
+		if not place.is_empty():
+			hints.append(tr("hud.view" if job.is_empty() else "hud.inspect"))
+		if sim.near():
+			hints.append(tr("hud.car"))
+	hints.append(tr("hud.tools"))
+	help.text = "      ".join(hints)

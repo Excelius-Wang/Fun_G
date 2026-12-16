@@ -17,16 +17,16 @@ var typeface := SystemFont.new()
 func label(
 	parent: Node3D, at: Vector3, words: String, width: float, ink: String = WHITE, spin := 0.
 ):
-	var text := Label3D.new()
+	var text := preload("res://world/sign.gd").new()
 	typeface.font_names = PackedStringArray(["PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei"])
 	typeface.font_weight = 850
 	text.font = typeface
-	text.text = words
+	text.key = words
+	text.max_width = width
 	text.modulate = Color(ink)
 	text.position = at
 	text.rotation.y = spin
 	text.font_size = 42
-	text.pixel_size = width / (42. * words.length())
 	text.outline_size = 2
 	text.outline_modulate = Color(INK)
 	text.alpha_cut = Label3D.ALPHA_CUT_DISCARD
@@ -35,7 +35,7 @@ func label(
 
 
 func plate(root: Node3D, g, center: Vector3, width: float, words: String, base: String):
-	var ht: float = width / words.length() * 1.25
+	var ht: float = width / 4. * 1.25
 	g.box(center.x, center.y, center.z, width, ht, .13, INK)
 	g.box(center.x, center.y, center.z + .05, width - .09, ht - .10, .13, base)
 	for s in [-1., 1.]:
@@ -67,9 +67,9 @@ func draw(root: Node3D, shed: Transform3D):
 		g.box(-2.75 + .17 * i, 4.26, -2.9, .15, .07, 1.85, "836259")
 	g.box(0, 4.21, -.46, 8.98, .084, .09, WOOD)
 	g.box(0, 4.21, -4., 8.98, .084, .07, DARK)
-	label(root, shed * Vector3(-.35, 4.62, 1.24), "灰 石 修 理 铺".replace(" ", ""), 4.34, WHITE, -.21)
+	label(root, shed * Vector3(-.35, 4.62, 1.24), "place.garage", 4.34, WHITE, -.21)
 	g.xform = Transform3D.IDENTITY
-	plate(root, g, Vector3(11., 1.60, -2.25), 3.96, "白盐港→", "285657")
+	plate(root, g, Vector3(11., 1.60, -2.25), 3.96, "sign.harbor", "285657")
 	for x in [9.66, 12.37]:
 		g.box(x, .93, -2.37, .15, 1.8, .17, DARK)
 		g.box(x, .45, -2.37, .18, .25, .18, BRASS)
@@ -227,14 +227,11 @@ func house(root: Node3D, g, h: Array):
 			g.box(center, 1.77, z + .273, .64, .079, .053, INK)
 			g.box(center, 1.01, z + .23, .79, .09, .35, WHITE)
 	if id == "tea":
-		plate(root, g, Vector3(x - .14, y + .62, z + .3), 3.8, "末班车面摊", "8c3526")
+		plate(root, g, Vector3(x - .14, y + .62, z + .3), 3.8, "place.tea", "8c3526")
 		g.box(x - .82, .78, z + .45, 3.2, .17, .77, BRASS)
 		for i in 5:
 			g.box(x - e + .51 + .8 * i, 1.94, z + .51, .75, .68 - (i % 2) * .09, .11, "ab3923")
 			g.box(x - e + .51 + .8 * i, 1.77, z + .58, .46, .064, .04, WHITE)
-		for i in 3:
-			g.tube(x - 1.72 + i * .84, .96, z + .59, .155, .14, WHITE)
-			g.tube(x - 1.72 + i * .84, 1.03, z + .59, .115, .018, WOOD)
 		for s in [-1., 1.]:
 			g.tube(x + s * (e - .23), 1.98, z + .48, .21, .5, "ed5b2c")
 			g.tube(x + s * (e - .23), 2., z + .48, .23, .141, LIGHT)
@@ -249,7 +246,7 @@ func house(root: Node3D, g, h: Array):
 			g.tube(cx, y + 2.15, z - 3., .85, .17, STEEL)
 		for j in 5:
 			g.tube(x - 3.52 + j * .7, .46, z + .55, .33, .92, AQUA if j % 2 else "457785")
-		plate(root, g, Vector3(x - .5, y + .56, z + .43), 3.83, "配水站", "16495a")
+		plate(root, g, Vector3(x - .5, y + .56, z + .43), 3.83, "place.water", "16495a")
 	elif id == "west":
 		g.box(x, y + 1.28, z - d * .5 - .67, w - 1.65, 2., d - 1.42, DARK)
 		for j in 6:

@@ -1,12 +1,41 @@
-# 灰石镇回潮 v0.5 · Godot 试玩
+# 灰石镇 · 两只碗 v0.6
 
-![修理铺、末班车面摊与盐工巷](previews/brine/fine.png)
+![许嫂在末班车面摊等晚归的司机，Mac 打包版实机](previews/people/xu.png)
 
-这是 Apple 芯片 Mac 上的一段原生可玩试验。两条横街在东西两头连通，制盐工坊与旧邮站之间另有一条窄巷。共九处店面，可以在门外读到线索。房屋内部、港口、战斗、任务、音效和存档暂未开放。
+## 从修理铺开始
 
-## 直接试玩
+在 Apple 芯片 Mac 打开本地构建 `desktop/build/people/GreyStone.app`。新游戏从[修理铺门前](previews/people/start.png)开始。往左上方走，靠近梁师傅按空格。开车到店门前要先停稳，按 E 下车。想先逛镇子也可以，稍后再回来接活。
 
-本机打开 `desktop/build/brine/GreyStone.app`，窗口名为「Fun_G · 灰石镇回潮」。同目录有 `GreyStone-macOS.zip` 和 20 秒无声实机录像 `GreyStone-brine.mp4`。上一版及转弯对照录像仍在 `desktop/build/tide`。本地构建产物不随 Git 同步。应用使用本地签名，尚未做 Apple 公证或 Windows 实机验证。
+往右沿街走，过了面摊就是配水站。取到拓印后，回去找梁师傅就能交差。司机晚点的事可以顺路告诉许嫂，也可以交差以后再办。想看两条路，在和许嫂说话前按 K 手动保存。试过一条后按 L 读回来，看看[面摊上的灯](previews/people/lamp.png)、[配水站的饭盒](previews/people/tins.png)和[手记](previews/people/journal.png)有什么不同。
+
+| 按键 | 用途 |
+| --- | --- |
+| WASD、方向键 | 步行或开车，支持斜向。按住 Shift 快走或慢速行车 |
+| 空格 | 步行时优先交谈，附近无人时读店铺线索。车上停车 |
+| Q | 在店前查看或收起线索，有人在旁边也能读 |
+| E | 靠近车辆上车，停稳下车 |
+| 上下方向键、W/S | 在对话或菜单里选择，按空格或回车确认。也可按对应数字直接选 |
+| J | 打开或收起手记 |
+| Esc | 离开对话或关闭手记。在街上打开菜单，可重新开始或保存退出 |
+| K、L | 手动存档、读取手动存档。也可用 F5、F9 |
+| I | 随时切换简体中文和英文，包括[对话中途](previews/people/english.png) |
+| R | 人和车回到起点，保留任务进度 |
+| H、F、Tab | 隐藏提示、切换全屏、切换世界画面精度 |
+| T、2 或 F2 | T 预览远景水位。街上按 2 或 F2 到南墙试车 |
+
+**本次范围。** 镇民会在各自店前走动、干活，搭话时停下来。工作动作循环播放，还没有完整的昼夜作息。人车可沿两条横街和三个路口自由活动，九处店面可在门外查看。开局委托到查明电机型号为止。镇外的西岸货站与镇内的东货栈分属两地。出镇、修泵、战斗、入室和音效尚未开放。
+
+**本地文件。** `desktop/build/people/` 下有 `GreyStone-macOS.zip`、许可文本和无声试玩录像 `GreyStone-people.mp4`。录像用固定时间步。旧版在 `desktop/build/brine/`。构建产物和个人存档不提交 Git。应用使用本地签名，尚未做 Apple 公证或 Windows 实机验证。
+
+## 扩展与本地化
+
+- [入口](godot/yard.gd)连接键盘、角色移动、对话与场景。[移动规则](godot/actors/travel.gd)和[委托规则](godot/gameplay/pump_order.gd)都能脱离渲染运行。交还拓印与两份面各有自己的状态。可选操作由当前对白给出，重复交付和跳步不生效。下一份委托可独立维护自己的规则，在存档的 `quests` 下增加一个稳定标识。
+- [镇民](godot/world/locals.gd)控制巡回位置、朝向、灯、碗和饭盒。[像素人物](godot/actors/neighbour.gd)复用步态。[界面](godot/interface/fieldbook.gd)按进度展示手记和对话。替换视角或绘制方式时可以保留任务数据。GDScript 与渲染实现仍依赖 Godot，换引擎需要移植。
+- 玩家文本集中在[简体中文](godot/i18n/zh_CN.po)和[英文](godot/i18n/en.po)。两份词条的 `msgid` 一一对应。新增语言在 [project.godot](godot/project.godot) 的 `locale/translations` 注册，更新入口的语言切换和菜单显示。保留 `{person}` 等参数，检查长对白和[招牌](godot/world/sign.gd)的实际宽度。默认中文，英文供试验。语言偏好单独存放。
+- [存档](godot/persistence/save_store.gd)使用版本化 JSON，Mac 默认目录为 `~/Library/Application Support/Fun_G/v06/`。任务进度变化、菜单保存退出和正常关闭时写入 `arrival.json`，启动自动续玩。K 写入独立的 `bookmark.json`。重新开始会二次确认，保留手动档。每次写入先校验临时文件，旧档留作 `.bak`。遇到损坏先尝试备份，版本不识别时保护原档。保存地图、人物与车的位置、车朝向、乘坐状态和任务选择。读档后车辆静止，临时对话和工作动作从头开始。
+- [剧情检查](tools/story_checks.gd)遍历可达的任务组合，检查两种语言、越序、重复交付、异常坐标和坏档回退。[实机回放](godot/check/town_walk.gd)通过 Godot 按键队列步行完成委托，再跨进程读回进度、切换语言并走另一个分支。测试单独使用临时目录。
+
+## 回看街区与驾驶
 
 **先看湖面。** 在修理铺前按 H 隐藏提示，按 T 在[回潮](previews/brine/fine.png)和[退水](previews/brine/dry.png)之间切换。注意右侧旧厂房的门洞、盐痕和倒影。按 E 上车，沿北街往左看[搁浅货轮和拆车行](previews/brine/west.png)，再向右开到[盐工巷口](previews/brine/overlook.png)，观察双塔脚下的堤顶，继续往前是[配水站](previews/brine/east.png)。北街镜头多留了一些空间给远景，进入南街会恢复原来的取景。
 
@@ -21,19 +50,7 @@
 1. 按 E 上车，按 D 向右开到「白盐港」路牌下，按 S 进入制盐工坊和旧邮站之间的[盐工巷](previews/brine/alley.png)。
 2. 在两道护栏之间按住 W，看车能否沿原路退出。持续按住同一键时，出巷也会继续倒行，松开才解除。
 3. 再按 S 穿到[南街](previews/brine/clinic.png)，沿街按 A。到空地上按 D，车会自动短转身。东西两端的路口都能回到北岸公路。
-4. 松键停下后按 E 下车，走到面摊或诊所门前按空格查看。留意人物落脚、肩线和围巾。停车和靠近门面时，看看角色会不会被车或屋檐挡住。
-
-| 按键 | 用途 |
-| --- | --- |
-| WASD 或方向键 | 按屏幕方向行走或开车，支持斜向 |
-| E | 靠近车辆上车，停稳下车 |
-| T | 切换回潮与退水的远景预览 |
-| 2 或 F2 | 直接到南墙试车 |
-| Shift | 步行时快走，开车时按住慢行，关闭巷口微调 |
-| 空格 | 车上停车，步行时查看或收起附近店面线索 |
-| Tab | 在 [960 × 540](previews/brine/fine.png) 与 [640 × 360](previews/brine/yard.png) 之间切换 |
-| H、F | 隐藏提示、切换全屏 |
-| R、Esc | 回到起点、退出 |
+4. 松键停下后按 E 下车，走到面摊或诊所门前按 Q 查看。留意人物落脚、肩线和围巾。停车和靠近门面时，看看角色会不会被车或屋檐挡住。
 
 ## 灰石镇的取景试验
 
@@ -102,7 +119,7 @@
 
 使用 [Godot 4.8 stable 标准版](https://godotengine.org/download/macos/)打开 [project.godot](godot/project.godot)，按 F5 运行。打包需要[匹配版本的 macOS 导出模板](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html)。脚本默认查找本机的 `~/Applications/FunG-tools/Godot-4.8.app` 和 PATH 内的 godot，其他位置用环境变量 `GODOT` 指向可执行文件。
 
-在仓库根目录运行下列命令。输出位于 `desktop/build/brine/`。
+在仓库根目录运行下列命令。输出位于 `desktop/build/people/`。
 
 ```sh
 desktop/tools/macos.sh test
@@ -110,10 +127,21 @@ desktop/tools/macos.sh proof
 desktop/tools/macos.sh all
 ```
 
-- `test` 无窗口执行移动、场地和路口检查。`proof` 再用图形设备跑[自动回放](godot/check/replay.gd)，导出街角、转向、上下车和不同精度下的画面，检查拐角按键、天空和屋顶遮挡。
+- `test` 无窗口执行移动、场地、路口、剧情、存档和翻译检查。`proof` 再用图形设备跑[自动回放](godot/check/replay.gd)，导出街角、转向、上下车和不同精度下的画面，检查拐角按键、天空和屋顶遮挡。
 - `all` 继续构建、校验签名、打包、运行成品和测帧。也可用 `build` 仅构建并检查成品，`bench` 复测已有应用。可用 `OUTPUT_SIZE` 改变测试窗口大小。
 - 给程序传入 `-- --tour` 播放 1,364 帧脚本路线。按每秒 60 帧录制时，约第 6 秒演示倒行，第 11 秒演示掉头，第 17～19 秒演示顶墙转出。录像采用固定时间步，不能用来判断运行速度。
 - [角色检查脚本](tools/sprite_review.gd)接受一个绝对输出目录。用 Godot 的 `--headless --path desktop/godot --script` 加脚本绝对路径，再传入 `--` 和该目录，可导出动作帧。
+
+### 2026-12-16 两只碗 v0.6 打包版实测
+
+Apple M5 Pro，macOS，Metal，窗口输出 1920 × 1080。两档各一次，沿用下方 v0.5 的路线和 60 帧预算。119 项移动、864 组路口和 507 项剧情、存档与翻译断言通过。另在打包版用 1280 × 720 窗口验证两次启动、交接和留灯分支。产物在 `build/people/town.*/`。
+
+| 世界画面 | 中位间隔 | 第 95 百分位 | 最长间隔 | 超预算 |
+| --- | ---: | ---: | ---: | ---: |
+| 640 × 360 | 10.100 ms | 14.098 ms | 22.373 ms | 16 / 1,244 |
+| 960 × 540 | 10.068 ms | 14.210 ms | 18.699 ms | 11 / 1,244 |
+
+本轮两档的第 95 百分位间隔均高于 v0.5。单次短测无法区分机器负载、渲染与新增镇民的开销。扩展到更多镇民前应做同机、多轮、开关镇民的对照。当前仍需真人判断角色口吻、选择是否清楚和走路时能否顺利搭话。
 
 ### 2026-12-16 回潮 v0.5 打包版实测
 

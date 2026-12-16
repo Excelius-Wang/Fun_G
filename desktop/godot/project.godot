@@ -1,7 +1,9 @@
 config_version=5
 
 [application]
-config/name="Fun_G · 灰石镇回潮"
+config/name="Fun_G · 灰石镇 · 两只碗"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Fun_G"
 run/main_scene="res://yard.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 boot_splash/show_image=false
@@ -22,3 +24,7 @@ textures/default_filters/use_nearest_mipmap_filter=false
 environment/defaults/default_clear_color=Color(0.082,0.105,0.145,1)
 lights_and_shadows/directional_shadow/size=4096
 textures/vram_compression/import_etc2_astc=true
+
+[internationalization]
+locale/fallback="zh_CN"
+locale/translations=PackedStringArray("res://i18n/zh_CN.po", "res://i18n/en.po")

@@ -2,7 +2,7 @@
 # Usage: desktop/tools/macos.sh [test|proof|build|bench|all]
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-out="$root/build/brine"
+out="$root/build/people"
 project="$root/godot"
 godot="${GODOT:-$HOME/Applications/FunG-tools/Godot-4.8.app/Contents/MacOS/Godot}"
 if [ ! -x "$godot" ]; then
@@ -22,6 +22,9 @@ if grep -E 'SCRIPT ERROR|^ERROR:' "$out/import.log"; then exit 1; fi
 grep -q 'failures: 0' "$out/test.log"
 "$godot" --headless --quit-after 6 --script "$root/tools/junctions.gd" 2>&1 | tee "$out/junctions.log"
 grep -q 'failures: 0' "$out/junctions.log"
+"$godot" --headless --quit-after 6 --script "$root/tools/story_checks.gd" 2>&1 | tee "$out/story.log"
+grep -q 'failures: 0' "$out/story.log"
+if grep -E 'SCRIPT ERROR|^ERROR:' "$out/story.log"; then exit 1; fi
 if [ "$mode" = test ]; then exit 0; fi
 
 proof() {
@@ -31,9 +34,21 @@ proof() {
     grep -q 'checked proof ok=true' "$log"
     if grep -E 'SCRIPT ERROR|^ERROR:|SHADER ERROR' "$log"; then exit 1; fi
 }
+town_walk() {
+    local dir phase
+    dir="$(mktemp -d "$out/$1.XXXXXX")"
+    shift
+    for phase in check reload; do
+        "$@" --resolution 1280x720 --fixed-fps 60 --disable-vsync --quit-after 2200 -- "--town-$phase=$dir" 2>&1 | tee "$dir/$phase.log"
+        grep -q 'Town walk ok=true' "$dir/$phase.log"
+        if grep -E 'SCRIPT ERROR|^ERROR:|SHADER ERROR' "$dir/$phase.log"; then exit 1; fi
+    done
+}
+
 if [ "$mode" = proof ] || [ "$mode" = all ]; then
+    if [ "$mode" = proof ]; then town_walk town "$godot" --path "$project"; fi
     proof proof "$godot" --path "$project"
-    "$godot" --fixed-fps 60 --quit-after 790 --script "$root/tools/corner_review.gd" -- v0.5 "$out/corners" 2>&1 | tee "$out/corners.log"
+    "$godot" --fixed-fps 60 --quit-after 790 --script "$root/tools/corner_review.gd" -- v0.6 "$out/corners" 2>&1 | tee "$out/corners.log"
     grep -q 'Corner reel reached=4/4 safe=true' "$out/corners.log"
     "$godot" --fixed-fps 60 --quit-after 1260 --script "$root/tools/skyline_review.gd" -- "$out/sky" 2>&1 | tee "$out/sky.log"
     grep -q 'Skyline check ok=true' "$out/sky.log"
@@ -51,7 +66,10 @@ if [ "$mode" != bench ]; then
 fi
 bin="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")"
 player="$app/Contents/MacOS/$bin"
-if [ "$mode" != bench ]; then proof packaged "$player"; fi
+if [ "$mode" != bench ]; then
+    proof packaged "$player"
+    town_walk town "$player"
+fi
 if [ "$mode" = bench ] || [ "$mode" = all ]; then
     for run in bench bench-fine; do
         /usr/bin/time -l "$player" --resolution "${OUTPUT_SIZE:-1920x1080}" --quit-after 1450 -- "--$run" 2>&1 | tee "$out/$run.log"

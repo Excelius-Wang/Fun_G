@@ -6,6 +6,8 @@ const CYCLE_METRES := Artist.CYCLE_METRES
 var frames: Array[ImageTexture] = []
 var facing := 1
 var pose_dir := 1
+var painter := Artist.new()
+var views := 5
 var stride := 0.
 var idle_clock := 0.
 
@@ -17,8 +19,7 @@ func _ready():
 	alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	pixel_size = 1. / Artist.PIXELS_PER_UNIT
 	offset = Vector2(0, 26)
-	var painter := Artist.new()
-	for dir in 5:
+	for dir in views:
 		for walk in [false, true]:
 			for frame in STEPS:
 				frames.append(painter.draw_pose(dir, frame, walk))

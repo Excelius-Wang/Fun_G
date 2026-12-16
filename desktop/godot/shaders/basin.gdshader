@@ -5,6 +5,7 @@ uniform vec2 radii;
 uniform vec3 car;
 uniform float vehicle_scale;
 uniform vec2 feet;
+uniform vec2 residents[3];
 uniform vec4 wakes[10];
 uniform vec4 tracks[64];
 uniform float clock;
@@ -80,6 +81,7 @@ void fragment(){
 	vec2 sd=abs(vec2(dot(delta,arm),dot(delta,vec2(-arm.y,arm.x))))-vec2(2.33,1.09)*vehicle_scale;
 	float ao=1.-smoothstep(.0,.45,max(sd.x,sd.y));
 	ao=max(ao,1.-smoothstep(.22,.41,length((p-feet)*vec2(1.,1.38))));
+	for(int i=0;i<3;i++){ao=max(ao,1.-smoothstep(.22,.46,length((p-residents[i])*vec2(1.,1.38))));}
 	ao=max(ao,(1.-smoothstep(.0,1.,p.y+1.))*(1.-smoothstep(3.6,5.3,abs(p.x+6.4))));
 	c=mix(c,c*vec3(.35,.39,.55),ao);
 	ALBEDO=pow(max(c,vec3(0.)),vec3(2.2));
