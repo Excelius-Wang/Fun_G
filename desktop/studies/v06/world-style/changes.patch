@@ -1,0 +1,53 @@
+--- a/project.godot
++++ b/project.godot
+@@ -3,7 +3,7 @@
+ [application]
+ config/name="Fun_G · 灰石镇 · 两只碗"
+ config/use_custom_user_dir=true
+-config/custom_user_dir_name="Fun_G_Old_Shore_Proof"
++config/custom_user_dir_name="Fun_G_World_Visual_Proof"
+ run/main_scene="res://yard.tscn"
+ config/features=PackedStringArray("4.8", "Mobile")
+ boot_splash/show_image=false
+--- a/shaders/afterglow.gdshader
++++ b/shaders/afterglow.gdshader
+@@ -2,6 +2,8 @@
+ render_mode unshaded, fog_disabled, cull_disabled, depth_draw_never, depth_test_disabled;
+ uniform sampler2D scene : hint_screen_texture, repeat_disable, filter_nearest;
+ uniform sampler2D depth_tex : hint_depth_texture,repeat_disable,filter_nearest;
++uniform float winter=0.;
++uniform float grove=0.;
+ uniform float slide = 0.0;
+ uniform float ink_amount = 0.5;
+ uniform float gleam = 0.45;
+@@ -67,23 +69,12 @@
+ 	shaded*=1.-ink_amount*edge;
+ 	shaded+=(.038+lum*.5)*gleam*vec3(1.,.68,.39)*max(brim,ridge*.66)*(.23+.77*light);
+ 	vec3 horizon=mix(col*vec3(.95,.98,1.),vec3(.83,.82,.72),.11);
+-	// Dusk is a second lighting study. Lamps belong to the shops, not the sky.
+-	vec3 warm=shaded*vec3(1.05,.74,.54)+vec3(.071,.025,.012)*pool*shaft;
+-	float bulb=smoothstep(.46,.93,col.r)*smoothstep(.16,.46,col.g)*(1.-smoothstep(.22,.46,col.b));
+-	vec3 twilight=shaded*vec3(.205,.342,.636)+vec3(.002,.009,.036);
+-	vec3 lvec=(world-vec3(5.54,1.81,1.73));
+-	float gleaming=lantern*exp(-.50*dot(lvec,lvec));
+-	vec3 shop=(world-vec3(-5.,2.4,-.73))*vec3(.65,.8,1.);
+-	float repair=exp(-.28*dot(shop,shop));
+-	vec3 window=vec3(1.07,.42,.071)*bulb*.38;
+-	window+=vec3(.81,.30,.049)*gleaming*(.22+lum);
+-	window+=vec3(1.1,.475,.11)*repair*(.036+lum*.69);
+-	vec4 loc=PROJECTION_MATRIX*VIEW_MATRIX*vec4(5.54,1.81,1.68,1.);
+-	vec2 d=(uv-loc.xy*.5-.5)*vec2(1.7777,1.);
+-	window+=lantern*(vec3(.76,.31,.041)*exp(-length(d)*69.)+vec3(.15,.061,.015)*exp(-length(d)*19.));
+-
+-	shaded=mix(shaded,mix(warm,twilight,.89)+window,dusk);
+-	horizon=mix(horizon,horizon*vec3(.52,.44,.61)+vec3(.107,.024,.054),dusk);
+-	horizon+=vec3(.98,.58,.24)*smoothstep(.90,1.08,col.r)*smoothstep(.66,.88,col.g)*(1.-smoothstep(.42,.86,col.b))*dusk;
++	float lamp=smoothstep(.67,.98,col.r)*smoothstep(.32,.75,col.g)*(1.-smoothstep(.17,.53,col.b));
++	vec3 mist=mix(vec3(.45,.72,.64),vec3(.50,.61,.86),winter);
++	shaded=mix(shaded,shaded*vec3(.56,.71,.92)+vec3(.011,.014,.039),winter*.64);
++	shaded*=mix(vec3(1.),vec3(.995,1.08,.94),grove);
++	shaded=mix(shaded,mist,smoothstep(39.,58.,z)*.43);
++	shaded+=vec3(.63,.21,.035)*lamp*(.82*winter+.36*grove);
++	horizon=mix(horizon,col,.8);
+ 	ALBEDO=mix(col,mix(shaded,horizon,sky),amber);
+ }

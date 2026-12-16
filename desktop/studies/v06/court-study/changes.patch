@@ -1,0 +1,342 @@
+--- a/project.godot
++++ b/project.godot
+@@ -3,7 +3,7 @@
+ [application]
+ config/name="Fun_G · 灰石镇 · 两只碗"
+ config/use_custom_user_dir=true
+-config/custom_user_dir_name="Fun_G_Old_Shore_Proof"
++config/custom_user_dir_name="Fun_G_Court_Study"
+ run/main_scene="res://yard.tscn"
+ config/features=PackedStringArray("4.8", "Mobile")
+ boot_splash/show_image=false
+--- a/shaders/basin.gdshader
++++ b/shaders/basin.gdshader
+@@ -51,6 +51,24 @@
+ 		if(rock<.27&&grit>.35)c=mix(c,sand,.62);
+ 	}
+ 	// Faded diagonal paint of the former channelizing island. Leave the wheel paths clear.
++	float foot=abs(p.y+4.72+sin((p.x+2.9)*.23)*.29);
++	float apron=max(max(-p.x-1.8,p.x-13.37),max(-p.y-6.34,p.y-.38));
++	if (apron<m-.25){
++		float t=hash(floor((p+vec2(.1,.66))/vec2(1.38,1.19)));
++		vec3 path=mix(vec3(.5,.36,.32),vec3(.90,.71,.48),floor(6.*(m*.72+t*.28))/6.);
++		vec2 tile=fract((p+vec2(.1,.66))/vec2(1.38,1.19));
++		if(min(tile.x,tile.y)<.035 && chip>.29)path*=.62;
++		if(p.x<7.1 && foot<1.2+m*.4)path=mix(path,vec3(.89,.71,.5),.42);
++		if(abs(p.x-4.26)<5.2 && (abs(p.y+4.28)<.055||abs(p.y+3.95)<.044)&&chip>.36)path*=.75;
++		if(noise(p*.92)<.29)path=mix(path,sand,.76);
++		c=mix(c,path,1.-smoothstep(-.4,.06,apron-m+.25));
++	}
++	if(p.x>13.1&&p.x<20.62&&p.y<17.9&&p.y>13.0) {
++		float worn=noise(p*.56)+.15*grit;
++		float d=length((p-vec2(15.55,15.38))*vec2(.63,.96));
++		c=mix(c,vec3(.88,.62,.37)*(.91+chip*.16),1.-smoothstep(1.76,3.,d-worn));
++		if (p.x<17.6&&p.y<15.5&&fract((p.x+p.y*.18)*2.)<.12&&grit>.12)c*=.7;
++	}
+ 	float end_lane=min(min((p.x+1.15)*.26,.93),(9.45-p.x)*.29);
+ 	float width=end_lane-p.y+.48;
+ 	if(p.y>.4 && width>-.10 && p.x>-1.15 && p.x<9.45 && chip>.18 && grit>.22){
+--- a/shaders/paint.gdshader
++++ b/shaders/paint.gdshader
+@@ -13,7 +13,14 @@
+ 	return fract((p.x+p.y)*p.z);
+ }
+ void fragment(){
+-	if (world.z > 8.5 && world.z > sight.y + .55 && sight.y < 10.) {
++	// Thin out the upper part of the booth when the walker is on its far side.
++	float behind=smoothstep(2.13,3.28,-sight.y)*smoothstep(-1.42,.27,sight.x)*(1.-smoothstep(6.02,7.85,sight.x));
++	if (behind>.02 && world.x>-.45 && world.x<7.04 && world.z> -3.20 && world.z<.62 && world.y>1.2 && world.z>sight.y+.14){
++		vec2 grid=mod(floor(FRAGCOORD.xy),2.);
++		float pattern=(grid.x+2.*grid.y+.44)*.25;
++		if(pattern < .74*behind)discard;
++	}
++	if ((world.z > 8.5 || (world.z < .1 && world.z > -3.2 && sight.y< -2.2)) && world.z > sight.y + .55 && sight.y < 10.) {
+ 		vec2 screen=vec2(world.x,dot(world,up_axis));
+ 		vec2 offset=screen-vec2(sight.x,sight.y*up_axis.z+.76);
+ 		vec2 segment=sight.zw*vec2(1.,up_axis.z);
+--- a/world/frontages.gd
++++ b/world/frontages.gd
+@@ -61,10 +61,6 @@
+ 	g.box(0, 4.21, -4., 8.98, .084, .07, DARK)
+ 	pass
+ 	g.xform = Transform3D.IDENTITY
+-	plate(root, g, Vector3(11., 1.60, -2.25), 3.96, "sign.harbor", "285657")
+-	for x in [9.66, 12.37]:
+-		g.box(x, .93, -2.37, .15, 1.8, .17, DARK)
+-		g.box(x, .45, -2.37, .18, .25, .18, BRASS)
+ 	for h in Map.HOUSES:
+ 		house(root, g, h)
+ 	landmarks(g)
+@@ -116,9 +112,9 @@
+ 	# A reused bus roof marks the noodle stall. The three vent panels still open.
+ 	for i in 3:
+ 		var x: float = 2.92 + 1.23 * i
+-		g.box(x, 2.58, -2.43, 1.11, .17, 1.36, DARKER)
+-		g.box(x, 2.69, -2.56, 1.02, .17, 1.03, "7d9786", Basis(Vector3.RIGHT, .17))
+-		g.box(x, 2.74, -2.17, .947, .14, .08, WHITE)
++		g.box(x+5.32, 2.58, -6.15, 1.11, .17, 1.36, DARKER)
++		g.box(x+5.32, 2.69, -6.28, 1.02, .17, 1.03, "7d9786", Basis(Vector3.RIGHT, .17))
++		g.box(x+5.32, 2.74, -5.89, .947, .14, .08, WHITE)
+ 	# A second, tilted roof over the clinic, patched from solar collectors.
+ 	for i in 4:
+ 		var x: float = -18.82 + 2.21 * i
+@@ -131,28 +127,28 @@
+ 		g.box(x, 3.60, 11.84, .16, 1.31, .14, INK)
+ 	# At the salt works, steam used to vent into these broad ducts.
+ 	for x in [-1.78, -.64]:
+-		g.tube(x, 3.85, 12.53, .43, 1.22, STEEL)
+-		g.tube(x, 4.31, 12.53, .48, .2, RUST)
+-		g.tube(x, 4.50, 12.53, .33, .07, INK)
+-		g.tube(x, 3.45, 12.53, .54, .29, WOOD)
++		g.tube(x, 3.85, 13.53, .43, 1.22, STEEL)
++		g.tube(x, 4.31, 13.53, .48, .2, RUST)
++		g.tube(x, 4.50, 13.53, .33, .07, INK)
++		g.tube(x, 3.45, 13.53, .54, .29, WOOD)
+ 	for i in 8:
+ 		g.box(2.68, .36 + .061 * i, 16.32, .97 - i * .068, .224, .52, WHITE if i % 2 else "c6ae8d")
+ 	for r in [2.75, 3.18]:
+ 		g.box(.23, r, 13.61, .17, .29, 4.66, BRASS)
+ 	# Outgoing letters drying under the post office canopy.
+-	g.beam(Vector3(15.64, 1.83, 16.68), Vector3(19.49, 2.06, 16.68), .039, INK)
++	g.beam(Vector3(15.64, 1.83, 14.25), Vector3(19.49, 2.06, 14.25), .039, INK)
+ 	for i in 7:
+ 		g.box(
+ 			15.92 + i * .49,
+ 			1.69 + i * .03,
+-			16.69,
++			14.26,
+ 			.32,
+ 			.38,
+ 			.022,
+ 			[WHITE, "e59054", "f3c77b"][i % 3],
+ 			Basis(Vector3.BACK, -.04 + i * .019)
+ 		)
+-		g.box(15.93 + i * .49, 1.866 + i * .03, 16.72, .068, .119, .046, DARK)
++		g.box(15.93 + i * .49, 1.866 + i * .03, 14.29, .068, .119, .046, DARK)
+ 	# The blue barrels at the water point are linked to the rooftop tanks.
+ 	for x in [14.05, 18.82]:
+ 		g.box(x, 1.73, -.45, .12, 3.41, .13, AQUA)
+@@ -219,7 +215,10 @@
+ 			g.box(center, 1.77, z + .273, .64, .079, .053, INK)
+ 			g.box(center, 1.01, z + .23, .79, .09, .35, WHITE)
+ 	if id == "tea":
++		var r=Basis(Vector3.UP,-.175)
++		g.xform=Transform3D(r,Vector3(3.40,0,-1.81)-r*Vector3(4.30,0,0.))
+ 		preload("res://world/lane.gd").new().booth(g)
++		g.xform=Transform3D.IDENTITY
+ 	elif id == "water":
+ 		for j in 2:
+ 			var cx: float = x + 1.9 - j * 2.45
+--- a/world/garage.gd
++++ b/world/garage.gd
+@@ -16,7 +16,7 @@
+ 	rng.seed = 43
+ 	var g := Parts.new()
+ 	# The work bay faces the road. The sill and siding are built from salvaged boards.
+-	var shed := Transform3D(Basis(Vector3.UP, -.21), Vector3(-6.4, 0, -2.05))
++	var shed := Transform3D(Basis(Vector3.UP, -.21), Vector3(-6.63, 0, -2.73))
+ 	g.xform = shed
+ 	g.box(0, 1.95, -2.42, 8.35, 3.9, 4.9, DARK)
+ 	g.box(0, .11, .33, 9.25, .22, 2.03, "a2775c")
+@@ -124,6 +124,7 @@
+ 		for s in [-1, 1]:
+ 			g.tube(p.x, p.y + .53 * s, p.z, .337, .054, BAR)
+ 	# A disused fuel pump
++	g.xform.origin.x-=.63
+ 	g.box(5.1, .17, .89, 1.42, .34, 1.25, BAR)
+ 	g.box(5.1, 1.2, .89, .76, 1.98, .63, RUST)
+ 	g.box(5.1, 1.75, .89, .82, .64, .72, CREAM)
+@@ -141,7 +142,7 @@
+ 	g.bake(root, "Workshop")
+ 	g = Parts.new()
+ 	# Water tower on the ridge and the old cliff-side guardrail
+-	g.xform.origin = Vector3(-.79, 0, 0)
++	g.xform.origin = Vector3(-1.17, 0, 0)
+ 	for x in [-.82, .82]:
+ 		for z in [-.82, .82]:
+ 			g.beam(
+@@ -167,7 +168,7 @@
+ 		g.box(x, .47, -7.8, 1.99, .18, .1, "865247", Basis(Vector3.BACK, float(i % 4 - 2) * .24))
+ 	# Long power lines, insulators and found timber
+ 	for i in range(-2, 3):
+-		var x: float = 7.9 + i * 21.
++		var x: float = 6.37 + i * 21.
+ 		g.box(x, 3.24, -3.85, .185, 6.48, .18, "54323a")
+ 		g.box(x, 5.91, -3.85, 1.85, .104, .13, BAR)
+ 		g.box(x, .78, -3.85, .21, 1.48, .23, "cf642c")
+--- a/world/locals.gd
++++ b/world/locals.gd
+@@ -7,7 +7,7 @@
+ # in street units. Stay off the driving line and leave both shop doors open.
+ const ROUTES := {
+ 	"garage": [Vector2(-5.05, 1.32), Vector2(-7.2, 1.32), 5.0],
+-	"stall": [Vector2(6.44, 1.95), Vector2(5.48, 1.95), 4.1],
++	"stall": [Vector2(5.46, .56), Vector2(4.53, .56), 4.1],
+ 	"station": [Vector2(16.4, .99), Vector2(18.55, .99), 6.2],
+ }
+ const REACH := 2.65
+@@ -44,6 +44,12 @@
+ 	steam.shaded=false
+ 	steam.texture=ImageTexture.create_from_image(Image.create(32,36,false,Image.FORMAT_RGBA8))
+ 	add_child(steam)
++	for node in [steam,bowls,lamp,light]:
++		var r=Basis(Vector3.UP,-.175)
++		var offset=Vector3(3.40,0.,-1.81)-r*Vector3(4.30,0.,0.)
++		if node in [bowls,lamp]:
++			node.transform=Transform3D(r,offset)*node.transform
++		else:node.position=offset+r*node.position
+
+
+ func make_props():
+--- a/world/meadow.gd
++++ b/world/meadow.gd
+@@ -18,6 +18,8 @@
+ 		var road := minf(absf(z - 2.75), absf(z - 20.))
+ 		if Map.roadway(x, z) or ((Vector2(x, z) - pool) / radii).length() < 1.0:
+ 			continue
++		if x>13.1 and x<20.31 and z>13.0 and z<18.:continue
++		if z> -6.58 and z<1. and x> -1.97 and x<13.48 and n<.51:continue
+ 		if z < 1.0 and x > -11.5 and x < .2 and z > -7.0 and n < .6:
+ 			continue
+ 		if n < .07 and rng.randf() > .059:
+--- a/world/salvage.gd
++++ b/world/salvage.gd
+@@ -52,7 +52,7 @@
+ 	var rng := RandomNumberGenerator.new()
+ 	rng.seed = 52
+ 	wreck(g, Vector3(-7.8, .06, 12.1), -.54, "894434")
+-	wreck(g, Vector3(4.93, .04, -6.48), .33, "56716b")
++
+ 	wreck(g, Vector3(34., .08, 27.36), -.58, "8b4937")
+ 	wreck(g, Vector3(-35., .09, 27.36), -1.20, "976943")
+ 	for pos in [
+@@ -127,7 +127,7 @@
+ 		)
+ 	# Rope suspension, fallen lamp and improvised hazard stripes
+ 	for i in 6:
+-		g.box(9.66, .29 + i * .14, -2.27, .172, .139, .19, TAR if i % 2 else "d58236")
++		g.box(6.38, .29 + i * .14, -3.85, .172, .139, .19, TAR if i % 2 else "d58236")
+ 	g.beam(Vector3(-12.91, .0, -1.5), Vector3(-12.26, 3.97, -1.57), .12, FRAME)
+ 	g.beam(Vector3(-12.26, 3.97, -1.57), Vector3(-11.29, 3.62, -1.39), .12, RUST)
+ 	g.box(-11.24, 3.55, -1.42, .52, .27, .26, FRAME)
+@@ -138,7 +138,7 @@
+ 	for strip in 8:
+ 		var y := 5.62 - strip * .104
+ 		for j in range(10 - (strip * 7) % 4):
+-			var x := 8.04 + j * .236
++			var x := 6.51 + j * .236
+ 			cloth.panel(
+ 				Vector3(x, y, -3.85),
+ 				Vector3(.119, 0, 0),
+--- a/world/stage.gd
++++ b/world/stage.gd
+@@ -70,6 +70,7 @@
+ 	var ruins := preload("res://world/reclaimed.gd").new()
+ 	ruins.build(built, shed)
+ 	pump = ruins.salt_pump(built)
++	preload("res://court.gd").new().draw(built)
+ 	preload("res://world/salvage.gd").new().debris(self)
+ 	# Only static roof and salvage meshes can cut away. The player and
+ 	# their truck use the same paint shader but separate materials.
+--- a/world/streets.gd
++++ b/world/streets.gd
+@@ -7,7 +7,7 @@
+ const BACK := 20.0
+ const CROSS := 25.
+ const GAP := 10.5
+-const YARD := Rect2(-41, -2.6, 82, 28)
++const YARD := Rect2(-41, -7.2, 82, 32.6)
+ const WATER := Vector2(6.65, 3.47)
+ const RADII := Vector2(2.48, 1.03)
+ # id, frontage centre, length, depth, eaves, wall, trim, place, notice
+@@ -24,7 +24,7 @@
+ 		"place.market",
+ 		"notice.market"
+ 	],
+-	["tea", Vector2(4.66, -.21), 6.23, 3.46, 2.34, "37615c", "cc6336", "place.tea", "notice.tea"],
++	["tea", Vector2(9.98, -4.95), 6.23, 2.51, 2.34, "37615c", "cc6336", "place.tea", "notice.tea"],
+ 	[
+ 		"water",
+ 		Vector2(17.98, -.72),
+@@ -49,9 +49,9 @@
+ 	],
+ 	[
+ 		"clinic",
+-		Vector2(-15.3, 15.72),
+-		11.17,
+-		5.20,
++		Vector2(-16.07, 16.49),
++		9.35,
++		4.43,
+ 		3.03,
+ 		"c49062",
+ 		"548276",
+@@ -62,7 +62,7 @@
+ 		"mill",
+ 		Vector2(1.9, 15.84),
+ 		11.83,
+-		5.63,
++		4.01,
+ 		3.12,
+ 		"576362",
+ 		"995045",
+@@ -71,9 +71,9 @@
+ 	],
+ 	[
+ 		"mail",
+-		Vector2(17.6, 15.73),
+-		8.65,
+-		5.19,
++		Vector2(16.83, 13.30),
++		7.11,
++		3.58,
+ 		2.96,
+ 		"81644a",
+ 		"b45e34",
+@@ -82,10 +82,10 @@
+ 	],
+ ]
+ const EXTRAS := [
+-	Rect2(-10.9, -8., 9.1, 7.68),
+-	Rect2(-2.09, -1., 1.44, 1.51),
+-	Rect2(7.56, -4.2, .69, .70),
+-	Rect2(9.15, -2.6, 3.95, .57),
++	Rect2(-10.9, -8., 9.1, 7.19),
++	Rect2(-3.01, -1.62, 1.53, 1.53),
++	Rect2(6.13, -4.2, .51, .70),
++	Rect2(8.16, -4.82, 4.88, 1.58),
+ 	Rect2(-13.02, -1.71, .52, .46),
+ 	Rect2(-21.98, 8.6, 14.97, .68),
+ 	Rect2(-5.7, 8.6, 14.36, .68),
+@@ -96,7 +96,21 @@
+ 	Rect2(29.1, 8.55, 8., 6.7),
+ 	Rect2(-9.9, 11., 4.3, 3.1),
+ 	Rect2(-4.65, 10., 1., 5.2),
+-	Rect2(-12.5, -4.7, 2.8, 2.52)
++	Rect2(-12.5, -4.7, 2.8, 2.52),
++	Rect2(-.31,-2.90,1.96,1.66),
++	Rect2(1.62,-2.56,2.06,1.89),
++	Rect2(3.63,-2.18,1.98,1.76),
++	Rect2(5.57,-1.8,1.96,1.35),
++	Rect2(1.94,-.94,1.79,.88),
++	Rect2(.23,-1.1,.7,.67),
++	Rect2(5.56, -7.29, 1.42, 1.72),
++	Rect2(-.82,-7.16,1.3,1.56),
++	Rect2(10.44,-2.75,1.96,1.4),
++	Rect2(17.95,13.47,2.42,2.87),
++	Rect2(-3.74,9.15,4.5,3.0),
++	Rect2(-10.38,-.06,1.82,1.35),
++	Rect2(-42.,-8.,30.,5.4),
++	Rect2(13.20,-8.,30.,5.4)
+ ]
+
+
+@@ -118,6 +132,8 @@
+
+
+ static func place(pos: Vector2) -> Array:
++	if pos.x>-.36 and pos.x<7.48 and pos.y>-.91 and pos.y<1.13:
++		return ["place.tea","notice.tea"]
+ 	if absf(pos.x + 6.55) < 4.6 and pos.y < 2.1:
+ 		return ["place.garage", "notice.garage"]
+ 	for h in HOUSES:

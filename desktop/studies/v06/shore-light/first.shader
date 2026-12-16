@@ -1,0 +1,63 @@
+shader_type spatial;
+render_mode unshaded, fog_disabled, cull_disabled, depth_draw_never, depth_test_disabled;
+uniform sampler2D scene : hint_screen_texture, repeat_disable, filter_nearest;
+uniform sampler2D depth_tex : hint_depth_texture,repeat_disable,filter_nearest;
+uniform float slide = 0.0;
+uniform float ink_amount = 0.5;
+uniform float gleam = 0.45;
+uniform float amber = 0.8;
+uniform vec2 aim = vec2(0.45,0.36);
+void vertex(){
+	POSITION=vec4(VERTEX.xy,1.0,1.0);
+}
+float value(float x){return fract(sin(x)*2437.15);}
+float waves(float x){
+	float a=floor(x);
+	return mix(value(a),value(a+1.),smoothstep(0.,1.,fract(x)));
+}
+void fragment(){
+	vec2 uv=SCREEN_UV; vec2 px=1./VIEWPORT_SIZE;
+	vec2 horizontal=vec2(px.x,0.);
+	vec2 vertical=vec2(0.,px.y);
+	float raw=texture(depth_tex,uv).r;
+	vec4 pos=INV_PROJECTION_MATRIX*vec4(uv*2.-1.,raw,1.);
+	vec3 world=(INV_VIEW_MATRIX*vec4(pos.xyz/pos.w,1.)).xyz;
+	float z=-pos.z/pos.w;
+	vec3 col=textureLod(scene,uv,0.).rgb;
+	float adjacent=INV_PROJECTION_MATRIX[2].z;
+	vec4 delta=adjacent*(vec4(texture(depth_tex,uv-horizontal).r,texture(depth_tex,uv-vertical).r,texture(depth_tex,uv+horizontal).r,texture(depth_tex,uv+vertical).r)-raw);
+	float closer=max(max(delta.x,delta.y),max(delta.z,delta.w));
+	float away=max(-delta.x,-delta.y);
+	float crease=abs(delta.x+delta.z)+abs(delta.y+delta.w);
+	float edge=smoothstep(.24,1.2,closer);
+	float ridge=smoothstep(.052,.18,crease)*(1.-smoothstep(.13,.65,closer));
+	float brim=smoothstep(.14,.87,away);
+	float wall=1.-smoothstep(51.,60.,z);
+	float sky=1.-wall;
+	// A changing rift in the cloud cover. Slant the light in world space.
+	float k=dot(world.xz,vec2(.42,1.))+.21*world.y+slide;
+	float gap=waves(.31*k+13.)*.64+waves(.17*k+3.)*.36;
+	float dapple=smoothstep(.26,.8,gap);
+	float screenK=uv.x*.53+uv.y+slide*.027;
+	float shaft=smoothstep(.19,.83,waves(8.*screenK+2.1)*.6+waves(16.*screenK+7.2)*.4);
+	shaft*=.8+.20*waves(87.*screenK);
+	float pool=1.-smoothstep(.13,.54,abs(screenK-.805-slide*.027));
+	float light=clamp(.28*shaft+.28*dapple+pool*.52,0.,1.);
+	float front=smoothstep(36.8,32.,z)*(1.-smoothstep(.08,.44,world.y)*.08);
+	vec3 shadow=vec3(.55,.54,.65);
+	vec3 sun=vec3(1.43,1.1,.92);
+	float middle=1.-smoothstep(.22,.78,length((uv-vec2(.49,.52))*vec2(1.2,1.)));
+	vec3 mixlight=mix(shadow,sun,light);
+	float lum=dot(col,vec3(.28,.57,.15));
+	vec3 faded=mix(col,vec3(lum),.10);
+	vec3 shaded=faded*mixlight;
+	shaded*=1.-.48*front;
+	shaded=mix(shaded,vec3(.022,.016,.039),.11);
+	shaded+=vec3(.074,.034,.012)*shaft*pool*(.24+light);
+	shaded+=vec3(.082,.032,.012)*smoothstep(38.,48.,z);
+	shaded*=.78+.22*middle;
+	shaded*=1.-ink_amount*edge;
+	shaded+=(.038+lum*.5)*gleam*vec3(1.,.68,.39)*max(brim,ridge*.66)*(.23+.77*light);
+	vec3 horizon=mix(col*vec3(.83,.76,.77),vec3(.57,.34,.225),.22);
+	ALBEDO=mix(col,mix(shaded,horizon,sky),amber);
+}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旧岸公路 · Fun_G 美术提案</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1e3240;--muted:#556367;--red:#aa3c2d;--lake:#286566;--rule:#b9b7a9;--paper:#f7f3e8}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.79 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1056px;padding:0 48px;margin:auto}
+a{color:var(--lake);text-underline-offset:4px}a:hover{color:var(--red)}
+header,footer,.intro,.tabrow{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header,footer{padding:19px 0;border-bottom:1px solid var(--ink);font:600 13px ui-monospace,monospace;letter-spacing:.09em}
+header span:before{content:"";display:inline-block;vertical-align:middle;margin-right:12px;width:46px;height:12px;transform:skew(-24deg);background:repeating-linear-gradient(90deg,var(--red) 0 11px,transparent 11px 16px)}
+small,figcaption,footer{font-size:13px;color:var(--muted);letter-spacing:.03em}
+.intro{margin:25px 0;align-items:baseline}
+h1,h2,h3,p,figure{margin:0}h1,h2{font-family:"Songti SC","STSong",serif;font-weight:800;letter-spacing:.035em}
+h1{font-size:clamp(32px,5vw,53px);line-height:1.3}
+.intro p{font-size:17px;font-weight:500}
+.tabrow{margin:0 0 10px;flex-wrap:wrap;gap:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs label{cursor:pointer;color:var(--ink);font-size:14px;font-weight:600;padding:6px 15px;border:1px solid var(--rule)}
+.tabs label:hover{border-color:var(--lake)}
+input{position:absolute;opacity:0;width:1px;height:1px}
+.slider:focus-within .tabs{outline-offset:3px;outline:2px solid var(--red)}
+.frame{display:none}
+img{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated}
+figcaption{padding:8px 0 0}
+#one:checked~.tabrow [for=one],#two:checked~.tabrow [for=two],#three:checked~.tabrow [for=three],#four:checked~.tabrow [for=four]{background:var(--lake);border-color:var(--lake);color:white}
+#one:checked~.a,#two:checked~.b,#three:checked~.c,#four:checked~.d{display:block}
+section{border-top:1px solid var(--ink);margin:38px 0;padding-top:20px}
+h2{font-size:29px;line-height:1.4;margin:3px 0 17px}h2 em{color:var(--red);font:600 14px ui-monospace,monospace;vertical-align:middle;margin-right:13px}
+h3{font-size:17px}p+p{margin-top:10px}article{min-width:0}article p{font-size:15px;color:#45565e}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.pair{display:grid;grid-template-columns:1.08fr 1fr;gap:25px;align-items:center}
+.colors{display:grid;grid-template-columns:repeat(5,1fr);margin:20px 0 16px;gap:4px}
+.swatch{display:flex;flex-direction:column;padding:14px 12px;gap:19px;background:var(--tone);color:white;line-height:1.4}
+.swatch span{font-size:13px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:13px 14px 12px 0;vertical-align:top;border-top:1px solid var(--rule);font-size:15px}th{width:21%;font-weight:650}td:last-child{padding-right:0}
+.note{font-size:14px;padding:14px 18px;background:#ebe7da;border-left:3px solid var(--lake);margin-top:20px}
+footer{border-bottom:none;border-top:1px solid var(--rule);margin-bottom:30px}
+@media(max-width:760px){main{padding:0 16px}.grid,.pair{grid-template-columns:1fr;gap:15px}.intro{display:block}.intro p{margin-top:9px;font-size:15px}.tabs label{padding:6px 10px}.colors{grid-template-columns:repeat(3,1fr)}.swatch{padding:10px;gap:9px}h2{font-size:24px}th{width:28%}header,footer{font-size:11px}}
+@media print{.frame{display:block!important}figure,article,tr{break-inside:avoid}.tabs{display:none}}
+</style>
+<main>
+<header><span>FUN_G &nbsp; / &nbsp; 美术研究</span><small>灰石镇　试作 01</small></header>
+<div class="intro"><h1>旧岸公路</h1><p>从前给船指路的灯，如今照着回镇的车。</p></div>
+<div class="slider" role="group" aria-label="同机位画面对照">
+<input type=radio name=view id=one><input type=radio name=view id=two checked><input type=radio name=view id=three><input type=radio name=view id=four>
+<div class="tabrow"><div class="tabs"><label for=one>原方案 B</label><label for=two>盐地日光</label><label for=three>暮色</label><label for=four>为司机留灯</label></div><small>Godot 实机　·　水平偏转 26°　·　俯角 35°</small></div>
+<figure class="frame a"><img src="@previous@" alt="原 B 版大幅店招与远方的积水厂房"><figcaption>原 B 版。斜角打开车身和墙面，招牌最醒目。远处水面连片，容易把旧岸看成常年积水的东部街区。</figcaption></figure>
+<figure class="frame b"><img src="@noon@" alt="不写店名的灰石镇和远处盐地上的航标"><figcaption>日光试验。先观察右上那排灯的走向，再看修理铺和面摊。暂时隐藏店名，检查轮廓能不能独立传达用途。</figcaption></figure>
+<figure class="frame c"><img src="@unlit@" alt="暮色里航标已经亮起，摊位上放着两只碗"><figcaption>暮色试验。远处灯塔勾出旧航道。近处的灯还没点，可以和下一张直接切换。</figcaption></figure>
+<figure class="frame d"><img src="@last@" alt="面摊挂出一盏暖灯，远处航标照亮盐地"><figcaption>留灯试验。许嫂把灯放到窗口，两个碗都留下来。同一时间、同一机位，变化只发生在摊位附近。</figcaption></figure>
+</div>
+<section><h2><em>01</em>一条街，三种看法</h2>
+<div class="grid">
+<article><h3>从车上看，先认路</h3><p>远处留出盐白色的大面。两道车辙沿红白航标缩向地平线。驾驶时让车头、路口和路肩先被看见，屋顶上的细节可以藏进阴影。</p></article>
+<article><h3>停下车，认出老行当</h3><p>拆下的轮胎挂在修理铺顶上。面摊保留收费岛的弧头、旧信号灯和开窗高度，红白栏杆正好挂布帘。哪块还在用，哪块早已停摆，从磨损和修补处交代。</p></article>
+<article><h3>再回来，认出自己做过的事</h3><p>许嫂留灯等车，晚班司机知道还有热面。若带走干拌面，柜台空出两个碗的位置，饭盒出现在配水站。重要的变化要在平常走过的视角看得见。</p></article>
+</div>
+<div class="note">项目共识　近处有人间烟火，远处有文明遗迹，天地之间留有想象。<br>本轮提案　用退水后重新通车的旧航道表现北岸，用沿路的人怎样继续使用旧设施串起各地区。地点与故事归属以设计纲要为准。</div></section>
+<section><h2><em>02</em>让颜色各有来处</h2>
+<div class="colors">
+<div class="swatch" style="--tone:#eee3c6;color:#253547"><b>盐壳白</b><span>远地 · 曝晒</span></div><div class="swatch" style="--tone:#336f74"><b>搪瓷青</b><span>旧漆 · 补片</span></div><div class="swatch" style="--tone:#b23b2b"><b>航标红</b><span>认路 · 车队</span></div><div class="swatch" style="--tone:#27364d"><b>靛蓝</b><span>背光 · 铁皮</span></div><div class="swatch" style="--tone:#f5b351;color:#253547"><b>灯火黄</b><span>炉灶 · 有人等</span></div>
+</div>
+<p>这组色样供灰石镇试画。日间用冷影衬出晒白的盐地，锈红留在接缝、旧漆和车身。黄昏让天空先变冷，再由具体的灯照亮人和物。晴天也应认得这座镇。</p>
+<table>
+<tr><th>镜头</th><td>镇内继续用 B 的固定斜向正交视角。公路向前多留一截路面，走近柜台才给近景。越过岔口时不自动转相机。斜向街道的屏幕方向操控需要单独验证。</td></tr>
+<tr><th>像素与明暗</th><td>外形清楚，转折处留少量亮边。路面纹理向两侧聚，人物脚边少铺碎点。远处压低反差，保留航标的明暗节奏。人物、车头、交互物避免被景深或泛光淹没。</td></tr>
+<tr><th>建筑</th><td>先画旧结构受力的地方，再画后人补的薄铁皮和帆布。梁断在哪里，支撑就应该落在附近。收费亭用磨亮的窗沿、旧票和外摆凳子表现今天的生计。</td></tr>
+<tr><th>人物与车</th><td>走动时认肩线、围巾、背包和车顶轮廓。停车时再看缝线、封条和绑扎。先试让角色的披肩和车上卷着的帆布出自同一批旧料，用装备留下旅程记忆。</td></tr>
+<tr><th>界面与动效</th><td>城镇手记可试旧票据的齿孔和套印，正文保持易读。风吹布条、轮胎带起卤水、锅沿腾气各有原因。没有明确含义的漂浮颗粒和强闪光先省掉。</td></tr>
+</table>
+</section>
+<section><div class="pair"><figure><img src="@food@" alt="收费亭面摊近看"><figcaption>Godot 近景检查。日常驾驶保持上方的宽画幅。</figcaption></figure><article><h2><em>03</em>为什么把字拿掉</h2>
+<p>原来的店招很清楚，但读完字才知道去哪里。试作先拿掉店名，让轮胎、摊窗、两只蓝边碗自己说话。布帘上方那根栏杆的红白漆，和荒地里的航标相互呼应。</p><p>正式版本建议把小字和手写牌补回来，保留路牌和中英文提示。柜台和车头仍会在这个角度重叠，先调停车位置，再验收。</p></article></div></section>
+<section><h2><em>04</em>离开灰石镇，怎样还是同一个世界</h2>
+<table>
+<tr><th>白盐港</th><td>主形是搁浅船腹，近处的缆桩变成车队捆货的地方。让穿着短帆布披肩的人把货物从干地搬上甲板。盐地可以亮，船腹要足够暗。</td></tr>
+<tr><th>炉桥城</th><td>用厂桥的横梁压住画面，沿通电的几跨点亮夜市。旧座椅皮做的围裙和铁皮工具箱提示本地手艺。远处保留成片停电的厂房。</td></tr>
+<tr><th>冬线站</th><td>把颜色换成雪灰、旧毯和暖管褐。顺着积雪中露出的供热管，玩家能找到聚在一起的居民。车上包管子的毯边也能出现在袖口。</td></tr>
+</table><p class="note">跨地区保留一个问题就够了。当地过去靠什么连在一起，今天人们又拿它做什么？这些地区举例是画面提案，本轮只试画灰石镇。</p></section>
+<section><h2><em>05</em>取自哪些作品，取到哪里</h2>
+<table>
+<tr><th><a href="https://www.unrealengine.com/developer-interviews/octopath-traveler-ii-builds-a-bigger-bolder-world-in-its-stunning-hd-2d-style">歧路旅人Ⅱ</a></th><td>Acquire 在 Unreal Engine 访谈里提到，旅行时采用固定镜头，尽力让玩家在一屏里看到想去的地方。灰石镇同框保留人、车和去路。车速快，镜头边缘也得看清。</td></tr>
+<tr><th><a href="https://www.ndw.jp/eastward_220321/">风来之国</a></th><td>主美 Hong Moran 谈到故乡船上人家的生活，也讲过旧港退水后船改民居的设计。<a href="https://eastwardgame.com/zh/media/">官方截图</a>中招牌、阶梯和窗灯各有位置。旧岸更值得画的是公路运输怎样接替水运。</td></tr>
+<tr><th><a href="https://automaton-media.com/articles/interviewsjp/20170525-47328/">光明旅者</a></th><td>Alex Preston 在 AUTOMATON 访谈中强调色彩、轮廓和低分辨率下的可读性。<a href="https://www.heartmachine.com/hyper-light-drifter">官方图集</a>里大片冷色可以衬出极小的人物。这里用盐白和靛蓝拉开距离，在路口留出干净的背景。</td></tr>
+<tr><th><a href="https://hnoc.org/publishing/first-draft/dragons-norco-game-developer-and-photographer-discuss-complicated-beauty">NORCO</a></th><td>新奥尔良历史收藏馆刊出的对谈与游戏画面，把家庭记忆和路易斯安那的工业景观放在了一起。借鉴这种地方感。我们的荒野里，航标既是往日交通的证据，也能帮人辨路。</td></tr>
+<tr><th><a href="https://www.nintendo.co.jp/ds/software/tmxj/index.html">重装机兵 2 重制版</a></th><td>任天堂的 DS 版介绍突出荒野旅行与车辆改装。我们借鉴对爱车的感情，让货斗、帆布和补漆反映玩家做过什么营生。如何表现车辆履历是本作提案。</td></tr>
+</table></section>
+<section><h2><em>06</em>下一轮怎样判断</h2>
+<p>先看无字日景，问「这地方以前是干什么的？现在靠什么过日子？」再看暮色里同一张柜台，问「有人还在等谁？」最后开车进巷，检查能不能看清路口、找准车门、在想停的地方停住。</p>
+<p>认不出旧收费设施就先改外形。看不懂回程变化就改灯、碗和人物动作。若斜街总让驾驶偏离预期，优先试更小的水平偏角。保留当下已经顺手的方向操作。</p>
+</section>
+<footer><span>FUN_G　/　旧岸公路</span><small>美术讨论稿　·　2026.12.16</small></footer>
+</main></html>

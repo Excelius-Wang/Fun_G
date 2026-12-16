@@ -1,0 +1,396 @@
+--- a/actors/hauler.gd
++++ b/actors/hauler.gd
+@@ -37,8 +37,8 @@
+ 	g.box(.78, 1.89, 0, .09, .78, .06, INK, Basis(Vector3.BACK, .32))
+ 	g.box(-.11, 2.27, 0, 1.85, .13, 2.18, CREAM)
+ 	g.box(-.11, 2.37, 0, 1.56, .095, 1.89, "df9260")
+-	g.box(1.64, 1.27, 0, 1.57, .36, 1.98, "ec712d")
+-	g.box(1.67, 1.46, 0, 1.37, .045, 1.64, LIGHT)
++	g.box(1.64, 1.27, 0, 1.57, .36, 1.98, "df4b2c")
++	g.box(1.67, 1.46, 0, 1.37, .045, 1.64, "d93d27")
+ 	g.box(2.45, 1.12, 0, .16, .66, 2.10, INK)
+ 	for i in 4:
+ 		g.box(2.54, .99 + .103 * i, 0, .045, .04, 1.08, PLATE)
+@@ -109,6 +109,15 @@
+ 		g.tube(.67, 2.47, z, .155, .18, INK, Vector3.RIGHT)
+ 		g.tube(.77, 2.47, z, .113, .024, GOLD, Vector3.RIGHT)
+ 	g.beam(Vector3(-.80, 2.31, -.88), Vector3(-1.15, 3.29, -.88), .033, INK)
++	# Rolled canvas and the crossed ties a hauler uses on the dry crossing.
++	g.tube(-1.98,2.13,0,.251,1.8,"cfbf9a",Vector3.BACK,14)
++	for s in [-1.,1.]:
++		g.tube(-1.98,2.13,.61*s,.27,.085,INK,Vector3.BACK)
++		g.tube(-1.98,2.13,.915*s,.177,.03,"9d7255",Vector3.BACK)
++		g.tube(-1.98,2.13,.942*s,.09,.035,INK,Vector3.BACK)
++		g.box(-.038,1.1,1.18*s,1.23,.464,.033,"337983")
++		g.box(-.09,1.13,1.2*s,.22,.51,.031,"f4dfac",Basis(Vector3.BACK,-.4))
++		g.box(.19,1.13,1.2*s,.14,.51,.032,"e7412c",Basis(Vector3.BACK,-.4))
+ 	body = g.bake(self, "Cab and bed")
+
+
+--- a/project.godot
++++ b/project.godot
+@@ -3,7 +3,7 @@
+ [application]
+ config/name="Fun_G · 灰石镇 · 两只碗"
+ config/use_custom_user_dir=true
+-config/custom_user_dir_name="Fun_G"
++config/custom_user_dir_name="Fun_G_Old_Shore_Proof"
+ run/main_scene="res://yard.tscn"
+ config/features=PackedStringArray("4.8", "Mobile")
+ boot_splash/show_image=false
+@@ -11,8 +11,8 @@
+ config/icon="res://art/waymark.svg"
+
+ [display]
+-window/size/viewport_width=1280
+-window/size/viewport_height=720
++window/size/viewport_width=1920
++window/size/viewport_height=1080
+ window/stretch/mode="canvas_items"
+ window/stretch/aspect="keep"
+ window/dpi/allow_hidpi=true
+--- a/shaders/basin.gdshader
++++ b/shaders/basin.gdshader
+@@ -34,22 +34,29 @@
+ 	float edge=lane-.44-(m-.5)*1.05;
+ 	float track=abs(lane-.86);
+ 	float rock=noise(p*.81)+.09*grit+.03*chip;
+-	vec3 sand=mix(vec3(.49,.30,.23),vec3(.94,.73,.48),floor(m*6.)/6.);
++	vec3 sand=mix(vec3(.60,.36,.28),vec3(.96,.84,.62),floor(m*6.)/6.);
+ 	if(rock>.67)sand=mix(sand,vec3(.91,.76,.56),.49);
+ 	if(rock<.35)sand*=vec3(.64,.71,.76);
+ 	vec3 c=mix(sand,vec3(.49,.39,.24),step(.56,m)*smoothstep(2.6,3.3,edge)*.85);
+ 	if (edge<2.35+(grit-.5)*.24) {
+-		c=mix(vec3(.32,.29,.33),vec3(.68,.54,.44),floor(m*7.)/7.);
++		c=mix(vec3(.33,.32,.37),vec3(.60,.51,.47),floor(m*7.)/7.);
+ 		c+=.065*(1.-smoothstep(.04,.3,track));
+ 		c=mix(c,sand,smoothstep(1.38,2.64,edge)*.92);
+ 		if(abs(abs(p.x)-25.)>3.0 && (frontage<.055 && mod(p.x+.3,3.)<1.43 || abs(frontage-2.31)<.05)&&grit>.24&&chip>.2) c=vec3(.93,.76,.47);
+ 		float fault=noise(vec2(p.x*2.2,p.y*.85)+m*.3);
+ 		float line=abs(fault-.5);
+-		if(line<.037&&m<.46)c*=.62;
++		if(line<.032&&m<.46)c*=.70;
+ 		if(line<.013&&m<.46)c*=.58;
+ 		if(rock>.82)c=mix(c,sand,.65);
+ 		if(rock<.27&&grit>.35)c=mix(c,sand,.62);
+ 	}
++	// Faded diagonal paint of the former channelizing island. Leave the wheel paths clear.
++	float end_lane=min(min((p.x+1.15)*.26,.93),(9.45-p.x)*.29);
++	float width=end_lane-p.y+.48;
++	if(p.y>.4 && width>-.10 && p.x>-1.15 && p.x<9.45 && chip>.18 && grit>.22){
++		if(abs(width)<.07 || (width>.065 && mod(p.x+p.y*.88,1.04)<.33))c=mix(c,vec3(.91,.81,.62),.56);
++	}
++	if(p.x < 15. && p.x > -11. && abs(p.y-5.32+m*.09)<.045 && grit>.27 && chip>.28)c=mix(c,vec3(.99,.89,.69),.71);
+ 	c*=.95+.035*grit+.05*chip;
+ 	c+=step(.968,grit)*.08-step(.98,chip)*.10;
+ 	float shore=length((p-puddle)/radii)+(m-.5)*.74+(chip-.5)*.083;
+@@ -85,6 +92,6 @@
+ 	ao=max(ao,(1.-smoothstep(.0,1.,p.y+1.))*(1.-smoothstep(3.6,5.3,abs(p.x+6.4))));
+ 	c=mix(c,c*vec3(.35,.39,.55),ao);
+ 	ALBEDO=pow(max(c,vec3(0.)),vec3(2.2));
+-	EMISSION=ALBEDO*vec3(.24,.32,.49);
++	EMISSION=ALBEDO*vec3(.27,.36,.50);
+ }
+-void light(){ DIFFUSE_LIGHT+=vec3(.77,.56,.33)*ATTENUATION; }
++void light(){ DIFFUSE_LIGHT+=vec3(.82,.73,.58)*ATTENUATION; }
+--- a/shaders/brine.gdshader
++++ b/shaders/brine.gdshader
+@@ -3,6 +3,11 @@
+ uniform sampler2D bed : source_color, filter_nearest, repeat_disable;
+ uniform sampler2D pool : source_color, filter_nearest, repeat_disable;
+ uniform float clock;
++uniform float dusk = 0.;
++float glow(vec2 p, vec2 light,float size){
++	float d=length(p-light)/size;
++	return (1.-smoothstep(.07,.25,d))*.77+exp(-3.*d)*.65;
++}
+ void fragment(){
+ 	vec4 base = texture(bed,UV);
+ 	vec4 liquid = texture(pool, UV);
+@@ -22,4 +27,8 @@
+ 		if (base.a < .5) discard;
+ 		ALBEDO=base.rgb;
+ 	}
++
++	vec2 point=UV*vec2(textureSize(bed,0));
++	float shine=glow(point,vec2(1198.,74.),21.)+glow(point,vec2(1127.,97.),11.)+glow(point,vec2(1082.,105.),7.);
++	ALBEDO+=vec3(3.,1.84,.56)*shine*dusk;
+ }
+--- a/shaders/paint.gdshader
++++ b/shaders/paint.gdshader
+@@ -28,13 +28,16 @@
+ 	vec3 ink=COLOR.rgb;
+ 	float speck=chips(local*18.);
+ 	float grain=chips(local*vec3(3.,6.,3.));
+-	ink*=0.93+0.09*grain+0.08*step(.8,speck);
++	ink*=.956+.074*grain+.066*step(.8,speck);
++	float exposed=step(0.54,(MODEL_MATRIX*vec4(NORMAL,0.)).y);
++	float bleach=step(.73,chips(local*vec3(1.7,4.4,2.8)))*.19;
++	ink=mix(ink,vec3(.80,.80,.71),bleach*exposed*step(.38,ink.r+ink.g));
+ 	if (grain<.23 && speck<.17) ink=mix(ink,vec3(.35,.18,.16),.4);
+ 	ALBEDO=pow(ink,vec3(2.2));
+-	EMISSION=ALBEDO*vec3(.32,.41,.56);
++	EMISSION=ALBEDO*vec3(.28,.395,.58);
+ 	if(COLOR.r>.97 && COLOR.g>.76 && COLOR.b<.52) EMISSION+=vec3(.55,.23,.035);
+ }
+ void light(){
+ 	float d=max(dot(NORMAL,LIGHT),0.);
+-	DIFFUSE_LIGHT+=vec3(1.15,.85,.52)*ATTENUATION*(.25+.85*floor(d*5.+.5)/5.);
++	DIFFUSE_LIGHT+=vec3(1.12,1.01,.86)*ATTENUATION*(.25+.85*floor(d*5.+.5)/5.);
+ }
+--- a/world/frontages.gd
++++ b/world/frontages.gd
+@@ -35,20 +35,12 @@
+
+
+ func plate(root: Node3D, g, center: Vector3, width: float, words: String, base: String):
+-	var ht: float = width / 4. * 1.25
+-	g.box(center.x, center.y, center.z, width, ht, .13, INK)
+-	g.box(center.x, center.y, center.z + .05, width - .09, ht - .10, .13, base)
+-	for s in [-1., 1.]:
+-		g.box(
+-			center.x,
+-			center.y + s * (ht / 2. - .095),
+-			center.z + .134,
+-			width - .23,
+-			.038,
+-			.07,
+-			BRASS
+-		)
+-	label(root, center + Vector3(0, 0, .16), words, width * .82)
++	if words=="sign.harbor":
++		g.box(center.x,center.y,center.z,3.2,.91,.13,"213644")
++		g.box(center.x,center.y,center.z+.081,3.06,.78,.06,"6f9e99")
++		g.box(center.x,center.y,center.z+.121,2.16,.14,.03,"fff4d4")
++		for u in [-1.,1.]:
++			g.beam(center+Vector3(.73,u*.26,.13),center+Vector3(1.14,0,.13),.136,"fff4d4")
+
+
+ func draw(root: Node3D, shed: Transform3D):
+@@ -56,18 +48,18 @@
+ 	g.xform = shed
+ 	for i in 28:
+ 		var x: float = -4.39 + i * .324
+-		var color = [RUST, "833c32", "95412f", "b35837", "72443d"][posmod(i * 7, 5)]
++		var color = ["466368", "486264", "374857", "546366", "6d5b51"][posmod(i * 7, 5)]
+ 		if i >= 7 and i < 12:
+-			color = ["39605e", "478279"][i % 2]
++			color = ["bd5837", "ab5535"][i % 2]
+ 		g.box(x, 4.16, -2.0, .323, .08, 6.2, color)
+ 		g.box(x - .12, 4.23, -2., .043, .07, 6.2, DARK)
+ 		if i % 2:
+-			g.box(x, 4.23, .37, .28, .04, 1.25, "b55632")
++			g.box(x, 4.23, .37, .28, .04, 1.25, "90614e")
+ 	for i in 5:
+ 		g.box(-2.75 + .17 * i, 4.26, -2.9, .15, .07, 1.85, "836259")
+ 	g.box(0, 4.21, -.46, 8.98, .084, .09, WOOD)
+ 	g.box(0, 4.21, -4., 8.98, .084, .07, DARK)
+-	label(root, shed * Vector3(-.35, 4.62, 1.24), "place.garage", 4.34, WHITE, -.21)
++	pass
+ 	g.xform = Transform3D.IDENTITY
+ 	plate(root, g, Vector3(11., 1.60, -2.25), 3.96, "sign.harbor", "285657")
+ 	for x in [9.66, 12.37]:
+@@ -227,16 +219,7 @@
+ 			g.box(center, 1.77, z + .273, .64, .079, .053, INK)
+ 			g.box(center, 1.01, z + .23, .79, .09, .35, WHITE)
+ 	if id == "tea":
+-		plate(root, g, Vector3(x - .14, y + .62, z + .3), 3.8, "place.tea", "8c3526")
+-		g.box(x - .82, .78, z + .45, 3.2, .17, .77, BRASS)
+-		for i in 5:
+-			g.box(x - e + .51 + .8 * i, 1.94, z + .51, .75, .68 - (i % 2) * .09, .11, "ab3923")
+-			g.box(x - e + .51 + .8 * i, 1.77, z + .58, .46, .064, .04, WHITE)
+-		for s in [-1., 1.]:
+-			g.tube(x + s * (e - .23), 1.98, z + .48, .21, .5, "ed5b2c")
+-			g.tube(x + s * (e - .23), 2., z + .48, .23, .141, LIGHT)
+-		g.tube(x + 1.48, y + .64, z - 1.8, .165, 1.18, STEEL)
+-		g.tube(x + 1.48, y + 1.24, z - 1.8, .3, .16, INK)
++		preload("res://world/lane.gd").new().booth(g)
+ 	elif id == "water":
+ 		for j in 2:
+ 			var cx: float = x + 1.9 - j * 2.45
+--- a/world/garage.gd
++++ b/world/garage.gd
+@@ -107,15 +107,7 @@
+ 	g.box(3.27, 4.54, -2.28, 1.25, .62, 1.41, TIN)
+ 	for i in 5:
+ 		g.box(3.27, 4.34 + i * .105, -1.548, .96, .06, .1, DEEP)
+-	for x in [-2.5, 1.85]:
+-		g.box(x, 4.51, .87, .11, 1.55, .13, BAR)
+-	g.box(-.31, 4.62, 1.05, 5.23, 1.34, .21, DARK)
+-	g.box(-.31, 4.62, 1.17, 5.04, 1.22, .064, DEEP)
+-	for i in 14:
+-		var red := i % 2 == 0
+-		var x: float = -3.92 + i * .273
+-		g.box(x, 2.97, .71, .277, .12, 1.51, RUST if red else CREAM, Basis(Vector3.RIGHT, .22))
+-		g.box(x, 2.75, 1.45, .277, .22, .098, "cf5031" if red else "ffd180")
++	preload("res://world/lane.gd").new().shed(g)
+ 	for x in [-4.05, -.23]:
+ 		g.box(x, 1.44, 1.38, .083, 2.83, .079, BAR)
+ 		g.beam(Vector3(x, 2.49, 1.38), Vector3(x, 2.94, .31), .065, CREAM)
+--- a/world/horizon.gd
++++ b/world/horizon.gd
+@@ -5,8 +5,8 @@
+ const W := 1600
+ const H := 448
+ const SCROLL := [.032, .096, .164, .248]
+-const RUST := Color("af6b57")
+-const ROCK := Color("955861")
++const RUST := Color("756a73")
++const ROCK := Color("898193")
+ const SHADOW := Color("5f4756")
+ const IRON := Color("5e4855")
+ const CREAM := Color("ffdf98")
+@@ -41,7 +41,7 @@
+
+ func sky(p):
+ 	var palette := [
+-		Color("608a95"), Color("95afb0"), Color("e7bb9f"), Color("ffc18c"), Color("ffda99"), CREAM
++		Color("527f9a"), Color("79acbe"), Color("9bcbd4"), Color("dcdebd"), Color("fbebcf"), CREAM
+ 	]
+ 	for y in 150:
+ 		var b := clampf((y - 25.) / 17., 0., 4.99)
+@@ -131,6 +131,17 @@
+ 		var mist := Color("edb990").lerp(Color("f6cf9f"), i * .24)
+ 		for x in range(0, W, 5):
+ 			p.rect(x, 106 + i * 2 + sin(x * .065 + i) * 1.4, 6, 3, mist)
++	# Skeletal approach on the former quay. The middle spans have fallen away.
++	for i in range(9):
++		var x=1248+27*i
++		var y=102-i*3
++		var c=Color("8c8d94").lerp(Color("c7b7a8"),.05*i)
++		p.rect(x,y,6,116-y,c)
++		p.rect(x,y,2,116-y,Color("ddd5b8"))
++		p.rect(x-3,y-2,12,3,c)
++		if i not in [1,2,5]:
++			p.line(Vector2(x-3,y-4),Vector2(x+33,y-7),c,4)
++			p.line(Vector2(x-3,y-6),Vector2(x+33,y-9),Color("ece4c4"))
+ 	# The old railway thins into haze before the first collapsed span.
+ 	for i in 8:
+ 		var x := 161 + i * 39
+@@ -144,7 +155,7 @@
+ 		if i % 2 == 0:
+ 			p.rect(x + 8, y - 12, 1, 12, tint)
+ 			p.rect(x + 6, y - 11, 6, 1, tint)
+-	p.line(Vector2(471, 93), Vector2(491, 108), Color("c58c7a"), 3)
++	p.line(Vector2(471, 93), Vector2(491, 108), Color("948a8a"), 3)
+ 	for i in 6:
+ 		p.rect(461 + i * 3, 96, 1, rng.randi_range(3, 13), Color("b28379"))
+
+@@ -254,7 +265,7 @@
+ 	layer(cam, Ink.new(W, H))
+ 	for wet in [false, true]:
+ 		states.append(preload("res://world/salt_basin.gd").new().paint(wet))
+-	set_flood(true)
++	set_flood(false)
+ 	p = Ink.new(W, H)
+ 	_stranded(p)
+ 	_bank(p)
+--- a/world/locals.gd
++++ b/world/locals.gd
+@@ -7,7 +7,7 @@
+ # in street units. Stay off the driving line and leave both shop doors open.
+ const ROUTES := {
+ 	"garage": [Vector2(-5.05, 1.32), Vector2(-7.2, 1.32), 5.0],
+-	"stall": [Vector2(5.6, 1.31), Vector2(3.55, 1.31), 4.1],
++	"stall": [Vector2(6.44, 1.95), Vector2(5.48, 1.95), 4.1],
+ 	"station": [Vector2(16.4, .99), Vector2(18.55, .99), 6.2],
+ }
+ const REACH := 2.65
+@@ -15,6 +15,8 @@
+ var spots := {}
+ var next := {}
+ var waits := {}
++var steam := Sprite3D.new()
++var kitchen_time:=0.
+ var bowls: MeshInstance3D
+ var lamp: MeshInstance3D
+ var light := OmniLight3D.new()
+@@ -34,14 +36,24 @@
+ 		waits[job] = ROUTES[job][2]
+ 		actor.idle_clock = fmod(waits[job], 2.)
+ 	make_props()
++	steam.billboard=BaseMaterial3D.BILLBOARD_ENABLED
++	steam.position=Vector3(2.42,1.996,1.245)
++	steam.pixel_size=.024
++	steam.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
++	steam.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
++	steam.shaded=false
++	steam.texture=ImageTexture.create_from_image(Image.create(32,36,false,Image.FORMAT_RGBA8))
++	add_child(steam)
+
+
+ func make_props():
+ 	var g := Parts.new()
+-	for x in [3.22, 4.14]:
+-		g.tube(x, .94, .38, .20, .15, "f8e6b7")
+-		g.tube(x, 1.03, .38, .22, .055, "336387")
+-		g.tube(x, 1.06, .38, .17, .01, "f6d995")
++	for x in [3.16, 4.15]:
++		g.tube(x, 1.177, 1.1, .169, .046, "243f5b")
++		g.tube(x, 1.238, 1.1, .188, .103, "ece5bf")
++		g.tube(x, 1.303, 1.1, .232, .114, "fff3cf")
++		g.tube(x, 1.375, 1.1, .264, .063, "2a6290")
++		g.tube(x, 1.412, 1.1, .207, .024, "afc4c8")
+ 	bowls = g.bake(self, "Reserved bowls")
+ 	g = Parts.new()
+ 	g.box(5.9, 1.04, .62, .13, .12, .14, "493442")
+@@ -51,9 +63,10 @@
+ 	g.tube(5.42, 1.83, .62, .19, .37, "fff1a2")
+ 	g.tube(5.42, 2.12, .62, .23, .09, "543238")
+ 	lamp = g.bake(self, "Late shift lamp")
+-	light.position = Vector3(5.42, 1.8, .94)
++	lamp.position=Vector3(.12,-.015,1.06)
++	light.position = Vector3(5.54, 1.82, 1.87)
+ 	light.light_color = Color("ff9a42")
+-	light.light_energy = 3.
++	light.light_energy = 2.5
+ 	light.omni_range = 2.
+ 	add_child(light)
+ 	g = Parts.new()
+@@ -87,6 +100,16 @@
+ 	camera: Camera3D,
+ 	road: ShaderMaterial
+ ):
++	kitchen_time+=dt
++	var curls=preload("res://art/ink.gd").new(32,36)
++	for n in [0.,1.8]:
++		var t=snappedf(kitchen_time,1./12.)+n
++		for i in 28:
++			var u=i/28.
++			var x=10.+n*3.+(2.+3.*u)*sin(t*3.2-u*9.)+7.*u
++			var a=(1.-u)*(.42+.3*sin(t*3.-u*12.))
++			curls.rect(x,29-i,2.+2.*u,1,Color(.96,.95,.89,a))
++	steam.texture.update(curls.image)
+ 	bowls.visible = supper not in ["carrying", "delivered"]
+ 	lamp.visible = supper == "lamp"
+ 	light.visible = lamp.visible
+--- a/world/salt_basin.gd
++++ b/world/salt_basin.gd
+@@ -22,24 +22,19 @@
+ 	_bed(flood)
+ 	rng.seed = 924
+ 	_shelves(flood)
+-	_pipe_walk(flood)
++	# The view now opens onto the old course.
+ 	# The low side of the yard is inside a breached quay. Keep the
+ 	# foundations at the same depth in both studies.
+ 	for site in [
+ 		[186, 151, 28, 61, -.08, 1],
+ 		[259, 164, 37, 49, .02, 0],
+-		[1048, 149, 40, 36, -.12, 2],
+-		[1019, 161, 35, 81, -.19, 1],
+-		[1143, 153, 41, 44, .02, 2],
+-		[1179, 177, 52, 96, .058, 0],
+-		[1220, 181, 39, 50, .08, 2],
+ 		[1440, 149, 29, 57, -.18, 1]
+ 	]:
+ 		works.stamp(frame, water, site, flood)
+ 	rng.seed = 207
+ 	_causeway()
+-	_beacon(697, 137, 44)
+-	_beacon(743, 164, 78)
++
++	preload("res://world/lakeward.gd").new().shoal(frame, water)
+ 	# The water mask also contains each building's mirrored silhouette.
+ 	# Dry patches and walls should never move with the reflected light.
+ 	var mat := ShaderMaterial.new()
