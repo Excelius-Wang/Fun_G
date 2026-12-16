@@ -1,0 +1,378 @@
+--- a/actors/scavenger.gd
++++ b/actors/scavenger.gd
+@@ -335,10 +335,12 @@
+ 	var last := mid + Vector2(-4, 0)
+ 	for j in range(1, 19):
+ 		var t := float(j) / 18.
+-		var y := t * (3.5 if moving else 6.) + (1.6 + absf(sway)) * sin(t * 6. - breeze) * t
++		var flutter := sin(t * 5.8 - breeze)
++		var y := t * (2.8 if moving else 6.) + (2.3 + absf(sway)) * flutter * t
++		y += t*t * sin(10.*t - 2.*breeze) * 1.05
+ 		if running:
+ 			y -= t * (7. + sin(phase * 2. - t * 3.) * 2.)
+-		var p := mid + Vector2(-4. - t * (24. if moving else 17.), y)
++		var p := mid + Vector2(-4. - t * (25. if moving else 18.+cos(breeze)), y)
+ 		c.line(last + Vector2.DOWN, p + Vector2.DOWN, RUST, 4 if j < 15 else 2)
+ 		c.line(last, p, RED, 3 if j < 15 else 1)
+ 		c.line(last - Vector2.DOWN, p - Vector2.DOWN, FIRE)
+@@ -364,11 +366,11 @@
+ 	lift = sin(phase - .32) if walk else 0.
+ 	lean = side * 2. if walk else 0.
+ 	body_shift = (1. - side) * sin(phase) * 1.23 if walk else 0.
+-	var bob := 1.25 * cos(phase * 2. - .61) if walk else sin(phase) * .6
++	var bob := 1.36 * cos(phase * 2. - .61) if walk else sin(phase) * .42
+ 	if running:
+ 		sway = cos(phase + PI * (.5 - RUN_CONTACT))
+ 		lean = side * 4.
+-		bob = 2.4 * cos(phase * 2. - TAU * RUN_CONTACT)
++		bob = 2.15 * cos(phase * 2. - TAU * RUN_CONTACT)
+ 	mid = Vector2(32. + roundf(lean + body_shift), 20. + roundf(bob))
+ 	scarf()
+ 	leg(-1)
+--- a/shaders/basin.gdshader
++++ b/shaders/basin.gdshader
+@@ -6,7 +6,7 @@
+ uniform float vehicle_scale;
+ uniform vec2 feet;
+ uniform vec2 residents[3];
+-uniform vec4 wakes[10];
++uniform vec4 wakes[24];
+ uniform vec4 tracks[64];
+ uniform float clock;
+ varying vec2 ground;
+@@ -45,8 +45,8 @@
+ 		if(abs(abs(p.x)-25.)>3.0 && (frontage<.055 && mod(p.x+.3,3.)<1.43 || abs(frontage-2.31)<.05)&&grit>.24&&chip>.2) c=vec3(.93,.76,.47);
+ 		float fault=noise(vec2(p.x*2.2,p.y*.85)+m*.3);
+ 		float line=abs(fault-.5);
+-		if(line<.032&&m<.46)c*=.70;
+-		if(line<.013&&m<.46)c*=.58;
++		if(line<.032&&m<.46)c*=.82;
++		if(line<.013&&m<.46)c*=.74;
+ 		if(rock>.82)c=mix(c,sand,.65);
+ 		if(rock<.27&&grit>.35)c=mix(c,sand,.62);
+ 	}
+@@ -59,8 +59,9 @@
+ 	if(p.x < 15. && p.x > -11. && abs(p.y-5.32+m*.09)<.045 && grit>.27 && chip>.28)c=mix(c,vec3(.99,.89,.69),.71);
+ 	c*=.95+.035*grit+.05*chip;
+ 	c+=step(.968,grit)*.08-step(.98,chip)*.10;
+-	float shore=length((p-puddle)/radii)+(m-.5)*.74+(chip-.5)*.083;
+-	if(shore<1.21) c*=.70;
++	float shore=length((p-puddle)/radii)+(m-.5)*.31+(chip-.5)*.06;
++	c*=.69+.31*smoothstep(1.02,1.25,shore);
++	if (abs(shore-1.09)<.019 && grit>.44) c=mix(c,sand,.45);
+ 	for(int i=0;i<64;i++){
+ 		vec4 t=tracks[i]; vec2 off=p-t.xy;
+ 		if(t.w>0. && dot(off,off)<.078) {
+@@ -71,16 +72,24 @@
+ 	if (shore<1.0) {
+ 		vec2 q=p*vec2(2.,14.);
+ 		float wave=noise(q+vec2(clock*.54,0.))*.65+noise(q*.4-clock*.32)*.35;
+-		c=mix(vec3(.15,.21,.25),vec3(.47,.62,.61),floor(wave*5.)/5.);
++		float crest=0.;
++		float trough=0.;
++		for(int i=0;i<24;i++){
++			vec4 a=wakes[i];
++			if(a.w<=0.) continue;
++			float r=length((p-a.xy)*vec2(.89,1.07))-a.z;
++			crest=max(crest,(1.-smoothstep(.01,.059,abs(r)))*a.w);
++			trough=max(trough,(1.-smoothstep(.0,.10,abs(r+.081)))*a.w);
++		}
++		wave+=.20*crest-.19*trough;
++		c=mix(vec3(.13,.26,.32),vec3(.46,.69,.74),floor(wave*5.)/5.);
+ 		if(p.x>6.8 && wave>.56)c=mix(c,vec3(.97,.61,.33),.68);
+ 		if(wave>.69) c=vec3(1.,.91,.62);
+ 		if(shore>.84) c=mix(c,sand,.51);
+ 		if(shore>.956&&chip>.56)c=vec3(.84,.68,.47);
+-		for(int i=0;i<10;i++){
+-			vec4 a=wakes[i];
+-			float d=length(p-a.xy);
+-			if (abs(d-a.z)<.055 && a.w>0. && grit>.12) c=mix(c,vec3(1.,.99,.81),a.w);
+-		}
++		// Broken bright edges follow the expanding wavefront, even after the vehicle leaves.
++		c=mix(c,vec3(.98,1.,.98),crest*smoothstep(.07,.39,grit));
++		c=mix(c,vec3(.18,.28,.33),trough*.27);
+ 	}
+ 	// Short occlusion shadows remain legible even at the smaller pixel scale.
+ 	vec2 arm=vec2(cos(car.z),-sin(car.z));
+--- a/world/frontages.gd
++++ b/world/frontages.gd
+@@ -35,12 +35,19 @@
+
+
+ func plate(root: Node3D, g, center: Vector3, width: float, words: String, base: String):
+-	if words=="sign.harbor":
++	if words != "sign.harbor":
++		# Enamel lettering, sized for this narrower plate. Keep the original text keys.
++		var w := width * .82
++		g.box(center.x, center.y, center.z, w, .85, .12, INK)
++		g.box(center.x, center.y, center.z+.065, w-.086, .75, .051, base)
++		for side in [-1., 1.]:
++			g.box(center.x + side*(w/2.-.13), center.y, center.z+.10, .062, .56, .031, BRASS)
++		label(root, center + Vector3(0, 0, .14), words, w*.81, "ffecb6")
++	else:
+ 		g.box(center.x,center.y,center.z,3.2,.91,.13,"213644")
+-		g.box(center.x,center.y,center.z+.081,3.06,.78,.06,"6f9e99")
+-		g.box(center.x,center.y,center.z+.121,2.16,.14,.03,"fff4d4")
+-		for u in [-1.,1.]:
+-			g.beam(center+Vector3(.73,u*.26,.13),center+Vector3(1.14,0,.13),.136,"fff4d4")
++		g.box(center.x,center.y,center.z+.081,3.06,.78,.06,"376065")
++		label(root, center + Vector3(0,0,.14), words, 2.65, "fff1c2")
++
+
+
+ func draw(root: Node3D, shed: Transform3D):
+@@ -59,7 +66,9 @@
+ 		g.box(-2.75 + .17 * i, 4.26, -2.9, .15, .07, 1.85, "836259")
+ 	g.box(0, 4.21, -.46, 8.98, .084, .09, WOOD)
+ 	g.box(0, 4.21, -4., 8.98, .084, .07, DARK)
+-	pass
++	g.box(1.87, 3.18, .88, 3.53, .74, .12, "202e3c")
++	g.box(1.87, 3.18, .95, 3.48, .67, .045, "22515c")
++	label(root, shed * Vector3(1.87, 3.18, 1.02), "place.garage", 2.85, "ffeac4", -.21)
+ 	g.xform = Transform3D.IDENTITY
+ 	plate(root, g, Vector3(11., 1.60, -2.25), 3.96, "sign.harbor", "285657")
+ 	for x in [9.66, 12.37]:
+@@ -220,6 +229,8 @@
+ 			g.box(center, 1.01, z + .23, .79, .09, .35, WHITE)
+ 	if id == "tea":
+ 		preload("res://world/lane.gd").new().booth(g)
++		g.box(4.11, 2.62, 1.53, 3.17, .69, .08, "683239")
++		label(root, Vector3(4.11,2.62,1.59), "place.tea", 2.74, "fff1d6")
+ 	elif id == "water":
+ 		for j in 2:
+ 			var cx: float = x + 1.9 - j * 2.45
+--- a/world/horizon.gd
++++ b/world/horizon.gd
+@@ -41,7 +41,7 @@
+
+ func sky(p):
+ 	var palette := [
+-		Color("527f9a"), Color("79acbe"), Color("9bcbd4"), Color("dcdebd"), Color("fbebcf"), CREAM
++		Color("516a82"), Color("8ba9b0"), Color("efb799"), Color("ffa470"), Color("ffce81"), CREAM
+ 	]
+ 	for y in 150:
+ 		var b := clampf((y - 25.) / 17., 0., 4.99)
+@@ -236,6 +236,23 @@
+ 		if y > ridge:
+ 			p.rect(x, ridge, 1, y - ridge, Color("d79973"))
+ 			p.rect(x, ridge, 1, 1, Color("ecc18a"))
++	# Weathered ledges of the dry bank. A few crumbling steps in the rock
++	# connect the panoramic flats to the near, three-dimensional verge.
++	for x in W:
++		var crest := roundi(241.+6.*sin(x*.037)+4.*cos(x*.078)+2.*sin(x*.15))
++		var level := roundi(crest+7.+4.*sin(x*.017))
++		p.rect(x, crest, 1, H-crest, Color("ab6b56"))
++		p.rect(x, crest, 1, 2, Color("e2ab7b"))
++		p.rect(x, level, 1, H-level, Color("86575a"))
++		if x % 9 < 3:
++			p.rect(x, level, 1, 5, Color("a56b58"))
++	for i in 670:
++		var x := rng.randi_range(0,W)
++		var y := rng.randi_range(223,307)
++		var streak := Color("66485a") if i % 5 else Color("f7bc7e")
++		if y < 240:
++			streak = Color("cf916a") if i % 3 else Color("e4ac7d")
++		p.rect(x,y,rng.randi_range(2,23),1,streak)
+ 	for i in 243:
+ 		var x := rng.randi_range(0, W)
+ 		var y := rng.randi_range(217, 243) + sin(x * .026) * 5.
+--- a/world/lakeward.gd
++++ b/world/lakeward.gd
+@@ -9,10 +9,12 @@
+
+ func shoal(p,water):
+ 	rng.seed=572
++	var former: Image = p.image.duplicate()
++	var flood: Image = water.image.duplicate()
+ 	for y in range(111,225):
+ 		var d:float=y-111
+-		var col=Color("fff3d8").lerp(Color("ebdec4"),clampf(d/42.,0.,1.))
+-		if d>31:col=Color("e6dfcc").lerp(Color("d3966e"),clampf((d-50.)/60.,0.,1.))
++		var col=Color("f6c693").lerp(Color("edcfad"),clampf(d/42.,0.,1.))
++		if d>31:col=Color("edcfad").lerp(Color("d3966e"),clampf((d-50.)/60.,0.,1.))
+ 		water.rect(536,y,880,1,Color.TRANSPARENT)
+ 		p.rect(536,y,880,1,col)
+ 	for j in 550:
+@@ -36,6 +38,17 @@
+ 		var x=rng.randf_range(636,1303)
+ 		var y=rng.randf_range(125,167)
+ 		p.rect(x,y,rng.randf_range(1,19),1,Chalk)
++	# Feather the salt into the original shoal and its moving water mask.
++	# Horizontal bands follow the old bank rather than the texture boundary.
++	for y in range(111,225):
++		var border := 24.0*sin(y*.23)+12.0*cos(y*.76)
++		for x in range(536,1416):
++			var dx := minf(x-536.,1415.-x)
++			if dx>190. and y<197:
++				continue
++			var w := smoothstep(0.,146.+border,dx)*(1.-smoothstep(198.,224.,y))
++			p.image.set_pixel(x,y,former.get_pixel(x,y).lerp(p.image.get_pixel(x,y),w))
++			water.image.set_pixel(x,y,flood.get_pixel(x,y).lerp(water.image.get_pixel(x,y),w))
+ 	# Snapped twin ruts travel across the flats, never a solid road to the sky.
+ 	for i in range(96):
+ 		var t=i/96.
+--- a/world/meadow.gd
++++ b/world/meadow.gd
+@@ -35,6 +35,30 @@
+ 		st.add_vertex(root + side)
+ 		st.set_uv(Vector2.ONE)
+ 		st.add_vertex(root + Vector3(rng.randf_range(-.16, .1), size, 0))
++	# Dry grass grows in the joints of the verge, outside the wheel tracks.
++	for edge: Vector2 in [Vector2(-1.49, -.52), Vector2(8.12, -.91), Vector2(12.6,-.30),
++			Vector2(7.94,6.8), Vector2(13.07,6.55), Vector2(5.84, 6.56),
++			Vector2(-3.72, 6.76), Vector2(22.73, -.69), Vector2(15.06, 6.4)]:
++		for patch_index in 5:
++			var clump := edge + Vector2(rng.randf_range(-.69,.69),rng.randf_range(-.49,.49))
++			var stem := rng.randf_range(.20,.75)
++			for j in 83:
++				var drift := rng.randf_range(-.26,.26)
++				var pin := Vector3(clump.x+drift,.014,clump.y+rng.randf_range(-.26,.26))
++				var height := stem * rng.randf_range(.5,1.2) * (1.-absf(drift))
++				var leaf_tip := pin + Vector3(drift*.88 + .084,height,.01)
++				var blade := Vector3(.023,0.,0.)
++				st.set_color(Color("687041").lerp(Color("e0ac4f"),rng.randf()))
++				st.set_uv(Vector2.ZERO)
++				st.add_vertex(pin-blade)
++				st.add_vertex(pin+blade)
++				st.set_uv(Vector2.ONE)
++				st.add_vertex(leaf_tip)
++				if j%9==0:
++					st.set_color(Color("ffe194"))
++					st.add_vertex(leaf_tip-blade)
++					st.add_vertex(leaf_tip+blade)
++					st.add_vertex(leaf_tip+Vector3(.079,.115,.0))
+ 	var patch := MeshInstance3D.new()
+ 	patch.mesh = st.commit()
+ 	var mat := ShaderMaterial.new()
+--- a/world/stage.gd
++++ b/world/stage.gd
+@@ -8,6 +8,7 @@
+ const Parts = preload("res://world/parts.gd")
+ const Map = preload("res://world/streets.gd")
+ var cam := Camera3D.new()
++var light_pass := ShaderMaterial.new()
+ var truck := Rig.new()
+ var walker := Walker.new()
+ var road := ShaderMaterial.new()
+@@ -31,11 +32,11 @@
+
+ func _ready():
+ 	rng.seed = 91
+-	wakes.resize(10)
++	wakes.resize(24)
+ 	marks.resize(64)
+ 	var sun := DirectionalLight3D.new()
+ 	add_child(sun)
+-	sun.look_at(Vector3(1, -1.13, .62))
++	sun.look_at(Vector3(1.09, -.82, .36))
+ 	sun.shadow_enabled = true
+ 	sun.shadow_bias = .04
+ 	sun.shadow_normal_bias = .8
+@@ -50,6 +51,16 @@
+ 	cam.far = 120
+ 	cam.current = true
+ 	horizon.build(cam)
++	var quad := QuadMesh.new()
++	quad.size = Vector2(2, 2)
++	var screen := MeshInstance3D.new()
++	screen.mesh = quad
++	screen.extra_cull_margin = 180
++	light_pass.shader = preload("res://shaders/low_sun.gdshader")
++	screen.material_override = light_pass
++	screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
++	cam.add_child(screen)
++	screen.position.z = -.6
+ 	road.shader = ROAD
+ 	road.set_shader_parameter("vehicle_scale", Travel.BODY_SCALE)
+ 	road.set_shader_parameter("puddle", Travel.WATER)
+@@ -95,7 +106,7 @@
+ 			x, 0, z, r, r * 1.45, ["9c6250", "db9462", "825350", "cc7957"][i % 4], Vector3.UP, 6
+ 		)
+ 	pebbles.bake(self, "Salt stones")
+-	for i in 36:
++	for i in 64:
+ 		var puff := MeshInstance3D.new()
+ 		var m := BoxMesh.new()
+ 		m.size = Vector3(1, .74, .9)
+@@ -122,17 +133,20 @@
+ 		p.hide()
+
+
+-func emit(p: Vector2, water: bool):
++func emit(p: Vector2, water: bool, velocity: Vector2, side: Vector2):
+ 	var puff := dust[next_dust]
+ 	next_dust = (next_dust + 1) % dust.size()
+-	puff.position = Vector3(p.x, .15, p.y)
++	var amount := clampf(velocity.length() / Travel.CRUISE, 0., 1.)
++	puff.position = Vector3(p.x, .045, p.y)
+ 	puff.rotation = Vector3(rng.randf(), rng.randf(), rng.randf())
+-	puff.scale = Vector3.ONE * (.079 if water else .126)
++	puff.scale = Vector3.ONE * (rng.randf_range(.026, .072) if water else .067)
+ 	puff.material_override.albedo_color = Color("abe9e3") if water else Color("ffa961")
+-	puff.set_meta(
+-		"velocity",
+-		Vector3(rng.randf_range(-.7, .7), 2.4 if water else .67, rng.randf_range(-.8, .8))
+-	)
++	var spray := side * rng.randf_range(.8, 1.6) * (.64 + amount) - velocity * rng.randf_range(.05, .29)
++	var up := rng.randf_range(1.65, 2.7) * (.63 + amount)
++	if not water:
++		spray *= .42
++		up = rng.randf_range(.37, .95)
++	puff.set_meta("velocity", Vector3(spray.x, up, spray.y))
+ 	puff.set_meta("age", 0.)
+ 	puff.set_meta("wet", water)
+ 	puff.show()
+@@ -144,7 +158,7 @@
+ 		wakes[i] = Vector4(w.x, w.y, w.z + dt * .92, maxf(0, w.w - dt * .82))
+ 	for i in marks.size():
+ 		marks[i].w = maxf(0, marks[i].w - dt * .17)
+-	if previous.distance_to(m.car) > .26:
++	if previous.distance_to(m.car) > .16:
+ 		for side in [-1., 1.]:
+ 			var direction := -1. if m.backing else 1.
+ 			var p := (
+@@ -154,11 +168,15 @@
+ 			marks[next_mark] = Vector4(p.x, p.y, m.angle, 1.)
+ 			next_mark = (next_mark + 1) % marks.size()
+ 			var front := p + m.forward() * 2. * Travel.AXLE * direction
+-			emit(p, m.wet(p))
+-			if m.wet(front):
+-				wakes[next_wave] = Vector4(front.x, front.y, 0., 1.)
+-				next_wave = (next_wave + 1) % wakes.size()
+-				emit(front, true)
++			var normal := Vector2(0, side).rotated(-m.angle)
++			if not m.wet(p):
++				emit(p, false, m.motion, normal)
++			for wheel: Vector2 in [front, p]:
++				if m.wet(wheel):
++					wakes[next_wave] = Vector4(wheel.x, wheel.y, 0., 1.)
++					next_wave = (next_wave + 1) % wakes.size()
++					for drop in 3:
++						emit(wheel, true, m.motion, normal)
+ 		previous = m.car
+ 	for puff in dust:
+ 		if not puff.visible:
+@@ -167,10 +185,11 @@
+ 		var velocity: Vector3 = puff.get_meta("velocity")
+ 		var wet: bool = puff.get_meta("wet")
+ 		if wet:
+-			velocity.y -= age * 9.
++			velocity.y -= dt * 9.8
++			puff.set_meta("velocity", velocity)
+ 		puff.position += velocity * dt
+-		puff.scale += Vector3.ONE * (.07 if wet else .29) * dt
+-		puff.material_override.albedo_color.a = maxf(0., .8 - age * (1.85 if wet else 1.12))
++		puff.scale += Vector3.ONE * (.019 if wet else .19) * dt
++		puff.material_override.albedo_color.a = maxf(0., 1. - age * 1.65) if wet else maxf(0., .34 - age * .55)
+ 		puff.set_meta("age", age)
+ 		if age > .73 or puff.position.y < 0.:
+ 			puff.hide()
+@@ -180,6 +199,8 @@
+
+ func sync(m: Travel, dt: float, px: float):
+ 	elapsed += dt
++	light_pass.set_shader_parameter("seconds", elapsed)
++	light_pass.set_shader_parameter("truck", m.car)
+ 	pump.rotation.z = -elapsed * .84 + .24 * sin(elapsed * 1.16)
+ 	truck.position = Vector3(m.car.x, 0, m.car.y)
+ 	truck.rotation.y = m.angle

@@ -42,6 +42,8 @@
 
 ## 当前原型与研究样片
 
+**第一轮实机对照，待用户试玩。** [修理铺至盐工巷](../desktop/studies/greystone-38/README.md)固定水平旋转 0° 和俯角 38°。先看[主街](../desktop/previews/greystone-38/street-b.png)的人车和远近层次，再看[进巷](../desktop/previews/greystone-38/alley-b.png)后能否分清墙体、车头和出口。试作与原版各自保留，具体画法尚未定稿。
+
 - [灰石镇实机](../desktop/previews/people/start.png)、[面摊对白](../desktop/previews/people/xu.png)、[送达饭盒](../desktop/previews/people/tins.png)可对照人物比例、行动反馈与文字密度。[旧版屋檐遮挡](../desktop/previews/brine/walkunder.png)用于回看已处理的问题。各图保留拍摄时的版本。
 - [街区与民宅研究](../desktop/studies/v06/README.md)能比较错落布局、开墙和独立室内。柜盖打开是脚本摆出的画面。实际进出、碰撞、搜寻、所有权与读档尚待开发。各地样片里的地名、设施和物件仍是试画。
 

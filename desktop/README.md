@@ -2,6 +2,8 @@
 
 ![许嫂在末班车面摊等晚归的司机，Mac 打包版实机](previews/people/xu.png)
 
+[正向俯视 38° · 画面试作与原版同机位对照](studies/greystone-38/README.md)使用独立工程和存档。下文操作和历史实测仍以原版为准。
+
 ## 从修理铺开始
 
 在 Apple 芯片 Mac 打开本地构建 `desktop/build/people/GreyStone.app`。新游戏从[修理铺门前](previews/people/start.png)开始。往左上方走，靠近梁师傅按空格。开车到店门前要先停稳，按 E 下车。想先逛镇子也可以，稍后再回来接活。
