@@ -1,0 +1,46 @@
+extends Sprite3D
+## Five views plus reflection. Change stance by floor distance, not wall time.
+const Artist = preload("res://actors/scavenger.gd")
+const STEPS := Artist.POSES
+const CYCLE_METRES := Artist.CYCLE_METRES
+var frames: Array[ImageTexture] = []
+var facing := 1
+var pose_dir := 1
+var stride := 0.
+var idle_clock := 0.
+
+
+func _ready():
+	billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	shaded = false
+	alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	pixel_size = 1. / Artist.PIXELS_PER_UNIT
+	offset = Vector2(0, 26)
+	var painter := Artist.new()
+	for dir in 5:
+		for walk in [false, true]:
+			for frame in STEPS:
+				frames.append(painter.draw_pose(dir, frame, walk))
+	tick(Vector2.ZERO, 0.)
+
+
+func tick(motion: Vector2, dt: float):
+	var step := 0
+	if motion.length_squared() > .001:
+		if absf(motion.x) > .02:
+			facing = 1 if motion.x > 0 else -1
+		if absf(motion.x) < .02:
+			pose_dir = 0 if motion.y > 0 else 4
+		elif absf(motion.y) < .02:
+			pose_dir = 2
+		else:
+			pose_dir = 1 if motion.y > 0 else 3
+		stride = fmod(stride + dt * motion.length() / CYCLE_METRES, 1.)
+		step = STEPS + int(stride * STEPS)
+	else:
+		idle_clock = fmod(idle_clock + dt, 2.)
+		step = int(idle_clock * STEPS / 2.)
+		stride = .25
+	flip_h = facing < 0
+	texture = frames[pose_dir * STEPS * 2 + step]

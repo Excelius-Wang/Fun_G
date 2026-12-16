@@ -1,0 +1,60 @@
+#!/bin/bash
+# Usage: desktop/tools/macos.sh [test|proof|build|bench|all]
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+out="$root/build/brine"
+project="$root/godot"
+godot="${GODOT:-$HOME/Applications/FunG-tools/Godot-4.8.app/Contents/MacOS/Godot}"
+if [ ! -x "$godot" ]; then
+    godot="$(command -v godot || true)"
+fi
+if [ ! -x "$godot" ]; then
+    printf '%s\n' '请将 GODOT 设为 Godot 4.8 可执行文件的绝对路径。' >&2
+    exit 1
+fi
+mkdir -p "$out"
+cd "$project"
+mode="${1:-all}"
+case "$mode" in test|proof|build|bench|all) ;; *) exit 2 ;; esac
+"$godot" --headless --import >"$out/import.log" 2>&1
+if grep -E 'SCRIPT ERROR|^ERROR:' "$out/import.log"; then exit 1; fi
+"$godot" --headless --quit-after 6 --script "$root/tools/verify.gd" 2>&1 | tee "$out/test.log"
+grep -q 'failures: 0' "$out/test.log"
+"$godot" --headless --quit-after 6 --script "$root/tools/junctions.gd" 2>&1 | tee "$out/junctions.log"
+grep -q 'failures: 0' "$out/junctions.log"
+if [ "$mode" = test ]; then exit 0; fi
+
+proof() {
+    local log="$out/$1.log" name="$1"
+    shift
+    "$@" --resolution 1280x720 --quit-after 1450 -- "--proof=$out/$name" 2>&1 | tee "$log"
+    grep -q 'checked proof ok=true' "$log"
+    if grep -E 'SCRIPT ERROR|^ERROR:|SHADER ERROR' "$log"; then exit 1; fi
+}
+if [ "$mode" = proof ] || [ "$mode" = all ]; then
+    proof proof "$godot" --path "$project"
+    "$godot" --fixed-fps 60 --quit-after 790 --script "$root/tools/corner_review.gd" -- v0.5 "$out/corners" 2>&1 | tee "$out/corners.log"
+    grep -q 'Corner reel reached=4/4 safe=true' "$out/corners.log"
+    "$godot" --fixed-fps 60 --quit-after 1260 --script "$root/tools/skyline_review.gd" -- "$out/sky" 2>&1 | tee "$out/sky.log"
+    grep -q 'Skyline check ok=true' "$out/sky.log"
+    "$godot" --fixed-fps 60 --quit-after 260 --script "$root/tools/sight_review.gd" -- "$out/sight" 2>&1 | tee "$out/sight.log"
+    grep -q 'Roof and wall checks ok=true' "$out/sight.log"
+fi
+if [ "$mode" = proof ]; then exit 0; fi
+app="$out/GreyStone.app"
+if [ "$mode" != bench ]; then
+    "$godot" --headless --path "$project" --export-release macOS "$app" >"$out/export.log" 2>&1 || { tail -40 "$out/export.log"; exit 1; }
+    codesign --verify --deep --strict "$app"
+    "$godot" --headless --script "$root/tools/licenses.gd" -- "$out/Godot-Notices.txt"
+    ditto -c -k --keepParent "$app" "$out/GreyStone-macOS.zip"
+    /usr/bin/zip -qj "$out/GreyStone-macOS.zip" "$out/Godot-Notices.txt"
+fi
+bin="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")"
+player="$app/Contents/MacOS/$bin"
+if [ "$mode" != bench ]; then proof packaged "$player"; fi
+if [ "$mode" = bench ] || [ "$mode" = all ]; then
+    for run in bench bench-fine; do
+        /usr/bin/time -l "$player" --resolution "${OUTPUT_SIZE:-1920x1080}" --quit-after 1450 -- "--$run" 2>&1 | tee "$out/$run.log"
+        grep -q "checked $run ok=true" "$out/$run.log"
+    done
+fi

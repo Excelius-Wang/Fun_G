@@ -5,3 +5,6 @@ Desktop.ini
 
 # 本地导出的只读设计快照
 /Fun_G-design-v*.html
+
+# 已停用的本地试验及其测试产物
+/.local-archive/

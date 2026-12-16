@@ -1,0 +1,371 @@
+extends RefCounted
+const Map = preload("res://world/streets.gd")
+const YARD = Map.YARD
+const WATER = Map.WATER
+const RADII = Map.RADII
+# The hub covers reach 1.48 model units from the centre line.
+const BODY_SCALE := .82
+const HALF_TRACK := 1.075 * BODY_SCALE
+const RADIUS := 1.48 * BODY_SCALE
+const AXLE := 1.59 * BODY_SCALE
+const FOOT_RADIUS := .34
+const SEAT_GAP := FOOT_RADIUS + .38
+const TURN_SAMPLE := PI / 90.
+const WALL_SKIN := .002
+# Handling trial. Keep the old cruise speed as the comparison baseline.
+const CRUISE := 7.3
+const TURN_TIME := .25
+const TURN_RATE := PI / TURN_TIME
+const ACCEL := CRUISE / .28
+const FINE_SPEED := 2.4
+const FOOT_SPEED := 2.52
+const SWEEP_STEP := PI / 24.
+const SWEEP_PAD := AXLE * SWEEP_STEP * .5
+const DECK_Y := sin(deg_to_rad(Map.PITCH))
+var solids := Map.obstacles()
+var car := Vector2(1.46, 3.12)
+var person := Vector2(-2.11, 3.58)
+var angle := 0.
+var speed := 0.
+var aboard := false
+var walking := Vector2.ZERO
+var blocked := false
+var backing := false
+var motion := Vector2.ZERO
+var pivot_target := 0.
+var pivoting := false
+var turning_back := false
+var wall_turn := false
+
+
+func forward() -> Vector2:
+	return Vector2(cos(angle), -sin(angle))
+
+
+func wet(p: Vector2) -> bool:
+	return ((p - WATER) / RADII).length_squared() < 1.
+
+
+func open_ground(p: Vector2, r: float) -> bool:
+	if not YARD.grow(-r).has_point(p):
+		return false
+	for s in solids:
+		var near := p.clamp(s.position, s.end)
+		if near.distance_squared_to(p) < r * r:
+			return false
+	return true
+
+
+func fits(p: Vector2, yaw: float, pad := 0.) -> bool:
+	var out := Vector2(cos(yaw), -sin(yaw)) * AXLE
+	return (
+		open_ground(p, RADIUS + pad)
+		and open_ground(p + out, RADIUS + pad)
+		and open_ground(p - out, RADIUS + pad)
+	)
+
+
+func safe_on_foot(p: Vector2) -> bool:
+	var rel := (p - car).rotated(angle).abs()
+	return (
+		(rel.x > 2.64 * BODY_SCALE + FOOT_RADIUS or rel.y > RADIUS + FOOT_RADIUS)
+		and open_ground(p, FOOT_RADIUS)
+	)
+
+
+func near() -> bool:
+	var rel := (person - car).rotated(angle).abs()
+	return rel.x < AXLE + RADIUS + 1.25 and rel.y < RADIUS + 1.14
+
+
+func switch_seat() -> bool:
+	if not aboard:
+		if not near():
+			return false
+		aboard = true
+		walking = Vector2.ZERO
+		return true
+	if absf(speed) > .7 or pivoting:
+		return false
+	var side := Vector2(0, RADIUS + SEAT_GAP)
+	var end := Vector2(AXLE + RADIUS + SEAT_GAP, 0)
+	for seat: Vector2 in [side, -side, -end, end]:
+		var p := car + seat.rotated(-angle)
+		if safe_on_foot(p):
+			halt()
+			aboard = false
+			person = p
+			return true
+	return false
+
+
+func halt():
+	speed = 0.
+	backing = false
+	motion = Vector2.ZERO
+	pivoting = false
+	turning_back = false
+	wall_turn = false
+
+
+# Check the whole swept footprint before rotating so the vehicle never wedges
+# halfway through a U-turn. The padding bounds motion between the samples.
+func clear_arc(to: float, at: Vector2 = car) -> bool:
+	var turn := angle_difference(angle, to)
+	var count := maxi(1, ceili(absf(turn) / SWEEP_STEP))
+	var radius_pad := minf(SWEEP_PAD, AXLE * absf(turn) / (2. * count))
+	for i in count:
+		if not fits(at, angle + turn * (float(i) + .5) / count, radius_pad):
+			return false
+	return true
+
+
+func advance(axis: Vector2, brake: bool, dt: float, precision := false):
+	if dt <= 0.:
+		return
+	blocked = false
+	var intent := Vector2(axis.x, axis.y / DECK_Y).normalized()
+	if not aboard:
+		var prev := person
+		var step := intent * dt * (3.65 if precision else FOOT_SPEED)
+		for delta in [Vector2(step.x, 0), Vector2(0, step.y)]:
+			if safe_on_foot(person + delta):
+				person += delta
+		walking = (person - prev) / dt
+		return
+	if brake:
+		halt()
+		return
+	if intent == Vector2.ZERO:
+		speed = 0.
+		motion = Vector2.ZERO
+		backing = false
+		if wall_turn:
+			halt()
+		elif pivoting:
+			finish_turn(dt)
+		return
+	drive_car(intent, dt, precision)
+
+
+# Move the centre only as far as needed to keep both ends clear of the wall.
+# This path is previewed from start to finish before the first correction.
+func wall_step(p: Vector2, yaw: float) -> Vector2:
+	var offset := Vector2(cos(yaw), -sin(yaw)) * AXLE
+	var bound := offset.abs() + Vector2.ONE * (RADIUS + WALL_SKIN)
+	var q := p.clamp(YARD.position + bound, YARD.end - bound)
+	for i in [-1., 0., 1.]:
+		for solid in solids:
+			var probe: Vector2 = q + offset * i
+			var diff := probe - probe.clamp(solid.position, solid.end)
+			if diff.length_squared() < (RADIUS + WALL_SKIN) * (RADIUS + WALL_SKIN):
+				q += diff.normalized() * (RADIUS + WALL_SKIN - diff.length())
+	return q
+
+
+func corner_path(to: float, intent: Vector2, start := car, heading := angle) -> Vector2:
+	var turn := angle_difference(heading, to)
+	var count := maxi(1, ceili(absf(turn) / TURN_SAMPLE))
+	var p := start
+	for i in range(1, count + 1):
+		var yaw := heading + turn * i / count
+		var q := wall_step(p, yaw)
+		var delta := q - p
+		# Reject going through a thin barrier, shifting into traffic against
+		# the requested direction or pushing sideways between two walls.
+		if (
+			delta.length() > AXLE * TURN_SAMPLE * 1.6 + WALL_SKIN
+			or (q - start).dot(intent) < -WALL_SKIN * 2.
+			or not fits(q, yaw)
+		):
+			return Vector2.INF
+		p = q
+	return p
+
+
+func plan_turn(target: float, intent: Vector2) -> bool:
+	var diff := absf(angle_difference(angle, target))
+	pivoting = false
+	turning_back = false
+	backing = false
+	wall_turn = false
+	if diff <= .001:
+		return true
+	if clear_arc(target):
+		turning_back = diff > PI * .51
+	elif diff > PI * .5 and clear_arc(target + PI):
+		backing = true
+		target += PI
+	elif diff <= PI * .75 and corner_path(target, intent).is_finite():
+		wall_turn = true
+	else:
+		return false
+	pivot_target = target
+	pivoting = absf(angle_difference(angle, target)) > .001
+	return true
+
+
+func turn_at_wall(intent: Vector2, dt: float, precision: bool):
+	# Cap wheel-end travel by the requested street speed even on a slow frame.
+	var yaw := rotate_toward(angle, pivot_target, dt * (FINE_SPEED if precision else CRUISE) / AXLE)
+	var next := corner_path(yaw, intent)
+	if not next.is_finite():
+		halt()
+		blocked = true
+		return
+	# Use the available part of the step to travel along the wall. Recheck
+	# the remaining sweep at that position before committing the movement.
+	var shift := next - car
+	var lateral := shift - intent * shift.dot(intent)
+	var limit := minf(FINE_SPEED if precision else CRUISE, absf(speed) + ACCEL * dt) * dt
+	var available := sqrt(maxf(0., limit * limit - lateral.length_squared()))
+	var dest := next + intent * maxf(0., available - shift.dot(intent))
+	if fits(dest, yaw) and corner_path(pivot_target, intent, dest, yaw).is_finite():
+		next = dest
+	motion = (next - car) / dt
+	speed = motion.length()
+	car = next
+	angle = wrapf(yaw, -PI, PI)
+	pivoting = absf(angle_difference(angle, pivot_target)) > .0001
+	wall_turn = pivoting
+
+
+# Project nearby walls onto the axis perpendicular to the requested road.
+# Find a strip that can take the full vehicle. A corner at most one vehicle
+# width away can be rounded. A long wall or a blind alley stays closed.
+func opening(intent: Vector2) -> Vector2:
+	var side := Vector2(absf(intent.y), absf(intent.x))
+	var gap := RADIUS + SWEEP_PAD + WALL_SKIN
+	var reach := 2. * (AXLE + RADIUS) + RADIUS
+	var spans: Array[Vector2] = []
+	for block in solids:
+		var delta := block.get_center() - car
+		var length := absf(intent.dot(block.size)) * .5
+		var along := intent.dot(delta)
+		if along + length < 0. or along - length > reach:
+			continue
+		var mid := side.dot(delta)
+		var half := side.dot(block.size) * .5 + gap
+		spans.append(Vector2(mid - half, mid + half))
+	# A post can overlap the shadow of a much wider building. Check both
+	# sides before choosing the nearer gap so a short rail can't mislead us.
+	var left := clear_strip(spans, -1.)
+	var right := clear_strip(spans, 1.)
+	var shift := left if absf(left) < absf(right) else right
+	if absf(shift) > 2. * RADIUS:
+		return Vector2.ZERO
+	var lo: float = -INF
+	var hi: float = INF
+	for span in spans:
+		if span.y <= shift:
+			lo = maxf(lo, span.y)
+		if span.x >= shift:
+			hi = minf(hi, span.x)
+	if hi - lo < 2. * RADIUS:
+		shift = (lo + hi) * .5
+	elif absf(forward().dot(intent)) < .1:
+		# Sweep radius minus the perpendicular clearance of a post next
+		# to the vehicle. The diagonal to the post is AXLE + gap.
+		var room := sqrt(AXLE * (AXLE + 2. * gap)) - gap
+		shift = clampf(0., lo + room, hi - room)
+	return side * clampf(shift, -2. * RADIUS, 2. * RADIUS)
+
+
+func clear_strip(spans: Array[Vector2], toward: float) -> float:
+	var candidate := 0.
+	for i in spans.size():
+		var start := candidate
+		for span in spans:
+			if candidate > span.x and candidate < span.y:
+				candidate = span.x if toward < 0. else span.y
+		if absf(candidate) > 2. * RADIUS or start == candidate:
+			break
+	return candidate
+
+
+# When two keys overlap at a wall, keep the component that leads along it.
+# Test ahead by a wheel radius to avoid toggling between diagonal and slide.
+func slide_axis(intent: Vector2) -> Vector2:
+	if intent.x == 0. or intent.y == 0.:
+		return intent
+	var probe := RADIUS * .5
+	if fits(car + intent * probe, -intent.angle()) and clear_arc(-intent.angle()):
+		return intent
+	var x := Vector2(signf(intent.x), 0.)
+	var y := Vector2(0., signf(intent.y))
+	var first := y if absf(forward().y) > absf(forward().x) else x
+	for axis: Vector2 in [first, x + y - first]:
+		if fits(car + axis * probe, -axis.angle()):
+			return axis
+	return intent
+
+
+func take_step(delta: Vector2, dt: float) -> bool:
+	var dest := car + delta
+	if not fits(dest, angle) or (pivoting and not clear_arc(pivot_target, dest)):
+		return false
+	car = dest
+	motion = delta / dt
+	speed = motion.length() * (-1. if backing else 1.)
+	return true
+
+
+func drive_car(intent: Vector2, dt: float, precision: bool):
+	intent = slide_axis(intent)
+	var correction := Vector2.ZERO
+	if not precision and (intent.x == 0. or intent.y == 0.):
+		correction = opening(intent)
+	var target := -intent.angle()
+	var magnitude := minf(FINE_SPEED if precision else CRUISE, absf(speed) + ACCEL * dt)
+	var distance := magnitude * dt
+	# If the tail is still between the rails, advance along them until the
+	# turn actually fits. Releasing the key cancels this on the next frame.
+	if (
+		correction.length_squared() > .0001
+		and (absf(intent.dot(forward())) < .1 or motion.dot(correction) > 0.)
+		and not clear_arc(target)
+	):
+		halt()
+		if take_step(correction.limit_length(distance), dt):
+			return
+	# Keep backing out until release, even as more space becomes available.
+	var same_request := (
+		absf(angle_difference(pivot_target, target + (PI if backing else 0.))) < .001
+	)
+	if not (same_request and (pivoting or backing)) and not plan_turn(target, intent):
+		halt()
+		blocked = true
+		return
+	if wall_turn:
+		turn_at_wall(intent, dt, precision)
+		return
+	if pivoting:
+		finish_turn(dt)
+		if pivoting and turning_back:
+			speed = 0.
+			motion = Vector2.ZERO
+			return
+	var step := intent * distance
+	if pivoting and not precision and speed > FINE_SPEED and not backing:
+		# Ease into a moving turn, but keep a standing start exact.
+		step = forward().lerp(intent, .45).normalized() * distance
+	if not correction.is_zero_approx():
+		# Blend cross-street and forward travel without granting extra speed.
+		var bend := correction.limit_length(distance / sqrt(2.))
+		step = bend + intent * sqrt(maxf(0., distance * distance - bend.length_squared()))
+	if take_step(step, dt):
+		return
+	if not correction.is_zero_approx() and take_step(correction.limit_length(distance), dt):
+		return
+	speed = 0.
+	motion = Vector2.ZERO
+	if not pivoting:
+		halt()
+		blocked = true
+
+
+func finish_turn(dt: float):
+	angle = rotate_toward(angle, pivot_target, dt * TURN_RATE)
+	if absf(angle_difference(angle, pivot_target)) < .0001:
+		angle = wrapf(pivot_target, -PI, PI)
+		pivoting = false
