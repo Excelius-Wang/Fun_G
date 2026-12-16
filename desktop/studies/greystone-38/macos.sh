@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage: macos.sh [test|stills|film|play|build]
+# Usage: macos.sh [test|stills|film|play|build|cast] [people]
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 cd "$here/../../.."
@@ -8,8 +8,10 @@ export FUN_G_BUILTIN_ONLY="${FUN_G_BUILTIN_ONLY:-1}"
 godot="${GODOT:-$HOME/Applications/FunG-tools/Godot-4.8.app/Contents/MacOS/Godot}"
 if [ ! -x "$godot" ]; then godot="$(command -v godot)"; fi
 mode="${1:-test}"
-case "$mode" in test|stills|film|play|build) ;; *) exit 2 ;; esac
-if [ "$mode" = film ]; then
+variant="${2:-street}"
+case "$mode" in test|stills|film|play|build) ;; cast) variant=people ;; *) exit 2 ;; esac
+case "$variant" in people|street) ;; *) exit 2 ;; esac
+if [ "$mode" = film ] || [ "$mode" = cast ]; then
     encoder="${FFMPEG:-$(command -v ffmpeg || true)}"
     [ -x "$encoder" ] || { echo '请将 FFMPEG 设为 ffmpeg 的可执行路径。' >&2; exit 1; }
 fi
@@ -36,6 +38,15 @@ for version in a b; do
 done
 sed -i '' 's/org.fung.greystone.people/org.fung.greystone.study38/' "$out/b/export_presets.cfg"
 
+if [ "$variant" = people ]; then
+    # A is now the previous 38-degree visual study. Keep it and B in separate slots.
+    cp -R "$out/b/." "$out/a/"
+    sed -i '' 's/Fun_G_Greystone38_b/Fun_G_Greystone38_a/' "$out/a/project.godot"
+    cp "$here"/people/actors/*.gd "$out/b/actors/"
+    cp "$here"/people/art/*.png "$here"/people/art/*.png.import "$out/b/art/"
+    git apply --directory="$dest/b" "$here/people/people.patch"
+fi
+
 checked() {
     local log="$out/$1.log"
     shift
@@ -44,7 +55,12 @@ checked() {
 }
 for version in a b; do
     checked "import-$version" "$godot" --headless --path "$out/$version" --import
-    if [ "$mode" = play ] || [ "$mode" = build ]; then continue; fi
+    if [ "$variant" = people ]; then
+        checked "sprites-$version" "$godot" --headless --path "$out/$version" --quit-after 8 \
+            --script "$here/people/lineup.gd" -- "$out/shots-$version"
+        grep 'verified 660 frames' "$out/sprites-$version.log"
+    fi
+    if [ "$mode" = play ] || [ "$mode" = build ] || [ "$mode" = cast ]; then continue; fi
     if [ "$mode" = test ]; then
         cmd=("$godot" --headless)
     else
@@ -56,6 +72,17 @@ for version in a b; do
 done
 if [ "$mode" = play ]; then
     run_visual "$godot" --path "$out/b" --resolution 1920x1080
+elif [ "$mode" = cast ]; then
+    dir="$out/dialogue"
+    mkdir "$dir"
+    checked cast run_visual "$godot" --path "$out/b" --resolution 1280x720 --fixed-fps 60 \
+        --disable-vsync --quit-after 4000 -- "--town-check=$dir" --linger --cast-reel
+    grep 'Town walk ok=true' "$out/cast.log"
+    grep 'Captured town frames' "$out/cast.log"
+    "$encoder" -loglevel error -f rawvideo -pix_fmt rgb24 -s 1280x720 -framerate 60 \
+        -i "$dir/talk.rgb" -c:v libx264 -preset veryfast -pix_fmt yuv420p -crf 14 \
+        -movflags +faststart "$out/people.mp4"
+    rm "$dir/talk.rgb"
 elif [ "$mode" = build ]; then
     app="$out/Greystone38.app"
     checked export "$godot" --headless --path "$out/b" --export-release macOS "$app"
@@ -64,6 +91,13 @@ elif [ "$mode" = build ]; then
     bin="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")"
     checked release run_visual "$app/Contents/MacOS/$bin" --resolution 1280x720 --quit-after 1450 -- "--proof=$out/release"
     grep 'checked proof ok=true' "$out/release.log"
+    if [ "$variant" = people ]; then
+        for part in check reload; do
+            checked "$part" run_visual "$app/Contents/MacOS/$bin" --resolution 1280x720 \
+                --fixed-fps 60 --disable-vsync --quit-after 3600 -- "--town-$part=$out/dialogue"
+            grep 'Town walk ok=true' "$out/$part.log"
+        done
+    fi
 else
     cmp "$out/shots-a/path.txt" "$out/shots-b/path.txt"
     echo "Matched camera and movement on all 960 frames."

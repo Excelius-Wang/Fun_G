@@ -1,0 +1,219 @@
+--- a/project.godot
++++ b/project.godot
+@@ -3,7 +3,7 @@
+ [application]
+ config/name="Fun_G · 灰石镇 · 两只碗"
+ config/use_custom_user_dir=true
+-config/custom_user_dir_name="Fun_G_Greystone38_b"
++config/custom_user_dir_name="Fun_G_Greystone38_cast"
+ run/main_scene="res://yard.tscn"
+ config/features=PackedStringArray("4.8", "Mobile")
+ boot_splash/show_image=false
+--- a/export_presets.cfg
++++ b/export_presets.cfg
+@@ -9,7 +9,7 @@
+
+ [preset.0.options]
+ binary_format/architecture="arm64"
+-application/bundle_identifier="org.fung.greystone.study38"
++application/bundle_identifier="org.fung.greystone.cast38"
+ application/short_version="0.6"
+ application/version="0.6"
+ codesign/codesign=1
+--- a/world/stage.gd
++++ b/world/stage.gd
+@@ -207,7 +207,11 @@
+ 	truck.roll(m.speed * dt / Travel.BODY_SCALE, elapsed, m.speed)
+ 	# A billboard's head recedes along the camera's up axis. Pull the drawing
+ 	# plane towards the lens without moving its footprint on screen.
+-	walker.position = Vector3(m.person.x, .05, m.person.y) + cam.basis.z * .87
++	# Under the booth, pull the billboard in front of the canopy along
++	# the viewing ray only. Preserve the contact point, projection and hitbox.
++	var at_stall := m.person.x > 1.1 and m.person.x < 7.48 and m.person.y < 2.35
++	var depth := 1.91 if at_stall else .87
++	walker.position = Vector3(m.person.x, .05, m.person.y) + cam.basis.z * depth
+ 	walker.visible = not m.aboard
+ 	walker.tick(m.walking, dt, m.running)
+ 	plants.set_shader_parameter("walker", m.person if not m.aboard else Vector2(99, 99))
+--- a/yard.gd
++++ b/yard.gd
+@@ -195,7 +195,7 @@
+ 				if not note.is_empty():
+ 					note = ""
+ 				elif key == KEY_SPACE and not job.is_empty():
+-					book.talk(job, locals.actors[job].frames[0])
++					book.talk(job)
+ 				elif not place.is_empty():
+ 					note = order.notice(place)
+ 		KEY_H:
+--- a/interface/fieldbook.gd
++++ b/interface/fieldbook.gd
+@@ -14,7 +14,17 @@
+ var who := ""
+ var page := {}
+ var index := 0
+-var portrait: Texture2D
++const FACES = preload("res://art/greystone.png")
++const REACTIONS = preload("res://art/expressions.png")
++const FACES_BY_ROLE := {
++	"player": Vector2(0, 0), "garage": Vector2(1, 0),
++	"stall": Vector2(0, 1), "station": Vector2(1, 1)
++}
++# The emotion belongs to a line, never to the current language or the saved game.
++const CHANGED := [
++	"liang.done", "reply.accept", "reply.file",
++	"xu.ask", "lu.receive", "lu.delivered", "lu.lamp", "reply.deliver"
++]
+ var pin := Vector2.ZERO
+ var direction := ""
+ var active := true
+@@ -26,7 +36,7 @@
+
+ func _ready():
+ 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
++	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
+ func tell(key: String):
+@@ -41,11 +51,10 @@
+ 	page = {}
+
+
+-func talk(job: String, avatar: Texture2D):
++func talk(job: String):
+ 	open("talk")
+ 	who = job
+ 	page = order.page(job)
+-	portrait = avatar
+
+
+ func options() -> Array:
+@@ -125,16 +134,24 @@
+ 	write_line(tr(key), x + 42, y + 25, 18, INK if chosen else PAPER, w - 53)
+
+
++func face(key: String, rect: Rect2, changed: bool):
++	var atlas: Texture2D = REACTIONS if changed else FACES
++	var cell := atlas.get_size() * .5
++	var region := Rect2(FACES_BY_ROLE[key] * cell, cell).grow(-3.)
++	draw_rect(rect.grow(3.), INK)
++	draw_texture_rect_region(atlas, rect, region)
++	draw_rect(rect.grow(1.), Color("bd8655"), false, 1)
++	for offset: Vector2 in [Vector2.ZERO,Vector2(rect.size.x-14,rect.size.y-2)]:
++		draw_rect(Rect2(rect.position+offset,Vector2(14,2)),GOLD)
++
++
+ func conversation():
+ 	board(60, 502, 1160, 198)
+-	draw_rect(Rect2(84, 532, 104, 130), Color("39414a"))
+-	draw_rect(Rect2(84, 630, 104, 32), Color("504041"))
+-	draw_texture_rect_region(portrait, Rect2(85, 534, 102, 126), Rect2(15, 3, 34, 42))
+-	draw_rect(Rect2(84, 532, 104, 130), STRIPE, false, 2)
++	face(who, Rect2(79, 521, 160, 160), page.words in CHANGED)
+ 	var identity: Array = Order.PEOPLE[who]
+-	write_line(tr(identity[0]), 215, 551, 25, GOLD, 145)
+-	write_line(tr(identity[1]), 370, 550, 17, PALE, 320)
+-	paragraph(page.words, 215, 593, 545, 96, 20)
++	write_line(tr(identity[0]), 263, 551, 25, GOLD, 145)
++	write_line(tr(identity[1]), 417, 550, 17, PALE, 320)
++	paragraph(page.words, 263, 591, 485, 96, 20)
+ 	draw_rect(Rect2(772, 524, 1, 148), Color("635049"))
+ 	for i in page.choices.size():
+ 		draw_row(792, 521 + i * 42, 404, i, page.choices[i][1])
+@@ -142,7 +159,13 @@
+
+
+ func journal():
+-	board(260, 128, 760, 464)
++	board(172, 128, 936, 464)
++	face("player", Rect2(198, 238, 154, 154), order.pump in ["asked", "rubbing"])
++	var place := tr("town")
++	var width := font.get_string_size(place, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
++	write_line(place, 275.-width*.5, 434, 21, GOLD, 154)
++	draw_rect(Rect2(376, 157, 1, 403), Color("635049"))
++	draw_set_transform(Vector2(99, 0))
+ 	write_line(tr("journal.title"), 300, 193, 32, GOLD, 640)
+ 	draw_rect(Rect2(301, 215, 671, 2), STRIPE)
+ 	write_line(tr("journal.pump"), 302, 262, 21, PALE, 200)
+@@ -153,6 +176,7 @@
+ 		tr(order.errand() if order.supper != "none" else "journal.empty"), 302, 460, 20, PAPER, 660
+ 	)
+ 	write_line(tr("journal.return"), 302, 557, 17, PALE, 638)
++	draw_set_transform(Vector2.ZERO)
+
+
+ func menu():
+--- a/check/town_walk.gd
++++ b/check/town_walk.gd
+@@ -5,6 +5,16 @@
+ var yard
+ var errors := 0
+ var slow := false
++var movie: FileAccess
++var frame_count := 0
++
++
++func record_frame():
++	if movie:
++		var image := get_viewport().get_texture().get_image()
++		image.convert(Image.FORMAT_RGB8)
++		movie.store_buffer(image.get_data())
++		frame_count += 1
+
+
+ func wait_frames(count: int):
+@@ -83,6 +93,7 @@
+
+ func accept():
+ 	await tap(KEY_1)
++	await capture(yard.book.page.words)
+ 	if slow:
+ 		await wait_frames(75)
+ 	await tap(KEY_SPACE)
+@@ -92,6 +103,10 @@
+ 	yard = get_parent()
+ 	slow = OS.get_cmdline_user_args().has("--linger")
+ 	DirAccess.make_dir_recursive_absolute(output)
++	if OS.get_cmdline_user_args().has("--cast-reel") and not reload_game:
++		movie = FileAccess.open(output.path_join("talk.rgb"),FileAccess.WRITE)
++		check(movie != null, "movie writable")
++		RenderingServer.frame_post_draw.connect(record_frame)
+ 	await wait_frames(30)
+ 	if reload_game:
+ 		check(yard.order.pump == "filed" and yard.order.supper == "delivered", "reload story")
+@@ -126,6 +141,9 @@
+ 		await capture("liang")
+ 		await accept()
+ 		check(yard.order.pump == "asked", "accept")
++		await tap(KEY_J)
++		await capture("journal-open")
++		await tap(KEY_J)
+ 		await walk(KEY_D, 17.45)
+ 		await meet("station")
+ 		await capture("lu")
+@@ -142,11 +160,13 @@
+ 		check(yard.order.supper == "message", "navigation without commitment")
+ 		await tap(KEY_ENTER)
+ 		check(yard.order.supper == "carrying", "pack")
++		await capture("xu-pack")
+ 		if slow:
+ 			await wait_frames(70)
+ 		await tap(KEY_SPACE)
+ 		await walk(KEY_D, 17.45)
+ 		await meet("station")
++		await capture("lu-receive")
+ 		await accept()
+ 		check(yard.locals.boxes.visible and not yard.locals.bowls.visible, "delivery")
+ 		await capture("tins")
+@@ -158,6 +178,10 @@
+ 		await capture("journal")
+ 		await tap(KEY_J)
+ 		await tap(KEY_I)
++	if movie:
++		RenderingServer.frame_post_draw.disconnect(record_frame)
++		movie.close()
++		print("Captured town frames ",frame_count)
+ 	check(not yard.book.overflow, "text fit")
+ 	print("Town walk ok=", errors == 0, " reload=", reload_game, " failures=", errors)
+ 	if errors > 0 or reload_game:
