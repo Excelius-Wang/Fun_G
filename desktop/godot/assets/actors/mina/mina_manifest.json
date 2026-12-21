@@ -1,0 +1,95 @@
+{
+  "character_id": "mina",
+  "display_name": "米娜 · Mina",
+  "tier": "S",
+  "body_type": "F_Youth",
+  "material_profile": "white_garment",
+  "tile_w": 384,
+  "tile_h": 320,
+  "foot_y": 268,
+  "cols": 8,
+  "rows": 6,
+  "anims": {
+    "idle_breeze": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "idle_down": [
+      4,
+      5,
+      6
+    ],
+    "l3_idle": [
+      7,
+      8,
+      9,
+      10
+    ],
+    "walk_side": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "idle_side": [
+      19
+    ],
+    "idle_up": [
+      20
+    ],
+    "run_side": [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+    ],
+    "walk_down": [
+      29,
+      30,
+      31,
+      32
+    ],
+    "walk_up": [
+      33,
+      34,
+      35,
+      36
+    ],
+    "skid_side": [
+      37,
+      38
+    ],
+    "vault": [
+      39,
+      40
+    ]
+  },
+  "events": {
+    "walk_side": {
+      "footstep_frames": [
+        0,
+        4
+      ]
+    },
+    "run_side": {
+      "footstep_frames": [
+        0,
+        4
+      ],
+      "airborne_frames": [
+        3,
+        7
+      ]
+    }
+  }
+}

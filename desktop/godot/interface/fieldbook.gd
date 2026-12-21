@@ -1,13 +1,20 @@
 extends Control
 ## All text is resolved at draw time so a language change also updates an
 ## open conversation or journal. Screen coordinates are in the 1280x720 canvas.
+## Dialogue portraits follow Scheme P-2: crisp static v4 HD busts with smooth
+## slide-in, speaker spotlight, 0.18s expression crossfade & snappy typewriter text.
 const Order = preload("res://gameplay/pump_order.gd")
+const BUST_SHADER := preload("res://shaders/live_bust.gdshader")
 const GOLD := Color("ffcb77")
 const PAPER := Color("fff0d0")
 const INK := Color("161926")
 const PALE := Color("a6d2c6")
 const STRIPE := Color("c17b43")
 const MENU := ["menu.continue", "menu.save", "menu.load", "menu.language", "menu.new", "menu.quit"]
+const CAL_BASE_POS := Vector2(10.0, 210.0)
+const NPC_BASE_POS := Vector2(952.0, 210.0)
+const BUST_SIZE := Vector2(290.0, 316.0)
+
 var font: Font
 var order: Order
 var mode := ""
@@ -15,6 +22,7 @@ var who := ""
 var page := {}
 var index := 0
 var portrait: Texture2D
+var talk_replied := false
 var pin := Vector2.ZERO
 var direction := ""
 var active := true
@@ -23,10 +31,118 @@ var toast := ""
 var remaining := 0.
 var overflow := false
 
+var cal_pack := {}
+var npc_packs := {}
+var npc_thumb_crop := {
+	"garage": Rect2(145, 26, 370, 458),
+	"stall": Rect2(145, 52, 370, 458),
+	"station": Rect2(145, 26, 370, 458),
+}
+var cal_view: TextureRect
+var npc_view: TextureRect
+var cal_mat: ShaderMaterial
+var npc_mat: ShaderMaterial
+
+var enter_t := 1.0
+var crossfade_t := 1.0
+var nod_t := 1.0
+var nod_amp := 0.0
+var typed_chars := 0.0
+var last_locale := ""
+
+
+func _make_bust_rect(base_pos: Vector2, rim_side: float) -> Dictionary:
+	var rect := TextureRect.new()
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.position = base_pos
+	rect.size = BUST_SIZE
+	rect.show_behind_parent = true
+	rect.visible = false
+	var mat := ShaderMaterial.new()
+	mat.shader = BUST_SHADER
+	mat.set_shader_parameter("rim_side", rim_side)
+	rect.material = mat
+	add_child(rect)
+	return {"rect": rect, "mat": mat}
+
+
+func _load_pack(cid: String, f_base: String, f_alt: String) -> Dictionary:
+	var root_p := "res://assets/actors/" + cid + "/busts/"
+	return {
+		"base": load(root_p + f_base),
+		"alt": load(root_p + f_alt),
+	}
+
 
 func _ready():
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	cal_pack = _load_pack("cal", "cal_bust_neutral.png", "cal_bust_happy.png")
+	npc_packs = {
+		"garage": _load_pack("mack", "mack_bust_focused_nod.png", "mack_bust_hearty_laugh.png"),
+		"stall": _load_pack("nora", "nora_bust_warm_smile.png", "nora_bust_cheerful_laugh.png"),
+		"station": _load_pack("finn", "finn_bust_steady_talk.png", "finn_bust_relieved_smile.png"),
+	}
+	var c_ui := _make_bust_rect(CAL_BASE_POS, 1.0)
+	cal_view = c_ui["rect"]
+	cal_mat = c_ui["mat"]
+	var n_ui := _make_bust_rect(NPC_BASE_POS, -1.0)
+	npc_view = n_ui["rect"]
+	npc_mat = n_ui["mat"]
+
+
+func _bind_pack(view: TextureRect, mat: ShaderMaterial, pack: Dictionary, use_alt: bool, snap_fade: bool):
+	if pack.is_empty() or pack.get("base") == null:
+		view.visible = false
+		return
+	var next_tex: Texture2D = pack["alt"] if (use_alt and pack.get("alt") != null) else pack["base"]
+	var prev_tex: Texture2D = next_tex if (snap_fade or view.texture == null) else view.texture
+	view.texture = next_tex
+	mat.set_shader_parameter("prev_tex", prev_tex)
+	view.visible = true
+
+
+func _process(dt: float):
+	var d := minf(dt, 0.05)
+	if mode != "talk":
+		if cal_view:
+			cal_view.visible = false
+		if npc_view:
+			npc_view.visible = false
+		return
+
+	var locale := TranslationServer.get_locale()
+	if locale != last_locale:
+		last_locale = locale
+		if not page.is_empty():
+			typed_chars = float(tr(page.words).length())
+
+	enter_t = minf(1.0, enter_t + d / 0.20)
+	crossfade_t = minf(1.0, crossfade_t + d / 0.18)
+	nod_t = minf(1.0, nod_t + d / 0.30)
+	var ease_in := 1.0 - pow(1.0 - enter_t, 3.0)
+	var spring_y := sin(nod_t * PI * 2.0) * exp(-nod_t * 5.8) * nod_amp
+
+	var full_text := tr(page.words) if not page.is_empty() else ""
+	var total_len := full_text.length()
+	if typed_chars < float(total_len):
+		var cps := 38.0 if locale.begins_with("zh") else 70.0
+		typed_chars = minf(float(total_len), typed_chars + d * cps)
+
+	if cal_view and cal_view.visible:
+		cal_view.position = CAL_BASE_POS + Vector2(-(1.0 - ease_in) * 22.0, spring_y * 0.35)
+		cal_mat.set_shader_parameter("crossfade", crossfade_t)
+		cal_mat.set_shader_parameter("is_speaker", 0.12 if not talk_replied else 0.55)
+		cal_mat.set_shader_parameter("enter_alpha", ease_in)
+
+	if npc_view and npc_view.visible:
+		npc_view.position = NPC_BASE_POS + Vector2((1.0 - ease_in) * 22.0, spring_y)
+		npc_mat.set_shader_parameter("crossfade", crossfade_t)
+		npc_mat.set_shader_parameter("is_speaker", 1.0)
+		npc_mat.set_shader_parameter("enter_alpha", ease_in)
 
 
 func tell(key: String):
@@ -39,13 +155,27 @@ func open(kind: String):
 	mode = kind
 	who = ""
 	page = {}
+	if kind != "talk":
+		if cal_view:
+			cal_view.visible = false
+		if npc_view:
+			npc_view.visible = false
 
 
 func talk(job: String, avatar: Texture2D):
 	open("talk")
 	who = job
+	talk_replied = false
 	page = order.page(job)
 	portrait = avatar
+	enter_t = 0.0
+	crossfade_t = 1.0
+	nod_t = 1.0
+	nod_amp = 0.0
+	typed_chars = 0.0
+	last_locale = TranslationServer.get_locale()
+	_bind_pack(cal_view, cal_mat, cal_pack, false, true)
+	_bind_pack(npc_view, npc_mat, npc_packs.get(job, {}), false, true)
 
 
 func options() -> Array:
@@ -83,8 +213,15 @@ func answer(action: String) -> String:
 	if reaction.is_empty():
 		open("")
 		return ""
+	talk_replied = true
 	page = order.line(reaction, [["leave", "hud.reply"]])
 	index = 0
+	crossfade_t = 0.0
+	nod_t = 0.0
+	nod_amp = 5.5
+	typed_chars = 0.0
+	_bind_pack(cal_view, cal_mat, cal_pack, true, false)
+	_bind_pack(npc_view, npc_mat, npc_packs.get(who, {}), true, false)
 	return "save"
 
 
@@ -109,13 +246,14 @@ func write_line(value: String, x: float, y: float, pt: int, color: Color, span: 
 	draw_string(font, Vector2(x, y), value, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, color)
 
 
-func paragraph(key: String, x: int, y: int, w: int, h: int, pt: int):
+func paragraph(key: String, x: int, y: int, w: int, h: int, pt: int, limit_chars := -1):
 	var words := tr(key)
 	while pt > 16 and font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, w, pt).y > h:
 		pt -= 1
 	if font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, w, pt).y > h:
 		overflow = true
-	draw_multiline_string(font, Vector2(x, y), words, HORIZONTAL_ALIGNMENT_LEFT, w, pt, -1, PAPER)
+	var shown := words if (limit_chars < 0 or limit_chars >= words.length()) else words.substr(0, limit_chars)
+	draw_multiline_string(font, Vector2(x, y), shown, HORIZONTAL_ALIGNMENT_LEFT, w, pt, -1, PAPER)
 
 
 func draw_row(x: int, y: int, w: int, i: int, key: String):
@@ -129,12 +267,20 @@ func conversation():
 	board(60, 502, 1160, 198)
 	draw_rect(Rect2(84, 532, 104, 130), Color("39414a"))
 	draw_rect(Rect2(84, 630, 104, 32), Color("504041"))
-	draw_texture_rect_region(portrait, Rect2(85, 534, 102, 126), Rect2(15, 3, 34, 42))
+	var pack: Dictionary = npc_packs.get(who, {})
+	var nb: Texture2D = null
+	if not pack.is_empty():
+		nb = pack["alt"] if (talk_replied and pack.get("alt") != null) else pack.get("base")
+	if nb != null:
+		var crop: Rect2 = npc_thumb_crop.get(who, Rect2(145, 36, 370, 458))
+		draw_texture_rect_region(nb, Rect2(85, 534, 102, 126), crop)
+	else:
+		draw_texture_rect_region(portrait, Rect2(85, 534, 102, 126), Rect2(15, 3, 34, 42))
 	draw_rect(Rect2(84, 532, 104, 130), STRIPE, false, 2)
 	var identity: Array = Order.PEOPLE[who]
 	write_line(tr(identity[0]), 215, 551, 25, GOLD, 145)
 	write_line(tr(identity[1]), 370, 550, 17, PALE, 320)
-	paragraph(page.words, 215, 593, 545, 96, 20)
+	paragraph(page.words, 215, 593, 545, 96, 20, int(typed_chars))
 	draw_rect(Rect2(772, 524, 1, 148), Color("635049"))
 	for i in page.choices.size():
 		draw_row(792, 521 + i * 42, 404, i, page.choices[i][1])

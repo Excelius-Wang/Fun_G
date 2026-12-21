@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="930" viewBox="0 0 1280 930" role="img" aria-labelledby="title desc">
+<title id="title">Oldshore 旧岸 · 从湖岸到海峡</title>
+<desc id="desc">上图为西部内陆盐湖、分水岭、东海岸和海峡彼岸的地理关系假设。下图为北岸道路试验。比较在北岸公路和湖床旧堤间有无一条旧坡道的路线选择。两图均非等比例。</desc>
+<defs>
+  <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M0 50V0H50" fill="none" stroke="#fff" stroke-opacity=".09"/></pattern>
+  <pattern id="salt" width="16" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="1.25" fill="#b58a57" opacity=".37"/><circle cx="11" cy="10" r="1.1" fill="#b58a57" opacity=".37"/></pattern>
+  <g id="mount" fill="#b69061" stroke="#75583c" stroke-width="1"><path d="M-22 12L-3-17 6-2 12-8 26 12"/><path fill="#f0d8a9" d="M-22 12L-3-17 -5 1 -1 3 -6 10" stroke="none"/></g>
+  <g id="stop" fill="#fff5d8" stroke="#193b3a" stroke-width="4"><circle r="8"/></g>
+  <g id="end" fill="#183d39" stroke="#fdf4da" stroke-width="3"><circle r="12"/><circle r="3" fill="#fdf4da"/></g>
+  <g id="tower" stroke="#4d4338" stroke-width="1.6"><path d="M-9 0L-5-36H5L9 0Z" fill="#fffae8"/><path d="M-6-27H6L7-17H-7ZM-8-9H8L9 0H-9Z" fill="#bb5032" stroke="none"/><path d="M-7-36V-43L0-48 7-43V-36Z" fill="#2a4744"/></g>
+  <path id="west" d="M-20 62H704L716 110 674 132 637 153 665 163 629 184 702 176 750 193 736 205 765 211 745 239 698 259 666 290 687 309 664 317 636 307 623 343 650 369 689 388 754 379 769 400 727 425H-20Z"/>
+  <path id="east" d="M1295 60H1027L996 109 1013 135 999 161 1055 160 1106 136 1149 145 1114 158 1076 179 1034 192 981 204 950 226 977 243 1010 234 1033 258 1096 242 1106 266 1052 278 1018 298 1036 328 986 348 963 389 900 418 901 425H1295Z"/>
+  <path id="basin" d="M100 223L120 196 165 187 205 160 258 164 286 189 356 190 400 211 396 238 362 260 338 307 276 323 235 299 191 295 160 267 104 272 80 248Z"/>
+  <path id="shore" d="M0 753L78 734 185 661 282 640 349 624 394 631 518 617 674 630 730 626 840 637 927 654 1030 654 1131 693 1280 718V861H0Z"/>
+  <path id="road" d="M110 693L195 620 309 601 400 576 563 566 671 583 834 570 961 584 1056 607 1160 684"/>
+  <path id="dike" d="M110 693L240 735 385 754 624 751 848 724 1002 701 1160 684"/>
+  <path id="ramp" d="M400 576Q445 603 432 628L373 691Q358 709 385 754"/>
+  <style>
+    text{font:600 19px 'PingFang SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif;fill:#193b3a}
+    .head{font-weight:700;font-size:27px;fill:#fff5d8}
+    .pale{fill:#b1d4cb;font-size:17px;font-weight:400}
+    .sea{fill:#fff4d9;letter-spacing:4px}
+    .tiny{font-size:16px;font-weight:500}
+    .desert{fill:#9a7141;letter-spacing:5px;font-size:22px}
+    .red{fill:#a53824;font-weight:700}
+    .place{fill:#fff6dc;font-size:20px}
+    .c{stroke-linejoin:round;stroke-linecap:round;fill:none}
+  </style>
+</defs>
+<rect width="1280" height="930" fill="#153739"/>
+<rect y="72" width="1280" height="349" fill="#21535b"/>
+<g stroke="#69948b" stroke-width="14" stroke-linejoin="round" fill="#dfc391">
+  <use xlink:href="#west"/><use xlink:href="#east"/>
+  <path d="M802 137L860 109 871 126 853 161 823 155Z M822 306L861 318 848 355 791 374 800 343Z M895 188L907 169 919 180 911 201Z M899 304L916 293 942 307 937 330 921 321Z"/>
+</g>
+<path d="M0 85H424L361 142 297 135 213 114 127 148 55 127 0 163Z M0 321L79 304 169 336 271 369 302 425H0Z" fill="#cca679"/>
+<path d="M411 71L390 140 452 209 468 270 412 353 428 422H568L524 362 552 316 507 247 489 157 524 71Z" fill="#b3976d"/>
+<path d="M1295 315L1222 290 1155 299 1129 344 1039 366 981 426H1295Z M1290 74H1151L1173 96 1132 114 1191 139 1290 134Z" fill="#8ea17f"/>
+<path class="c" d="M520 144L574 196 588 243 619 256 657 245 704 228 752 228 M1114 72L1152 136 1171 193 1090 210 1048 220 995 216" stroke="#367d85" stroke-width="7"/>
+<use xlink:href="#basin" fill="#fae8b9" stroke="#be9a6a" stroke-width="3"/><use xlink:href="#basin" fill="url(#salt)"/>
+<path d="M335 238L308 254 286 286 261 280 278 258 298 249Z" fill="#a7bcad"/>
+<g><use xlink:href="#mount" x="461" y="113"/><use xlink:href="#mount" x="445" y="152"/><use xlink:href="#mount" x="481" y="176"/><use xlink:href="#mount" x="508" y="264"/><use xlink:href="#mount" x="491" y="295"/><use xlink:href="#mount" x="470" y="338"/><use xlink:href="#mount" x="504" y="363"/><use xlink:href="#mount" x="501" y="395"/></g>
+<rect y="72" width="1280" height="350" fill="url(#grid)"/>
+<path class="c" d="M99 229Q185 95 345 189L397 166 455 221 518 213 555 260 637 279 697 248 M99 229L114 297 248 350 382 345 435 296 455 221" stroke="#7a4c33" stroke-width="5"/>
+<path class="c" d="M697 248Q797 267 839 236T968 228" stroke="#ffe09b" stroke-width="4" stroke-dasharray="7 9"/>
+<path class="c" d="M968 228L1062 203 1135 218 1186 265 1236 255 1294 173 M968 228L1030 233 1135 218" stroke="#7a4c33" stroke-width="5"/>
+<use xlink:href="#end" x="99" y="229"/><use xlink:href="#stop" x="345" y="189"/><use xlink:href="#stop" x="455" y="221"/><use xlink:href="#stop" x="697" y="248"/><use xlink:href="#stop" x="968" y="228"/>
+<text x="39" y="203">灰石镇</text><text x="302" y="163">白盐港</text><text x="153" y="240" class="desert">白盐盆地</text>
+<text x="401" y="252">山口</text><text x="441" y="396" text-anchor="end">分水岭</text>
+<text x="543" y="311">外海岸</text><text x="772" y="289" class="sea">跨海车渡</text>
+<text x="1197" y="110" text-anchor="middle">彼岸河口</text>
+<text x="127" y="394" class="tiny">湖床行车，内海与外海不通航</text>
+<text x="1250" y="390" class="tiny" text-anchor="end">河口连着几条可走的堤路</text>
+<rect width="1280" height="72" fill="#153739"/>
+<text x="32" y="46" class="head">01　跨过分水岭，才见到外海</text>
+<text x="1247" y="44" text-anchor="end" class="pale">OLDSHORE　/　地理关系草案　·　非等比例</text>
+<rect y="419" width="1280" height="70" fill="#153739"/>
+<text x="32" y="463" class="head">02　北岸只多做一段坡道，值得吗？</text>
+<text x="1247" y="461" text-anchor="end" class="pale">纸面路线试验　/　灰石镇 ⇄ 白盐港</text>
+<rect y="489" width="1280" height="372" fill="#e0c18f"/>
+<use xlink:href="#shore" fill="#f7e8be" stroke="#c99966" stroke-width="3"/><use xlink:href="#shore" fill="url(#salt)"/>
+<use xlink:href="#road" fill="none" stroke="#fff5d8" stroke-width="14" stroke-linejoin="round"/>
+<use xlink:href="#road" class="c" stroke="#825438" stroke-width="7"/>
+<use xlink:href="#dike" class="c" stroke="#296966" stroke-dasharray="14 10" stroke-width="7"/>
+<use xlink:href="#ramp" class="c" stroke="#fff7de" stroke-width="15"/>
+<use xlink:href="#ramp" class="c" stroke="#bc4826" stroke-width="7"/>
+<path d="M195 620V548 M400 576L459 532H531" stroke="#795f43" stroke-width="4" stroke-dasharray="4 6" fill="none"/>
+<text x="195" y="529" text-anchor="middle">西岸货站</text><path d="M195 540l10 10-10 10-10-10Z" fill="#a03922"/>
+<text x="544" y="539">旧车场</text>
+<use xlink:href="#end" x="110" y="693"/><use xlink:href="#end" x="1160" y="684"/>
+<use xlink:href="#stop" x="400" y="576"/><use xlink:href="#stop" x="834" y="570"/>
+<use xlink:href="#stop" x="385" y="754"/><use xlink:href="#stop" x="848" y="724"/>
+<use xlink:href="#tower" x="296" y="733"/><use xlink:href="#tower" x="327" y="738"/>
+<path d="M806 673L812 689H892L906 670 859 677 856 653H836V676Z M846 653V642" fill="#68503d" stroke="#68503d" stroke-width="3"/>
+<text x="110" y="661" text-anchor="middle">灰石镇</text><text x="1170" y="652" text-anchor="middle">白盐港</text>
+<text x="372" y="540" text-anchor="middle">桥下集</text><text x="835" y="539" text-anchor="middle">盐灯驿</text>
+<text x="385" y="792" text-anchor="middle">双塔</text><text x="849" y="763" text-anchor="middle">搁浅拖船</text>
+<text x="455" y="670" class="red">试加旧装卸坡</text><text x="455" y="699" class="tiny">修好车，再转上旧堤</text>
+<text x="49" y="832" class="tiny">省略沿途支路与实际里程。高危货站始终可绕过。</text>
+<text x="1228" y="832" class="tiny" text-anchor="end">示意图仅供讨论，未改动游戏地图</text>
+<path d="M41 896h64" stroke="#d4a578" stroke-width="6"/><text x="126" y="903" class="place">北岸公路　有维修点</text>
+<path d="M463 896h64" stroke="#94c8b4" stroke-dasharray="11 7" stroke-width="6"/><text x="550" y="903" class="place">湖床旧堤　无补给</text>
+<path d="M870 896h64" stroke="#e8734b" stroke-width="7"/><text x="957" y="903" class="place">新连接　待比较</text>
+</svg>

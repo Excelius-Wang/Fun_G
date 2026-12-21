@@ -1,113 +1,291 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1020" viewBox="0 0 1320 1020" role="img" aria-labelledby="title description">
-  <title id="title">旧岸大陆与灰石镇远征路线提案</title>
-  <desc id="description">北为极昼冻土，西为断脊高原和赤砂荒原，中央白盐盆地，东为锈河工业带和沉没都市，南为静默禁区和绿蚀森林。环湖公路串联灰石镇、白盐港、炉桥城、上层街和伞棚集。下图是灰石镇至西岸货站的两条路线。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1040" viewBox="0 0 1440 1040" role="img" aria-labelledby="title description">
+  <title id="title">Oldshore《旧岸》新版非对称世界地图（方案 M1 · 布局 A）</title>
+  <desc id="description">按真实行星气候与板块错位构建的非对称多大陆海图：偏西北破碎极寒北陆、偏西南狭长起点西陆（雨影荒原与退水白盐滩）、斜向狭窄的断桥海峡、面积最大的中东主大陆（高地工业、河口沉没都市、低纬绿蚀森林）、偏东北深渊裂谷外海的高墙穹顶主岛，以及东南弧形外海岛链。</desc>
   <defs>
-    <path id="coast" d="M101 286 155 264 168 225 249 211 282 181 390 189 411 147 480 157 530 106 557 131 640 104 690 135 724 104 783 127 806 168 859 153 898 197 990 189 964 226 1025 255 1012 285 1122 312 1162 354 1120 371 1171 397 1119 427 1152 460 1115 482 1133 502 1101 526 1142 555 1094 591 1054 594 1011 644 1041 675 953 709 915 759 854 741 814 761 740 728 677 750 607 711 573 727 486 710 394 762 342 724 270 733 257 705 181 674 183 612 128 585 146 557 100 516 130 476 78 440 116 416 85 381 134 345Z"/>
-    <clipPath id="land"><use href="#coast"/></clipPath>
-    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#80a49f" stroke-width="1" opacity=".26"/></pattern>
-    <pattern id="salt" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.3" fill="#b89e69"/></pattern>
-    <pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 12 12 0" stroke="#493a38" opacity=".22" stroke-width="2"/></pattern>
-    <path id="ridge" d="M0 17 14 0 30 17M19 14 32 3 49 17M10 13 14 7 18 12" stroke="#705644" stroke-width="2" fill="none"/>
-    <g id="tree" fill="none" stroke="#35574d" stroke-width="2"><path d="M0 16 8 0 16 16H0M8 16V22"/></g>
-    <g id="town"><circle r="9" fill="#fff5d6" stroke="#293532" stroke-width="4"/></g>
-    <path id="main" d="M225 395 279 424 349 430 425 471 Q504 358 561 356 Q647 337 730 403 L815 407 917 369 Q958 406 963 473 L1000 511 1082 519 Q971 578 911 578 L830 610 Q719 636 603 602 Q509 579 425 471 M917 369 851 326 837 267 779 246 630 212"/>
-    <path id="trail" d="M425 471 520 448 615 432 730 403 M425 471 422 548 361 564 330 621"/>
+    <radialGradient id="oceanGrad" cx="62%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#19444e"/>
+      <stop offset="52%" stop-color="#143540"/>
+      <stop offset="100%" stop-color="#0c2028"/>
+    </radialGradient>
+    <radialGradient id="domeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#d2f9ff" stop-opacity="0.92"/>
+      <stop offset="58%" stop-color="#69d2e7" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#69d2e7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="riftGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#050e14" stop-opacity="0.96"/>
+      <stop offset="68%" stop-color="#091a23" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#143540" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M60 0H0V60" fill="none" stroke="#85b5b2" stroke-width="1" opacity=".16"/>
+    </pattern>
+    <pattern id="saltDots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.2" fill="#bfa16c"/>
+    </pattern>
+    <pattern id="iceDots" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M2 6h8M6 2v8" stroke="#9ab8be" stroke-width="1" opacity=".32"/>
+    </pattern>
+
+    <!-- 严格非对称的四大板块轮廓 -->
+    <!-- 1. 偏西北破碎极寒北陆（不居中压顶，向东碎裂成冰岛） -->
+    <path id="northMain" d="M148 164 L214 114 L322 96 L432 104 L538 92 L624 118 L664 156 L618 192 L542 184 L486 218 L406 206 L332 224 L256 206 L184 214 Z"/>
+    <path id="northIsle1" d="M688 134 L754 122 L784 154 L736 178 L694 166 Z"/>
+    <path id="northIsle2" d="M636 206 L692 198 L708 224 L658 232 Z"/>
+
+    <!-- 2. 偏西南狭长起点西陆（面积明显小于东陆） -->
+    <path id="westCoast" d="M158 318 L224 294 L298 314 L344 358 L394 378 L428 424 L404 468 L446 510 L468 558 L428 598 L398 632 L416 692 L374 756 L306 786 L252 764 L224 714 L236 668 L178 624 L188 564 L138 504 L156 440 L128 380 Z"/>
+
+    <!-- 3. 庞大的中东主大陆（超过西陆两倍面积，海岸曲折，含工业北高地、河口沉城、南部密林） -->
+    <path id="eastCoast" d="M652 384 L742 332 L852 322 L958 344 L1038 386 L1096 364 L1178 402 L1234 462 L1202 512 L1256 544 L1212 608 L1158 666 L1086 734 L986 774 L878 784 L772 752 L696 718 L644 744 L584 710 L598 656 L548 614 L574 568 L544 524 L596 492 L624 440 Z"/>
+
+    <clipPath id="clipNorth"><use href="#northMain"/></clipPath>
+    <clipPath id="clipWest"><use href="#westCoast"/></clipPath>
+    <clipPath id="clipEast"><use href="#eastCoast"/></clipPath>
+
+    <path id="mtn" d="M0 16 L12 0 L24 16 M16 13 L26 4 L38 16" fill="none" stroke="#6c513e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="mtnIce" d="M0 15 L12 0 L24 15 M15 12 L25 4 L36 15" fill="none" stroke="#68828a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="pine" fill="none" stroke="#2d5542" stroke-width="2"><path d="M0 15 L7 0 L14 15 Z M7 15 V21"/></g>
+    <g id="townDot"><circle r="7.5" fill="#fff5d8" stroke="#213134" stroke-width="3.5"/></g>
+    <g id="wonderIcon">
+      <polygon points="0,-11 10,0 0,11 -10,0" fill="#ffb84d" stroke="#26190d" stroke-width="2.5"/>
+      <circle r="3" fill="#fff6d6"/>
+    </g>
+
     <style>
-      text{font-family:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif}
-      .region{font-size:28px;font-weight:bold;fill:#282f2a;letter-spacing:4px;text-anchor:middle}
-      .town{font-size:21px;font-weight:bold;fill:#fff6df}
-      .note{font-size:18px;fill:#ecdfc1}
-      .small{font-size:17px;fill:#a9c8bd}
-      .stop{font-size:21px;fill:#172f32;text-anchor:middle;font-weight:bold}
+      text{font-family:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+      .title{font-size:32px;font-weight:bold;fill:#fff3d7}
+      .sub{font-size:19px;fill:#a8cfc8}
+      .cont{font-size:24px;font-weight:bold;fill:#222a27;letter-spacing:2px;text-anchor:middle}
+      .contLight{font-size:20px;font-weight:bold;fill:#d5f2ee;letter-spacing:2px;text-anchor:middle}
+      .biome{font-size:16px;font-weight:bold;fill:#3b382f;text-anchor:middle;opacity:.88}
+      .townLbl{font-size:16px;font-weight:bold;fill:#fff7e2}
+      .seaLbl{font-size:15px;fill:#8fc7c4;font-style:italic;text-anchor:middle;letter-spacing:2px}
+      .note{font-size:15px;fill:#e8dcc0}
+      .small{font-size:14px;fill:#9dc2bc}
+      .stop{font-size:17px;font-weight:bold;fill:#172f32;text-anchor:middle}
     </style>
   </defs>
-  <rect width="1320" height="1020" fill="#172f32"/>
-  <rect y="86" width="1320" height="696" fill="#21444a"/>
-  <rect y="86" width="1320" height="696" fill="url(#grid)"/>
-  <text x="42" y="56" font-size="34" font-weight="bold" fill="#fff3d7">旧岸大陆</text>
-  <text x="216" y="54" font-size="22" fill="#aecec1">商路与聚落　/　设计提案</text>
-  <text x="1278" y="52" class="note" text-anchor="end">纪年 157 年　·　设计者视图　·　非等比例</text>
 
-  <!-- 海岸、流域与地貌 -->
-  <use href="#coast" fill="none" stroke="#77a59f" opacity=".28" stroke-linejoin="round" stroke-width="28"/>
-  <use href="#coast" fill="none" stroke="#92bab1" opacity=".5" stroke-width="11"/>
-  <g clip-path="url(#land)">
-    <rect width="1320" height="780" fill="#e0ad72"/>
-    <path d="M0 140H464L404 235 418 280 332 316 290 419 313 489 290 514 280 590 102 653H0Z" fill="#bda583"/>
-    <path d="M669 166 905 99 1163 166 1241 431 1048 409 997 470 913 458 818 416 768 341Z" fill="#c58e70"/>
-    <path d="M60 547 233 520 323 551 408 531 500 620 645 667 607 790H45Z" fill="#bd9b88"/>
-    <path d="M60 547 233 520 323 551 408 531 500 620 645 667 607 790H45Z" fill="url(#hatch)"/>
-    <path d="M510 784 580 636 674 611 790 527 883 549 935 491 1025 505 1134 561 1095 768Z" fill="#8fb28b"/>
-    <path d="M1230 597 1061 605 1042 566 985 570 939 522 968 482 1002 455 990 418 1095 383 1170 402Z" fill="#9dbbb1"/>
-    <path d="M246 178 388 270 486 245 565 277 656 245 744 264 806 223 918 242 925 126 672 55 330 102Z" fill="#c6d8d2"/>
-    <path d="M488 453Q512 390 580 375T717 389Q793 404 800 475T744 558Q660 613 587 570T513 508Z" fill="#f8e8bc" stroke="#ab8056" stroke-width="3"/>
-    <path d="M504 461Q566 322 748 419Q818 526 697 565Q570 592 504 461Z" fill="url(#salt)" opacity=".46"/>
-    <path d="M520 469Q552 410 608 404M556 510Q620 575 697 539T763 451" stroke="#c5a369" stroke-width="3" fill="none"/>
-    <g fill="none" stroke="#537f80" stroke-linecap="round">
-      <path d="M792 192Q791 229 833 273T899 330Q891 372 935 381T1027 403Q1038 440 1109 435L1146 446" stroke-width="9"/>
-      <path d="M1062 432 1080 460 1126 470 M986 393 1016 367 1105 372" stroke-width="4"/>
-    </g>
-    <g opacity=".7">
-      <use href="#ridge" x="184" y="286"/><use href="#ridge" x="215" y="262"/><use href="#ridge" x="248" y="292"/>
-      <use href="#ridge" x="312" y="240"/><use href="#ridge" x="164" y="472"/><use href="#ridge" x="201" y="483"/>
-      <use href="#ridge" x="766" y="288"/><use href="#ridge" x="732" y="309"/><use href="#ridge" x="785" y="319"/>
-      <use href="#tree" x="674" y="669"/><use href="#tree" x="698" y="651"/><use href="#tree" x="700" y="685"/>
-      <use href="#tree" x="735" y="699"/><use href="#tree" x="944" y="600"/><use href="#tree" x="964" y="617"/>
-      <use href="#tree" x="983" y="597"/><use href="#tree" x="876" y="696"/><use href="#tree" x="905" y="707"/>
-      <path d="M450 297q24 -12 48 0t48 0 M422 310q24 -12 48 0t48 0 M455 324q24 -12 48 0t48 0 M437 532q24 -12 48 0" fill="none" stroke="#a57449" stroke-width="2.5"/>
-    </g>
-  </g>
-  <use href="#coast" fill="none" stroke="#f0dfb3" stroke-width="2.5"/>
+  <!-- 顶栏与海图底板 -->
+  <rect width="1440" height="1040" fill="#0f2329"/>
+  <rect y="74" width="1440" height="752" fill="url(#oceanGrad)"/>
+  <rect y="74" width="1440" height="752" fill="url(#grid)"/>
 
-  <!-- 主路、支路和待考的旧航线 -->
-  <use href="#main" stroke="#fbecc9" stroke-width="10" fill="none" stroke-linejoin="round"/>
-  <use href="#main" stroke="#803e28" stroke-width="5" fill="none" stroke-linejoin="round"/>
-  <use href="#trail" stroke="#573d39" stroke-width="4.5" stroke-dasharray="11 7" fill="none"/>
-  <path d="M1096 534 Q1180 554 1268 646" fill="none" stroke="#a2d7c9" stroke-width="4" stroke-dasharray="3 9"/>
-  <text x="1247" y="676" class="note" text-anchor="end">旧航线？</text>
-  <g class="region">
-    <text x="626" y="176">极昼冻土</text>
-    <text x="225" y="357">断脊高原</text>
-    <text x="418" y="376">赤砂荒原</text>
-    <text x="656" y="493">白盐盆地</text>
-    <text x="949" y="310">锈河工业带</text>
-    <text x="1055" y="487">沉没都市</text>
-    <text x="834" y="675">绿蚀森林</text>
-    <text x="337" y="680">静默禁区</text>
+  <text x="38" y="48" class="title">Oldshore《旧岸》世界海图</text>
+  <text x="458" y="47" class="sub">非对称多大陆格局 · 方案 M1 布局 A</text>
+  <text x="1402" y="46" class="note" text-anchor="end">纪年 157 年 · 方案 H1 三代文明史 · 板块斜向错位</text>
+
+  <!-- 偏东北深海大裂谷（板块俯冲海沟，斜切右上深海） -->
+  <ellipse cx="1116" cy="252" rx="236" ry="88" fill="url(#riftGlow)" transform="rotate(24 1116 252)"/>
+  <path d="M904 176 Q1038 224 1142 266 T1328 338" fill="none" stroke="#050e14" stroke-width="22" stroke-linecap="round" opacity=".9"/>
+  <path d="M912 178 Q1040 226 1142 266 T1320 336" fill="none" stroke="#39b8b0" stroke-width="3.2" stroke-dasharray="14 8" opacity=".78"/>
+  <path d="M1076 238 Q1132 262 1192 286" fill="none" stroke="#ffad42" stroke-width="2.4" opacity=".88"/>
+
+  <!-- 海岸浅海光晕 -->
+  <g fill="none" stroke="#5da6a3" stroke-linejoin="round" opacity=".23">
+    <use href="#westCoast" stroke-width="24"/>
+    <use href="#eastCoast" stroke-width="26"/>
+    <use href="#northMain" stroke-width="20"/>
   </g>
-  <g class="town">
-    <g transform="translate(630 212)"><use href="#town"/><rect x="-103" y="-18" width="85" height="35" rx="5" fill="#263937"/><text x="-92" y="7">冬线站</text></g>
-    <g transform="translate(225 395)"><use href="#town"/><rect x="17" y="-22" width="85" height="35" rx="5" fill="#263937"/><text x="28" y="3">天梯镇</text></g>
-    <g transform="translate(425 471)"><circle r="19" fill="#ba4827" stroke="#ffe8a8" stroke-width="3"/><circle r="7" fill="#fff3d0"/><rect x="-178" y="-17" width="149" height="35" rx="5" fill="#95371e"/><text x="-166" y="8">灰石镇 · 起点</text></g>
-    <g transform="translate(730 403)"><use href="#town"/><rect x="-40" y="-53" width="85" height="35" rx="5" fill="#263937"/><text x="-29" y="-28">白盐港</text></g>
-    <g transform="translate(917 369)"><use href="#town"/><rect x="17" y="-20" width="85" height="35" rx="5" fill="#263937"/><text x="28" y="5">炉桥城</text></g>
-    <g transform="translate(1082 519)"><use href="#town"/><rect x="17" y="-14" width="85" height="35" rx="5" fill="#263937"/><text x="28" y="11">上层街</text></g>
-    <g transform="translate(830 610)"><use href="#town"/><rect x="22" y="-6" width="85" height="35" rx="5" fill="#263937"/><text x="33" y="19">伞棚集</text></g>
-    <g transform="translate(330 621)"><use href="#town"/><rect x="-101" y="-18" width="85" height="35" rx="5" fill="#263937"/><text x="-90" y="7">无声台</text></g>
+  <g fill="none" stroke="#85c4be" stroke-linejoin="round" opacity=".44">
+    <use href="#westCoast" stroke-width="8"/>
+    <use href="#eastCoast" stroke-width="9"/>
+    <use href="#northMain" stroke-width="7"/>
   </g>
-  <g transform="translate(1224 154)" fill="#f5e3bd">
-    <text text-anchor="middle" y="-14" font-size="22">北</text>
-    <path d="M0 0 16 52 0 40 -16 52Z"/><path d="M0 10V40L-12 47Z" fill="#21444a"/>
+
+  <!-- ========== 1. 偏西北极寒北陆 ========== -->
+  <g clip-path="url(#clipNorth)">
+    <rect x="140" y="88" width="540" height="150" fill="#d3e3e0"/>
+    <path d="M140 90 L380 90 L340 240 L140 240 Z" fill="#b7c8cb"/>
+    <rect x="140" y="88" width="540" height="150" fill="url(#iceDots)"/>
+    <use href="#mtnIce" x="234" y="142"/><use href="#mtnIce" x="282" y="132"/>
+    <use href="#mtnIce" x="488" y="130"/><use href="#mtnIce" x="536" y="144"/>
   </g>
-  <path d="M48 813h62" stroke="#edb080" stroke-width="5"/>
-  <text class="note" x="125" y="820">商路</text>
-  <path d="M206 813h64" stroke="#f0d6ae" stroke-width="4" stroke-dasharray="11 7"/>
-  <text class="note" x="283" y="820">探路支线</text>
-  <path d="M393 813h64" stroke="#a2d7c9" stroke-width="4" stroke-dasharray="3 9"/>
-  <text class="note" x="472" y="820">档案线索</text>
-  <text class="small" x="1276" y="819" text-anchor="end">每区仅标一座代表聚落　/　小聚落与遗迹见局部路书</text>
-  <rect x="26" y="846" width="1268" height="151" rx="6" fill="#f1e7cf"/>
-  <text x="50" y="885" font-size="22" font-weight="bold" fill="#95371e">首趟远征</text>
-  <text x="50" y="912" font-size="16" fill="#745646">局部路线提案</text>
-  <path d="M234 922 H358 L428 883 H627 L704 922 H1210 M358 922 428 960H627L704 922" stroke="#a35030" stroke-width="4" fill="none"/>
-  <path d="M875 922H1225" stroke="#f1e7cf" stroke-width="7"/><path d="M875 922H1225" stroke="#a35030" stroke-width="4" stroke-dasharray="7 5"/>
+  <use href="#northMain" fill="none" stroke="#eef6f2" stroke-width="2.3"/>
+  <g fill="#cfe2df" stroke="#eef6f2" stroke-width="1.8">
+    <use href="#northIsle1"/><use href="#northIsle2"/>
+  </g>
+  <!-- 冰海浮冰 -->
+  <g fill="#d6e8e6" opacity=".76">
+    <polygon points="242,248 268,242 276,256 248,260"/>
+    <polygon points="368,256 394,250 400,264 374,268"/>
+    <polygon points="528,258 558,250 564,264 534,269"/>
+    <polygon points="722,208 748,200 756,214 730,218"/>
+  </g>
+
+  <!-- ========== 2. 偏西南狭长起点西陆 ========== -->
+  <g clip-path="url(#clipWest)">
+    <rect x="120" y="290" width="360" height="500" fill="#ddaa70"/>
+    <!-- 最西缘雨影山脉（断脊高原） -->
+    <path d="M120 290 L252 290 L226 456 L248 594 L210 676 L120 676 Z" fill="#b89d7a"/>
+    <!-- 南端被山岭隔开的静默荒原半岛 -->
+    <path d="M170 658 L302 642 L430 688 L430 794 L170 794 Z" fill="#b59283"/>
+    <!-- 东湾退水白盐盐滩 -->
+    <path d="M312 458 Q364 418 446 442 Q484 504 456 576 Q388 614 328 564 Q292 512 312 458 Z" fill="#f7e9c4" stroke="#b38858" stroke-width="2.5"/>
+    <path d="M322 468 Q372 436 440 456 Q468 508 442 564 Q388 596 338 554 Z" fill="url(#saltDots)" opacity=".52"/>
+    <use href="#mtn" x="158" y="366"/><use href="#mtn" x="184" y="406"/>
+    <use href="#mtn" x="164" y="492"/><use href="#mtn" x="192" y="536"/>
+    <use href="#mtn" x="268" y="652"/>
+  </g>
+  <use href="#westCoast" fill="none" stroke="#f2e2b6" stroke-width="2.4"/>
+
+  <!-- ========== 3. 庞大的中东主大陆 ========== -->
+  <g clip-path="url(#clipEast)">
+    <rect x="540" y="320" width="730" height="470" fill="#c98f6d"/>
+    <!-- 东岸低洼三角洲：沉没都市 -->
+    <path d="M1032 450 L1270 432 L1270 622 L1096 634 L1038 574 L1018 504 Z" fill="#89b1ab"/>
+    <!-- 低纬南部暖湿迎风区：绿蚀森林 -->
+    <path d="M544 590 Q720 552 880 574 T1230 604 L1260 796 L544 796 Z" fill="#81aa82"/>
+    <!-- 锈河（发源于北部矿山，向东流入沉没三角洲） -->
+    <path d="M776 360 Q854 418 946 446 T1084 504 L1212 528" fill="none" stroke="#4d7e82" stroke-width="8" stroke-linecap="round"/>
+    <path d="M984 468 L1044 442 L1132 452" fill="none" stroke="#4d7e82" stroke-width="4" stroke-linecap="round"/>
+    <use href="#mtn" x="708" y="390"/><use href="#mtn" x="826" y="368"/><use href="#mtn" x="928" y="388"/>
+    <use href="#pine" x="668" y="652"/><use href="#pine" x="714" y="684"/><use href="#pine" x="768" y="656"/>
+    <use href="#pine" x="876" y="694"/><use href="#pine" x="932" y="668"/><use href="#pine" x="984" y="706"/>
+    <use href="#pine" x="1044" y="664"/>
+  </g>
+  <use href="#eastCoast" fill="none" stroke="#f2e2b6" stroke-width="2.5"/>
+
+  <!-- ========== 4. 东南弧形岛链 & 极西零星礁岛 ========== -->
+  <g fill="#ba9c7a" stroke="#e9d8ae" stroke-width="2">
+    <!-- 东南板块俯冲弧形岛链 -->
+    <path d="M1196 716 L1242 702 L1258 730 L1218 746 Z"/>
+    <path d="M1268 742 L1318 732 L1334 762 L1284 772 Z"/>
+    <path d="M1344 704 L1378 696 L1388 720 L1356 728 Z"/>
+    <path d="M1134 764 L1172 758 L1180 780 L1144 786 Z"/>
+    <!-- 极西零星孤礁 -->
+    <path d="M62 562 L92 554 L102 576 L72 584 Z"/>
+  </g>
+
+  <!-- ========== 5. 偏东北深海：高墙穹顶主岛（终局斜对角目标） ========== -->
+  <g transform="translate(1118 200)">
+    <circle r="74" fill="url(#domeGlow)"/>
+    <polygon points="0,-42 30,-30 42,0 30,30 0,42 -30,30 -42,0 -30,-30" fill="#2c3e47" stroke="#9be8f5" stroke-width="4"/>
+    <polygon points="0,-31 22,-22 31,0 22,22 0,31 -22,22 -31,0 -22,-22" fill="#465e6b" stroke="#dffaff" stroke-width="2"/>
+    <circle r="12" fill="#e9fbff" stroke="#2c3e47" stroke-width="2.4"/>
+    <circle r="4.5" fill="#46c8e0"/>
+  </g>
+
+  <!-- ========== 陆路与两阶段跨海路线 ========== -->
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 西陆公路网 -->
+    <path d="M214 432 L276 472 L308 506 Q348 456 416 486 M308 506 Q336 604 318 712" stroke="#fbecc9" stroke-width="7.5"/>
+    <path d="M214 432 L276 472 L308 506 Q348 456 416 486 M308 506 Q336 604 318 712" stroke="#85402a" stroke-width="3.8"/>
+    <path d="M308 506 Q364 522 416 486" stroke="#6d4f38" stroke-width="3.2" stroke-dasharray="8 6"/>
+
+    <!-- 东陆公路网 -->
+    <path d="M582 554 L688 474 L848 446 L1098 530 Q992 634 868 674 L692 642" stroke="#fbecc9" stroke-width="8"/>
+    <path d="M582 554 L688 474 L848 446 L1098 530 Q992 634 868 674 L692 642" stroke="#85402a" stroke-width="4"/>
+
+    <!-- 北陆冻土铁路 -->
+    <path d="M254 176 L418 158 L576 164" stroke="#edf5f4" stroke-width="5.5"/>
+    <path d="M254 176 L418 158 L576 164" stroke="#456570" stroke-width="2.8" stroke-dasharray="9 6"/>
+
+    <!-- 前期跨海：斜向狭窄断桥海峡（西陆白盐港/南桥头 <-> 东陆西渡口） -->
+    <path d="M446 534 Q514 550 578 554" stroke="#ffd27d" stroke-width="5.5" stroke-dasharray="10 6"/>
+    <line x1="484" y1="538" x2="492" y2="556" stroke="#fff0c2" stroke-width="4.5"/>
+    <line x1="528" y1="542" x2="536" y2="560" stroke="#fff0c2" stroke-width="4.5"/>
+
+    <!-- 中后期跨海：两栖战车／载车驳船自由航线 -->
+    <path d="M416 486 Q442 332 426 218" stroke="#7fe3de" stroke-width="3.2" stroke-dasharray="4 9"/>
+    <path d="M698 352 Q688 268 726 178" stroke="#7fe3de" stroke-width="3.2" stroke-dasharray="4 9"/>
+    <path d="M1098 530 Q1172 628 1222 712" stroke="#7fe3de" stroke-width="3" stroke-dasharray="4 9"/>
+    <path d="M1248 730 Q1302 746 1356 718" stroke="#7fe3de" stroke-width="3" stroke-dasharray="4 9"/>
+
+    <!-- 终局跨海突袭东北高墙主岛 -->
+    <path d="M754 156 Q918 164 1068 194" stroke="#ff9d6e" stroke-width="3.4" stroke-dasharray="5 7"/>
+    <path d="M976 352 Q1046 286 1084 242" stroke="#ff9d6e" stroke-width="3.4" stroke-dasharray="5 7"/>
+  </g>
+
+  <!-- 第一文明深层能源奇观（高城重启点） -->
+  <use href="#wonderIcon" x="394" y="564"/>
+  <use href="#wonderIcon" x="936" y="424"/>
+  <use href="#wonderIcon" x="966" y="646"/>
+  <use href="#wonderIcon" x="282" y="174"/>
+
+  <!-- ========== 地名与区域标注 ========== -->
+  <text x="242" y="344" class="cont">西陆 · 旧岸西陆</text>
+  <text x="862" y="366" class="cont">东陆 · 锈河与密林主陆</text>
+  <text x="412" y="130" class="cont">北陆 · 极寒孤陆</text>
+
+  <text x="1118" y="130" class="contLight">高墙穹顶主岛</text>
+  <text x="1118" y="150" class="small" text-anchor="middle">（特权理事会核心）</text>
+  <text x="1186" y="318" class="seaLbl">深渊裂谷海（远古巨灾休眠处）</text>
+  <text x="514" y="600" class="small" text-anchor="middle" fill="#ffe2a3">断桥海峡</text>
+  <text x="514" y="620" class="small" text-anchor="middle" fill="#ffe2a3">（前期修桥／渡轮）</text>
+  <text x="412" y="286" class="seaLbl">冰海海峡</text>
+  <text x="1282" y="796" class="small" text-anchor="middle">东南弧形岛链与旧钻井</text>
+  <text x="82" y="608" class="small" text-anchor="middle">远西孤礁</text>
+  <text x="92" y="264" class="seaLbl">未知西海</text>
+
+  <!-- 区域副标 -->
+  <text x="190" y="394" class="biome">断脊高原</text>
+  <text x="326" y="398" class="biome">赤砂荒原</text>
+  <text x="382" y="528" class="biome">白盐盐滩</text>
+  <text x="270" y="748" class="biome">静默荒原</text>
+  <text x="760" y="420" class="biome">锈河工业带</text>
+  <text x="1152" y="492" class="biome">沉没都市</text>
+  <text x="850" y="732" class="biome">绿蚀森林</text>
+  <text x="546" y="182" class="biome">极昼冻土</text>
+
+  <!-- 聚落标注 -->
+  <g class="townLbl">
+    <!-- 灰石镇 · 起点 -->
+    <g transform="translate(308 506)">
+      <circle r="16" fill="#c44726" stroke="#ffe9a6" stroke-width="3"/>
+      <circle r="5.5" fill="#fff4d2"/>
+      <rect x="-148" y="-16" width="126" height="32" rx="5" fill="#99341a"/>
+      <text x="-136" y="6">灰石镇 · 起点</text>
+    </g>
+    <g transform="translate(416 486)"><use href="#townDot"/><rect x="-12" y="-42" width="72" height="28" rx="4" fill="#1e3135"/><text x="-3" y="-23">白盐港</text></g>
+    <g transform="translate(214 432)"><use href="#townDot"/><rect x="14" y="-14" width="72" height="28" rx="4" fill="#1e3135"/><text x="24" y="5">天梯镇</text></g>
+    <g transform="translate(318 712)"><use href="#townDot"/><rect x="14" y="-14" width="72" height="28" rx="4" fill="#1e3135"/><text x="24" y="5">无声台</text></g>
+
+    <g transform="translate(582 554)"><use href="#townDot"/><rect x="14" y="-14" width="84" height="28" rx="4" fill="#1e3135"/><text x="23" y="5">东陆渡口</text></g>
+    <g transform="translate(848 446)"><use href="#townDot"/><rect x="-36" y="-42" width="72" height="28" rx="4" fill="#1e3135"/><text x="-27" y="-23">炉桥城</text></g>
+    <g transform="translate(1098 530)"><use href="#townDot"/><rect x="14" y="-14" width="72" height="28" rx="4" fill="#1e3135"/><text x="24" y="5">上层街</text></g>
+    <g transform="translate(868 674)"><use href="#townDot"/><rect x="14" y="-14" width="72" height="28" rx="4" fill="#1e3135"/><text x="24" y="5">伞棚集</text></g>
+    <g transform="translate(418 158)"><use href="#townDot"/><rect x="14" y="-14" width="72" height="28" rx="4" fill="#1e3135"/><text x="24" y="5">冬线站</text></g>
+  </g>
+
+  <!-- 指北针（放左下空海，避免和右上高墙主岛打架） -->
+  <g transform="translate(76 728)" fill="#f4e3bd">
+    <text text-anchor="middle" y="-14" font-size="19" font-weight="bold">北</text>
+    <path d="M0 0 13 42 0 32 -13 42Z"/><path d="M0 8V32L-9 38Z" fill="#143540"/>
+  </g>
+
+  <!-- ========== 底部图例与首趟远征开发边界 ========== -->
+  <rect y="826" width="1440" height="214" fill="#12282f"/>
+  <g transform="translate(38 858)">
+    <line x1="0" y1="0" x2="46" y2="0" stroke="#e3a877" stroke-width="5"/>
+    <text x="56" y="5" class="note">陆地主干商路</text>
+
+    <line x1="196" y1="0" x2="246" y2="0" stroke="#ffd27d" stroke-width="4.5" stroke-dasharray="10 6"/>
+    <text x="256" y="5" class="note">前期跨海（残桥／渡轮）</text>
+
+    <line x1="468" y1="0" x2="518" y2="0" stroke="#7fe3de" stroke-width="3.5" stroke-dasharray="4 8"/>
+    <text x="528" y="5" class="note">中后期跨海（两栖车／驳船）</text>
+
+    <line x1="766" y1="0" x2="816" y2="0" stroke="#ff9d6e" stroke-width="3.5" stroke-dasharray="5 7"/>
+    <text x="826" y="5" class="note">终局突袭高城航线</text>
+
+    <g transform="translate(1012 0)"><use href="#wonderIcon"/></g>
+    <text x="1030" y="5" class="note">第一文明深层能源奇观</text>
+  </g>
+
+  <rect x="34" y="886" width="1372" height="132" rx="6" fill="#f1e7cf"/>
+  <text x="58" y="926" font-size="20" font-weight="bold" fill="#99341a">当前实际开发边界：西陆一隅</text>
+  <text x="58" y="956" font-size="15" fill="#6d5141">先锁非对称大世界格局，仍严格按垂直切片</text>
+  <text x="58" y="978" font-size="15" fill="#6d5141">先打通灰石镇至西岸货站首趟远征</text>
+  <path d="M510 956 H626 L686 922 H872 L942 956 H1346 M626 956 L686 990 H872 L942 956" fill="none" stroke="#99341a" stroke-width="3.5"/>
+  <path d="M1110 956 H1354" fill="none" stroke="#f1e7cf" stroke-width="6"/>
+  <path d="M1110 956 H1354" fill="none" stroke="#99341a" stroke-width="3.5" stroke-dasharray="7 5"/>
   <g class="stop">
-    <rect x="177" y="900" width="135" height="44" fill="#d2b581" rx="6"/><text x="245" y="930">灰石镇</text>
-    <rect x="425" y="861" width="205" height="44" fill="#e5c18f" rx="6"/><text x="527" y="891">高架桥 · 遭遇</text>
-    <rect x="425" y="938" width="205" height="44" fill="#c3cdb3" rx="6"/><text x="527" y="968">干河床 · 绕行</text>
-    <rect x="738" y="900" width="163" height="44" fill="#d2b581" rx="6"/><text x="819" y="930">西岸货站</text>
-    <rect x="1004" y="900" width="247" height="44" fill="#c3cdb3" rx="6"/><text x="1127" y="930">候车厅与二站台</text>
+    <rect x="476" y="936" width="122" height="40" rx="6" fill="#d3b682"/><text x="537" y="962">灰石镇</text>
+    <rect x="692" y="902" width="174" height="38" rx="6" fill="#e5c18f"/><text x="779" y="927">高架桥 · 遭遇</text>
+    <rect x="692" y="970" width="174" height="38" rx="6" fill="#c3cdb3"/><text x="779" y="995">干河床 · 绕行</text>
+    <rect x="954" y="936" width="142" height="40" rx="6" fill="#d3b682"/><text x="1025" y="962">西岸货站</text>
+    <rect x="1156" y="936" width="214" height="40" rx="6" fill="#c3cdb3"/><text x="1263" y="962">站台徒步搜打撤</text>
   </g>
-  <text x="819" y="972" text-anchor="middle" font-size="17" fill="#745646">车行货场 · 原路撤离</text>
-  <text x="1127" y="972" text-anchor="middle" font-size="17" fill="#745646">下车后徒步搜索</text>
 </svg>

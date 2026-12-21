@@ -125,9 +125,7 @@ func debris(root: Node3D):
 			[RUST, FRAME, FADED, IVORY][i % 4],
 			Basis(Vector3.UP, rng.randf() * PI)
 		)
-	# Rope suspension, fallen lamp and improvised hazard stripes
-	for i in 6:
-		g.box(9.66, .29 + i * .14, -2.27, .172, .139, .19, TAR if i % 2 else "d58236")
+	# The road sign carries its own pipework. Keep the fallen lamp to the west.
 	g.beam(Vector3(-12.91, .0, -1.5), Vector3(-12.26, 3.97, -1.57), .12, FRAME)
 	g.beam(Vector3(-12.26, 3.97, -1.57), Vector3(-11.29, 3.62, -1.39), .12, RUST)
 	g.box(-11.24, 3.55, -1.42, .52, .27, .26, FRAME)

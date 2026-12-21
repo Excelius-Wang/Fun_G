@@ -1,0 +1,88 @@
+{
+  "character_id": "mack",
+  "display_name": "麦克师傅 · Mack",
+  "tier": "A",
+  "body_type": "M_Stout",
+  "material_profile": "dark_with_white_props",
+  "out_dir": "desktop/build/char-pipeline-mack",
+  "tile_w": 384,
+  "tile_h": 320,
+  "foot_y": 268,
+  "cols": 8,
+  "build_bubbles": false,
+  "sheets": {
+    "tier_a_8f": {
+      "path": "${OLDSHORE_RAW_ART_DIR}/mack_tier_a_8f_sheet_1797782636778.jpg",
+      "rows": 2,
+      "cols": 4,
+      "target_h": 114.0
+    }
+  },
+  "anims": {
+    "work_idle": {
+      "align": "template",
+      "exclude_left_tail": false,
+      "bob_2x": [0, 0, 0, 0],
+      "frames": [
+        {"sheet": "tier_a_8f", "cell": 0},
+        {"sheet": "tier_a_8f", "cell": 1},
+        {"sheet": "tier_a_8f", "cell": 2},
+        {"sheet": "tier_a_8f", "cell": 3}
+      ]
+    },
+    "greet_talk": {
+      "align": "template",
+      "exclude_left_tail": false,
+      "bob_2x": [0, 0, 0, 0],
+      "frames": [
+        {"sheet": "tier_a_8f", "cell": 4},
+        {"sheet": "tier_a_8f", "cell": 5},
+        {"sheet": "tier_a_8f", "cell": 6},
+        {"sheet": "tier_a_8f", "cell": 7}
+      ]
+    }
+  },
+  "busts": {
+    "canvas_w": 660,
+    "canvas_h": 720,
+    "target_cx": 330,
+    "target_cy": 148,
+    "target_fh": 146.0,
+    "order": ["focused_nod", "hearty_laugh"],
+    "sources": [
+      {
+        "kind": "strip",
+        "path": "${OLDSHORE_RAW_ART_DIR}/mack_bust_2pack_1797782503862.jpg",
+        "rows": 1,
+        "cols": 2,
+        "tol": 40,
+        "hole_tol": 34,
+        "remove_interior_holes": true,
+        "names": ["focused_nod", "hearty_laugh"]
+      }
+    ]
+  },
+  "qa": {
+    "max_step_px": 4,
+    "min_head_ratio": 3.4,
+    "smoothness_gate": ["work_idle", "greet_talk"],
+    "trajectory_audit": [
+      {"anim": "work_idle", "label": "Mack Sleek Work Idle 4f (wrench check + natural blink)"},
+      {"anim": "greet_talk", "label": "Mack Sleek Greet 4f (mentor wave + talk + hearty grin)"}
+    ],
+    "size_audit": [
+      {"anim": "work_idle", "index": 0, "label": "Check"},
+      {"anim": "work_idle", "index": 2, "label": "Blink"},
+      {"anim": "greet_talk", "index": 0, "label": "Wave"},
+      {"anim": "greet_talk", "index": 1, "label": "Talk"},
+      {"anim": "greet_talk", "index": 2, "label": "Laugh"}
+    ],
+    "face_autopsy": [
+      {"anim": "work_idle", "index": 0, "label": "Check"},
+      {"anim": "work_idle", "index": 2, "label": "Blink"},
+      {"anim": "greet_talk", "index": 0, "label": "Wave"},
+      {"anim": "greet_talk", "index": 1, "label": "Talk"},
+      {"anim": "greet_talk", "index": 2, "label": "Laugh"}
+    ]
+  }
+}

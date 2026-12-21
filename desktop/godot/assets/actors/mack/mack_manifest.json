@@ -1,0 +1,27 @@
+{
+  "character_id": "mack",
+  "display_name": "麦克师傅 · Mack",
+  "tier": "A",
+  "body_type": "M_Stout",
+  "material_profile": "dark_with_white_props",
+  "tile_w": 384,
+  "tile_h": 320,
+  "foot_y": 268,
+  "cols": 8,
+  "rows": 1,
+  "anims": {
+    "work_idle": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "greet_talk": [
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "events": {}
+}

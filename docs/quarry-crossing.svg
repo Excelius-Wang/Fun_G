@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="494" viewBox="0 0 1320 494" role="img" aria-labelledby="title desc">
+  <title id="title">同一段旧岸，三个年代</title>
+  <desc id="desc">方案 E 的局部地理假设。第一文明的空街沿支堤进入白盐内海中的采石场。第二文明炸断堤上的桥，隔水困住重型母兽。内海逐代退水后，断桥仍在，南侧露出的石脊让重物有路上岸。支堤与双塔附近的湖床旧堤分开。</desc>
+  <defs>
+    <style>
+      text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#223932}
+      .heading{font-size:28px;font-weight:700;fill:#fff2d4}
+      .meta{font-size:17px;fill:#e9d9b9}
+      .date{font-size:17px;font-weight:600;fill:#96532f}
+      .cap{font-size:22px;font-weight:700}
+      .pin{font-size:17px;font-weight:600;paint-order:stroke;stroke:#f5e9cd;stroke-width:4px;stroke-linejoin:round}
+      .legend{font-size:17px}
+      .note{font-size:16px;fill:#505c4d}
+      .water{font-size:16px;fill:#103f41;font-weight:600}
+      .route{stroke:#a84325;stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#tip)}
+    </style>
+    <marker id="tip" markerWidth="4" markerHeight="4" refX="3.3" refY="2" orient="auto">
+      <path d="M0 0 4 2 0 4 .9 2Z" fill="#a84325"/>
+    </marker>
+    <pattern id="water" width="34" height="18" patternUnits="userSpaceOnUse">
+      <rect width="34" height="18" fill="#99c5bf"/>
+      <path d="M0 4h9m11 9h12" stroke="#e1eee1" stroke-width="1.5" opacity=".66"/>
+    </pattern>
+    <pattern id="salt" width="17" height="15" patternUnits="userSpaceOnUse">
+      <rect width="17" height="15" fill="#e3d6b9"/>
+      <circle cx="3" cy="3" r="1" fill="#b8a986"/><circle cx="12" cy="10" r="1" fill="#b8a986"/>
+    </pattern>
+    <path id="coast" d="M0 0h123l7 19-19 31 26 24-4 41-17 16 12 26-35 21 9 41H0Z"/>
+    <path id="island" d="M298 51l29-18 32 14 5 28 17 18-3 30-20 16-42-2-21 12-28-17-9-44 23-14Z"/>
+    <g id="base">
+      <g fill="#dfbe82" stroke="#957b53" stroke-width="1.5">
+        <use href="#coast"/><use href="#island"/>
+      </g>
+      <path d="M94 0l4 21-17 28 30 36-5 22-20 21 12 25-30 14 12 52M312 61l18-11 16 8 3 22 14 16-2 19-30 3-17 10-27-3-9-28" fill="none" stroke="#b19157" stroke-width="1.5"/>
+      <g fill="#79694f">
+        <path d="M301 92l21-24 20 1 13 24-16 13-33-3Z"/>
+        <path d="M312 87l12-12 11 1 7 14-10 7-15-1Z" fill="#473f36"/>
+      </g>
+      <path d="M49 0l14 39-5 67 16 52-19 61" stroke="#4e5142" stroke-width="6" fill="none"/>
+      <path d="M49 0l14 39-5 67 16 52-19 61" stroke="#efe2bf" stroke-width="2" stroke-dasharray="3 4" fill="none"/>
+      <path d="M58 106h113m56 0h75" stroke="#6c6148" stroke-width="13"/>
+      <path d="M58 106h113m56 0h75" stroke="#f8e9c7" stroke-width="7"/>
+      <circle cx="58" cy="106" r="6" fill="#34483b" stroke="#f8e9c7" stroke-width="3"/>
+      <text x="9" y="82" class="pin">岔口</text>
+      <text x="326" y="31" class="pin" text-anchor="middle">采石场</text>
+    </g>
+    <g id="gap" stroke="#913c28" stroke-width="4">
+      <path d="M169 95v22m60-22v22M191 98l16 16m0-16-16 16"/>
+    </g>
+    <g id="frame" fill="none" stroke="#867857" stroke-width="1.5">
+      <rect width="404" height="219"/>
+    </g>
+  </defs>
+  <rect width="1320" height="494" fill="#f6efd9"/>
+  <path d="M0 0H1320V70H0Z" fill="#223e36"/>
+  <text x="30" y="46" class="heading">同一段旧岸，三个年代</text>
+  <text x="1288" y="44" class="meta" text-anchor="end">OLDSHORE　/　方案 E · 地理推演　/　待确认</text>
+  <g transform="translate(30 156)">
+    <text y="-55" class="date">第一文明末期　·　约 550 年前</text>
+    <text y="-23" class="cap">空街转向，列车过山</text>
+    <rect width="404" height="219" fill="url(#water)"/>
+    <use href="#base"/>
+    <path d="M168 106h62" stroke="#6c6148" stroke-width="13"/>
+    <path d="M167 106h64" stroke="#f8e9c7" stroke-width="7"/>
+    <path d="M68 106H295" class="route"/>
+    <path d="M45 83l2-44-8-22" fill="none" stroke="#295d46" stroke-width="4"/>
+    <path d="M31 28l5-21 13 16Z" fill="#295d46"/>
+    <text x="67" y="30" class="pin">列车</text>
+    <text x="177" y="86" class="water">支堤</text>
+    <text x="185" y="188" class="water">白盐内海</text>
+    <use href="#frame"/>
+    <text y="252" class="legend">运输平台载着空街拐进支路，引走追兵。</text>
+    <text y="278" class="note">平台毁在采石场，没能折返接走工具厂。</text>
+  </g>
+  <g transform="translate(458 156)">
+    <text y="-55" class="date">第二文明末期　·　约 157 年前</text>
+    <text y="-23" class="cap">断桥之后，水围住了岛</text>
+    <rect width="404" height="219" fill="url(#water)"/>
+    <use href="#base"/><use href="#gap"/>
+    <text x="199" y="81" text-anchor="middle" class="water">断桥</text>
+    <text x="185" y="188" class="water">仍可通航</text>
+    <use href="#frame"/>
+    <text y="252" class="legend">守军炸断堤桥，母兽困在旧采石场。</text>
+    <text y="278" class="note">沿岸铁路尚在，有些地方后来仍能跑短程车。</text>
+  </g>
+  <g transform="translate(886 156)">
+    <text y="-55" class="date">纪年 157 年　·　今天</text>
+    <text y="-23" class="cap">桥还断着，已经能绕过去了</text>
+    <rect width="404" height="219" fill="url(#salt)"/>
+    <path d="M131 0h114l-31 46-49 10-22-17Z M147 111l35-28 48 15 14 21-53 26Z M297 219l32-36 36-8 39-40v84Z" fill="#aa9e80" opacity=".58"/>
+    <path d="M96 156Q242 207 309 120" fill="none" stroke="#d3b276" stroke-width="28"/>
+    <use href="#base"/><use href="#gap"/>
+    <path d="M309 120Q242 207 96 156" class="route"/>
+    <text x="199" y="81" text-anchor="middle" class="pin">断桥</text>
+    <text x="207" y="203" text-anchor="middle" class="pin">露出的石脊</text>
+    <use href="#frame"/>
+    <text y="252" class="legend">几代人看着湖面退去，盐泥间露出石脊。</text>
+    <text y="278" class="note">白山留下的连续脚印，让人第一次看清这条路。</text>
+  </g>
+  <path d="M30 454H1290" stroke="#c1b89e"/>
+  <text x="30" y="480" class="note">北岸采石场局部示意，未按比例绘制。支堤与双塔旁的湖床旧堤分开。图中水域均属内陆咸水湖。</text>
+</svg>

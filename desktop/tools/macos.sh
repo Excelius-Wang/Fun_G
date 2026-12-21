@@ -20,8 +20,34 @@ case "$mode" in test|proof|build|bench|all) ;; *) exit 2 ;; esac
 check_log() {
     if grep -E 'SCRIPT ERROR|^ERROR:|SHADER ERROR' "$1"; then exit 1; fi
 }
-"$godot" --headless --import >"$out/import.log" 2>&1
-check_log "$out/import.log"
+if [ "$mode" = test ] && [ "${FUN_G_OFFLINE_IMPORT:-0}" = 1 ]; then
+    # Linux workers without loopback sockets. Recovery mode avoids starting
+    # the debugger. Godot 4.8 still starts its language server after import.
+    "$godot" --headless --recovery-mode --import >"$out/import.log" 2>&1
+    if grep -qE 'SCRIPT ERROR|^ERROR:|SHADER ERROR' "$out/import.log"; then
+        # Only the isolated four-line listener diagnostic after a completed
+        # scan is environmental. Keep the full log and report it to the caller.
+        if ! awk '
+            /DONE.*first_scan_filesystem/ { scanned = 1 }
+            /DONE.*loading_editor_layout/ { ready = scanned }
+            /SCRIPT ERROR|SHADER ERROR/ { exit 1 }
+            /^ERROR:/ {
+                if (!ready || seen++ || $0 != "ERROR: Condition \"_sock == -1\" is true. Returning: FAILED") exit 1
+                if (getline <= 0 || $0 !~ /at: _inet_open \(drivers\/unix\/net_socket_unix.cpp:[0-9]+\)$/) exit 1
+                if (getline <= 0 || $0 != "ERROR: Condition \"err != OK\" is true. Returning: ERR_CANT_CREATE") exit 1
+                if (getline <= 0 || $0 !~ /at: listen \(core\/io\/tcp_server.cpp:[0-9]+\)$/) exit 1
+            }
+        ' "$out/import.log"; then
+            check_log "$out/import.log"
+        fi
+        printf '%s\n' 'Offline import completed with the editor listener unavailable. See import.log.' >&2
+    fi
+    "$godot" --headless --quit-after 6 >"$out/startup.log" 2>&1
+    check_log "$out/startup.log"
+else
+    "$godot" --headless --import >"$out/import.log" 2>&1
+    check_log "$out/import.log"
+fi
 "$godot" --headless --quit-after 6 --script "$root/tools/verify.gd" 2>&1 | tee "$out/test.log"
 grep -q 'failures: 0' "$out/test.log"
 check_log "$out/test.log"
@@ -65,14 +91,14 @@ if [ "$mode" = proof ] || [ "$mode" = all ]; then
     check_log "$out/sight.log"
 fi
 if [ "$mode" = proof ]; then exit 0; fi
-app="$out/GreyStone.app"
+app="$out/Oldshore.app"
 if [ "$mode" != bench ]; then
     "$godot" --headless --path "$project" --export-release macOS "$app" >"$out/export.log" 2>&1 || { tail -40 "$out/export.log"; exit 1; }
     check_log "$out/export.log"
     codesign --verify --deep --strict "$app"
     "$godot" --headless --script "$root/tools/licenses.gd" -- "$out/Godot-Notices.txt"
-    ditto -c -k --keepParent "$app" "$out/GreyStone-macOS.zip"
-    /usr/bin/zip -qj "$out/GreyStone-macOS.zip" "$out/Godot-Notices.txt"
+    ditto -c -k --keepParent "$app" "$out/Oldshore-macOS.zip"
+    /usr/bin/zip -qj "$out/Oldshore-macOS.zip" "$out/Godot-Notices.txt"
 fi
 bin="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")"
 player="$app/Contents/MacOS/$bin"

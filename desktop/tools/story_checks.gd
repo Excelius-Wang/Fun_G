@@ -127,6 +127,7 @@ func saves(folder: String):
 func _initialize():
 	for language in ["zh_CN", "en"]:
 		TranslationServer.set_locale(language)
+		translated("game.title")
 		paths()
 	branches()
 	saves(OS.get_cache_dir().path_join("FunG-test-%d" % OS.get_process_id()))

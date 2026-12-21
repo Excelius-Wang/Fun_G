@@ -3,20 +3,23 @@ msgstr ""
 "Language: en\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
+msgid "game.title"
+msgstr "Oldshore"
+
 msgid "name.liang"
-msgstr "Liang"
+msgstr "Mack"
 
 msgid "place.garage"
-msgstr "Garage"
+msgstr "Greystone Garage"
 
 msgid "name.xu"
-msgstr "Ms. Xu"
+msgstr "Nora"
 
 msgid "place.tea"
 msgstr "Last Bus Noodles"
 
 msgid "name.lu"
-msgstr "Lu"
+msgstr "Finn"
 
 msgid "place.water"
 msgstr "Water Station"
@@ -25,7 +28,7 @@ msgid "option.leave"
 msgstr "See you around."
 
 msgid "liang.ask"
-msgstr "One pump’s down. Lu rubbed a copy of the motor plate for me. Can you fetch it? I’d get oil all over it."
+msgstr "One pump’s down. Finn rubbed a copy of the motor plate for me. Can you fetch it? I’d get oil all over it."
 
 msgid "option.accept"
 msgstr "I'll fetch it."
@@ -49,10 +52,10 @@ msgid "liang.done"
 msgstr "Got the model down. When we get a chance, let’s ask at West Bank Depot."
 
 msgid "lu.idle"
-msgstr "One pump’s down. Good thing the water truck still comes. Liang needs a hand at the garage on the left."
+msgstr "One pump’s down. Good thing the water truck still comes. Mack needs a hand at the garage on the left."
 
 msgid "lu.offer"
-msgstr "Here, just dried. The water truck’s late and they can’t stay. If you pass the stall, tell Ms. Xu not to wait."
+msgstr "Here, just dried. The water truck’s late and they can’t stay. If you pass the stall, tell Nora not to wait."
 
 msgid "option.take"
 msgstr "Tuck away the rubbing."
@@ -64,16 +67,16 @@ msgid "lu.receive"
 msgstr "She packed them both noodles? I’ll pass them up to the cab when they’re done unloading."
 
 msgid "option.deliver"
-msgstr "Hand Lu the two noodle tins."
+msgstr "Hand Finn the two noodle tins."
 
 msgid "lu.delivered"
 msgstr "Left the tins on the desk for them. I’ll drop them back at the stall after my shift tomorrow."
 
 msgid "lu.lamp"
-msgstr "Ms. Xu's leaving a lamp on? Alright, I'll have them swing by before they roll out."
+msgstr "Nora's leaving a lamp on? Alright, I'll have them swing by before they roll out."
 
 msgid "lu.message"
-msgstr "I’d better hook up the hoses. If you go by the stall, let Ms. Xu know."
+msgstr "I’d better hook up the hoses. If you go by the stall, let Nora know."
 
 msgid "xu.ask"
 msgstr "Another night run? Those two would call cold water supper. Shall I leave a light on? Or can you take them food?"
@@ -82,7 +85,7 @@ msgid "option.lamp"
 msgstr "Leave a lamp so they eat here."
 
 msgid "option.pack"
-msgstr "Pack two. I’ll take them to Lu."
+msgstr "Pack two. I’ll take them to Finn."
 
 msgid "option.think"
 msgstr "Let me think. I'll be back."
@@ -94,13 +97,13 @@ msgid "xu.lamp"
 msgstr "I hung the lamp outside. Broth’s hot. I’ll wait till they park to cook the noodles."
 
 msgid "xu.delivered"
-msgstr "Lu’s got them? Good. Tomorrow I’ll see who left their scallions in the tin again."
+msgstr "Finn’s got them? Good. Tomorrow I’ll see who left their scallions in the tin again."
 
 msgid "xu.idle"
 msgstr "Those blue rims are for the White Salt Port drivers. One wants extra scallions. The other picks them all out."
 
 msgid "reply.accept"
-msgstr "Thanks. Ask Lu at the Water Station—tell him Old Liang sent you."
+msgstr "Thanks. Ask Finn at the Water Station—tell him Old Mack sent you."
 
 msgid "reply.take"
 msgstr "Right, both hands free. I’d better hook up the hoses."
@@ -112,31 +115,31 @@ msgid "reply.lamp"
 msgstr "I’ll hang it up. I’ll cook when they get here."
 
 msgid "reply.pack"
-msgstr "Careful, the bottoms are hot. I’ll get my tins back from Lu tomorrow."
+msgstr "Careful, the bottoms are hot. I’ll get my tins back from Finn tomorrow."
 
 msgid "reply.deliver"
 msgstr "Still warm! Wait, which one’s got no scallions? Better check."
 
 msgid "task.start"
-msgstr "Find Liang at the garage"
+msgstr "Find Mack at the garage"
 
 msgid "task.asked"
-msgstr "Get the rubbing from Lu at the Water Station"
+msgstr "Get the rubbing from Finn at the Water Station"
 
 msgid "task.rubbing"
-msgstr "Bring the nameplate rubbing to Liang"
+msgstr "Bring the nameplate rubbing to Mack"
 
 msgid "task.filed"
 msgstr "Model noted · Travel outside town unavailable"
 
 msgid "supper.message"
-msgstr "Pass the word to Ms. Xu at the stall (optional)"
+msgstr "Pass the word to Nora at the stall (optional)"
 
 msgid "supper.carrying"
-msgstr "Bring two noodle tins to Lu at Water Station"
+msgstr "Bring two noodle tins to Finn at Water Station"
 
 msgid "supper.lamp"
-msgstr "Ms. Xu left a lamp out for the late drivers"
+msgstr "Nora left a lamp out for the late drivers"
 
 msgid "supper.delivered"
 msgstr "Two noodle tins delivered to Water Station"
@@ -187,7 +190,7 @@ msgid "notice.mail"
 msgstr "Letters hang clipped to a clothesline. Whenever the wind blows, the paper flutters and snaps."
 
 msgid "notice.garage"
-msgstr "Three paint colors patch the eaves. Liang says the oldest coat came from his father's boat."
+msgstr "Three paint colors patch the eaves. Mack says the oldest coat came from his father's boat."
 
 msgid "sign.harbor"
 msgstr "W. Salt Port→"
@@ -289,7 +292,7 @@ msgid "hud.inspect"
 msgstr "Q  Inspect shop"
 
 msgid "journal.title"
-msgstr "Shore journal"
+msgstr "Oldshore Journal"
 
 msgid "journal.pump"
 msgstr "The nameplate"
@@ -301,13 +304,13 @@ msgid "journal.idle"
 msgstr "Someone outside the garage is wrestling with a handful of rusty nuts."
 
 msgid "journal.asked"
-msgstr "Liang needs the old motor's model number. Walk right past the noodle stall to the water station."
+msgstr "Mack needs the old motor's model number. Walk right past the noodle stall to the water station."
 
 msgid "journal.rubbing"
-msgstr "Lu made a rubbing of the motor plate. Bring it back to the garage."
+msgstr "Finn made a rubbing of the motor plate. Bring it back to the garage."
 
 msgid "journal.filed"
-msgstr "Liang recognized this motor. West Bank Depot used to stock them. Worth a trip when we get the chance."
+msgstr "Mack recognized this motor. West Bank Depot used to stock them. Worth a trip when we get the chance."
 
 msgid "journal.empty"
 msgstr "Two blue-rimmed bowls sit on the noodle counter."

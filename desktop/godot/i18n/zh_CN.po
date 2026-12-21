@@ -3,20 +3,23 @@ msgstr ""
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
+msgid "game.title"
+msgstr "Oldshore《旧岸》"
+
 msgid "name.liang"
-msgstr "梁师傅"
+msgstr "麦克师傅"
 
 msgid "place.garage"
 msgstr "灰石修理铺"
 
 msgid "name.xu"
-msgstr "许嫂"
+msgstr "诺拉婶"
 
 msgid "place.tea"
 msgstr "末班车面摊"
 
 msgid "name.lu"
-msgstr "阿芦"
+msgstr "芬恩"
 
 msgid "place.water"
 msgstr "配水站"
@@ -25,7 +28,7 @@ msgid "option.leave"
 msgstr "那先这样，回见。"
 
 msgid "liang.ask"
-msgstr "配水站坏了台泵。电机上那行小字，阿芦给拓下来了。\n你瞧我这一手油……能帮我把那张纸取来吗？"
+msgstr "配水站坏了台泵。电机上那行小字，芬恩给拓下来了。\n你瞧我这一手油……能帮我把那张纸取来吗？"
 
 msgid "option.accept"
 msgstr "行，我去拿。"
@@ -49,10 +52,10 @@ msgid "liang.done"
 msgstr "型号抄好了。等能出趟门了，咱去西岸货站打听打听。"
 
 msgid "lu.idle"
-msgstr "一台泵歇了，另一台还顶着。好在今晚水车照来。\n你从修理铺那边来？梁师傅刚还在找人帮忙呢。"
+msgstr "一台泵歇了，另一台还顶着。好在今晚水车照来。\n你从修理铺那边来？麦克师傅刚还在找人帮忙呢。"
 
 msgid "lu.offer"
-msgstr "给，刚晾干。今晚水车来得晚，那俩卸完水还得赶路。\n你要路过面摊，顺嘴跟许嫂说声，别白等。"
+msgstr "给，刚晾干。今晚水车来得晚，那俩卸完水还得赶路。\n你要路过面摊，顺嘴跟诺拉婶说声，别白等。"
 
 msgid "option.take"
 msgstr "接过拓印。"
@@ -61,19 +64,19 @@ msgid "option.comeback"
 msgstr "我待会儿再来拿。"
 
 msgid "lu.receive"
-msgstr "许嫂还真给拌了两份？搁我这儿吧。等卸完水，我给他俩递进驾驶室。"
+msgstr "诺拉婶还真给拌了两份？搁我这儿吧。等卸完水，我给他俩递进驾驶室。"
 
 msgid "option.deliver"
-msgstr "把两份干拌面交给阿芦。"
+msgstr "把两份干拌面交给芬恩。"
 
 msgid "lu.delivered"
-msgstr "饭盒搁桌上了，车一到我就给他俩。明早下班，正好顺路还给许嫂。"
+msgstr "饭盒搁桌上了，车一到我就给他俩。明早下班，正好顺路还给诺拉婶。"
 
 msgid "lu.lamp"
-msgstr "许嫂真留灯了？那太好了，等卸完水，我让他俩绕过去吃口热的。"
+msgstr "诺拉婶真留灯了？那太好了，等卸完水，我让他俩绕过去吃口热的。"
 
 msgid "lu.message"
-msgstr "我得去接管子了。你要是往面摊走，记得跟许嫂说一声。"
+msgstr "我得去接管子了。你要是往面摊走，记得跟诺拉婶说一声。"
 
 msgid "xu.ask"
 msgstr "水车又晚点啊？那俩人，忙起来能拿凉水当晚饭。\n要不我留盏灯？你要还回配水站，我拌两份干面，你给捎去？"
@@ -82,7 +85,7 @@ msgid "option.lamp"
 msgstr "留盏灯吧，等他们来吃。"
 
 msgid "option.pack"
-msgstr "拌两份吧，我带给阿芦。"
+msgstr "拌两份吧，我带给芬恩。"
 
 msgid "option.think"
 msgstr "我再想想，待会儿说。"
@@ -94,13 +97,13 @@ msgid "xu.lamp"
 msgstr "灯挂外头了。汤先温着，等车停稳了再煮，面才筋道。"
 
 msgid "xu.delivered"
-msgstr "阿芦收着了？那就好。明早等他来还饭盒，我得看看谁又把葱剩下了。"
+msgstr "芬恩收着了？那就好。明早等他来还饭盒，我得看看谁又把葱剩下了。"
 
 msgid "xu.idle"
 msgstr "那两只蓝边碗有人了。跑白盐港的，一人一只。\n一个要多搁葱，一个见了葱就挑我桌上。"
 
 msgid "reply.accept"
-msgstr "谢了。见着阿芦，提我老梁就行，他知道是哪张。"
+msgstr "谢了。见着芬恩，说是老麦克让你来的，他知道是哪张。"
 
 msgid "reply.take"
 msgstr "得，腾出手来了。我去接管子。"
@@ -112,31 +115,31 @@ msgid "reply.lamp"
 msgstr "成。我去挂灯。人到了我再下面。"
 
 msgid "reply.pack"
-msgstr "提稳点，底下烫。明早我找阿芦收饭盒。"
+msgstr "提稳点，底下烫。明早我找芬恩收饭盒。"
 
 msgid "reply.deliver"
 msgstr "还热乎着呢！哎，哪份不搁葱的？我得掀开瞧瞧。"
 
 msgid "task.start"
-msgstr "去修理铺找梁师傅"
+msgstr "去修理铺找麦克师傅"
 
 msgid "task.asked"
-msgstr "向配水站的阿芦取拓印"
+msgstr "向配水站的芬恩取拓印"
 
 msgid "task.rubbing"
-msgstr "把拓印交给梁师傅"
+msgstr "把拓印交给麦克师傅"
 
 msgid "task.filed"
 msgstr "型号已记下 · 暂未开放出镇"
 
 msgid "supper.message"
-msgstr "顺路捎话给面摊的许嫂（可选）"
+msgstr "顺路捎话给面摊的诺拉婶（可选）"
 
 msgid "supper.carrying"
-msgstr "把两份面送给配水站的阿芦"
+msgstr "把两份面送给配水站的芬恩"
 
 msgid "supper.lamp"
-msgstr "许嫂已经为晚归的司机留了灯"
+msgstr "诺拉婶已经为晚归的司机留了灯"
 
 msgid "supper.delivered"
 msgstr "两份面已送到配水站"
@@ -301,13 +304,13 @@ msgid "journal.idle"
 msgstr "修理铺门口，有人在跟几颗锈死的螺母较劲。"
 
 msgid "journal.asked"
-msgstr "梁师傅要核对旧电机的型号。沿街向右，过了面摊就是配水站。"
+msgstr "麦克师傅要核对旧电机的型号。沿街向右，过了面摊就是配水站。"
 
 msgid "journal.rubbing"
-msgstr "阿芦拓下了电机铭牌。别弄脏了纸，带回修理铺。"
+msgstr "芬恩拓下了电机铭牌。别弄脏了纸，带回修理铺。"
 
 msgid "journal.filed"
-msgstr "梁师傅认出了这款电机。西岸货站以前收过一批，得抽空去问问。"
+msgstr "麦克师傅认出了这款电机。西岸货站以前收过一批，得抽空去问问。"
 
 msgid "journal.empty"
 msgstr "面摊上摆着两只蓝边碗。"

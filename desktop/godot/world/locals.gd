@@ -1,8 +1,14 @@
 extends Node3D
-const Walker = preload("res://actors/traveller.gd")
-const Painter = preload("res://actors/neighbour.gd")
+const Hd2dActor = preload("res://actors/hd2d_actor.gd")
 const Parts = preload("res://world/parts.gd")
+const Showcase = preload("res://world/showcase.gd")
 const Travel = preload("res://actors/travel.gd")
+# Unified Tier A cast mapping: every Greystone resident runs on Character Factory v2.2.
+const CAST := {
+	"garage": "mack",
+	"stall": "nora",
+	"station": "finn",
+}
 # Two work spots per resident on the same stretch of pavement. Distances are
 # in street units. Stay off the driving line and leave both shop doors open.
 const ROUTES := {
@@ -15,7 +21,7 @@ var actors := {}
 var spots := {}
 var next := {}
 var waits := {}
-var bowls: MeshInstance3D
+var bowls: Node3D
 var lamp: MeshInstance3D
 var light := OmniLight3D.new()
 var boxes: MeshInstance3D
@@ -24,9 +30,7 @@ var counter: MeshInstance3D
 
 func _ready():
 	for job in ROUTES:
-		var actor := Walker.new()
-		actor.painter = Painter.new(job)
-		actor.views = 3
+		var actor := Hd2dActor.new(String(CAST[job]))
 		add_child(actor)
 		actors[job] = actor
 		spots[job] = ROUTES[job][0]
@@ -37,13 +41,22 @@ func _ready():
 
 
 func make_props():
+	# 1:1 human-scale steaming blue-rimmed ceramic ramen bowls (Scheme S-1, replaces oversized 40cm cylinders!)
+	bowls = Node3D.new()
+	bowls.name = "Reserved bowls"
+	add_child(bowls)
+	for i in 2:
+		var bx: float = [3.26, 4.08][i]
+		Showcase.make_prop_sprite(
+			bowls,
+			"Bowl_%d" % i,
+			"prop_ramen_bowl",
+			Vector3(bx, 0.96, 0.24),
+			Vector2(0.42, 0.36),
+			false,
+			false
+		)
 	var g := Parts.new()
-	for x in [3.22, 4.14]:
-		g.tube(x, .94, .38, .20, .15, "f8e6b7")
-		g.tube(x, 1.03, .38, .22, .055, "336387")
-		g.tube(x, 1.06, .38, .17, .01, "f6d995")
-	bowls = g.bake(self, "Reserved bowls")
-	g = Parts.new()
 	g.box(5.9, 1.04, .62, .13, .12, .14, "493442")
 	g.box(5.9, 1.63, .62, .09, 1.1, .09, "493442")
 	g.box(5.64, 2.16, .62, .61, .07, .08, "493442")
@@ -51,10 +64,11 @@ func make_props():
 	g.tube(5.42, 1.83, .62, .19, .37, "fff1a2")
 	g.tube(5.42, 2.12, .62, .23, .09, "543238")
 	lamp = g.bake(self, "Late shift lamp")
-	light.position = Vector3(5.42, 1.8, .94)
-	light.light_color = Color("ff9a42")
-	light.light_energy = 3.
-	light.omni_range = 2.
+	light.position = Vector3(5.42, 2.02, 1.12)
+	light.light_color = Color("ffd08c")
+	light.light_energy = 1.35
+	light.omni_range = 5.4
+	light.omni_attenuation = 1.45
 	add_child(light)
 	g = Parts.new()
 	g.box(19.42, .82, .06, 1.56, .16, .78, "b56841")
@@ -65,7 +79,7 @@ func make_props():
 	for x in [19.07, 19.76]:
 		g.box(x, 1.04, .07, .56, .28, .39, "54798b")
 		g.box(x, 1.17, .07, .59, .09, .43, "ffe5ad")
-	# Xu tied only the tin with extra scallions.
+	# Nora tied only the tin with extra scallions.
 	g.box(19.07, 1.08, .07, .08, .32, .46, "d26939")
 	g.box(19.07, 1.26, .07, .19, .07, .09, "d26939")
 	boxes = g.bake(self, "Driver lunches")
@@ -93,11 +107,19 @@ func tick(
 	boxes.visible = supper == "delivered"
 	var shadows := PackedVector2Array()
 	for job in ROUTES:
-		var actor: Walker = actors[job]
+		var actor = actors[job]
+		var is_hd2d := actor is Hd2dActor
 		var p: Vector2 = spots[job]
 		var goal: Vector2 = ROUTES[job][next[job]]
 		var new_spot := p
-		if speaker == job:
+		if is_hd2d:
+			# Stationary Tier A residents tend their posts (garage / stall / station) cleanly.
+			var near_post := (not travel.aboard) and travel.person.distance_to(p) <= REACH + 0.85
+			actor.greeting = (speaker == job) or near_post
+			actor.stall_lamp = lamp.visible and job == "stall"
+			actor.facing = 1 if travel.person.x >= p.x else -1
+			new_spot = ROUTES[job][0]
+		elif speaker == job:
 			actor.facing = 1 if travel.person.x >= p.x else -1
 			actor.pose_dir = 1
 		else:
@@ -107,15 +129,16 @@ func tick(
 				if new_spot == goal:
 					waits[job] = ROUTES[job][2]
 					next[job] = 1 - next[job]
-		# Step aside within the frontage if the player parks at a work spot.
-		if not travel.safe_on_foot(new_spot):
+		# Step aside within the frontage if the player parks at a work spot (legacy walkers only).
+		if not is_hd2d and not travel.safe_on_foot(new_spot):
 			var alternative: Vector2 = ROUTES[job][1 - next[job]]
 			if travel.safe_on_foot(alternative):
 				new_spot = p.move_toward(alternative, 3. * dt)
 			else:
 				new_spot = p.move_toward(goal, 3. * dt)
 		elif (
-			not travel.aboard
+			not is_hd2d
+			and not travel.aboard
 			and absf(travel.person.y - p.y) < .62
 			and absf(travel.person.x - new_spot.x) < 1.08
 		):
@@ -128,10 +151,13 @@ func tick(
 			)
 			new_spot = p.move_toward(escape, dt * 3.)
 		spots[job] = new_spot
-		shadows.append(new_spot)
+		shadows.append(Vector2(99.0, 99.0) if is_hd2d else new_spot)
 		var motion := (new_spot - p) / maxf(.001, dt)
 		if motion.is_zero_approx() and speaker != job:
 			actor.pose_dir = 0
 		actor.tick(motion, dt)
-		actor.position = Vector3(new_spot.x, .05, new_spot.y) + camera.basis.z * .87
+		if is_hd2d:
+			actor.position = Vector3(new_spot.x, 0.015, new_spot.y)
+		else:
+			actor.position = Vector3(new_spot.x, .05, new_spot.y) + camera.basis.z * .87
 	road.set_shader_parameter("residents", shadows)

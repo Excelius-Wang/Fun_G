@@ -1,14 +1,16 @@
-# 灰石镇 · 两只碗 v0.6
+# Oldshore《旧岸》 · Greystone · Two Bowls
 
-![许嫂在末班车面摊等晚归的司机，Mac 打包版实机](previews/people/xu.png)
+**灰石镇 · 两只碗 v0.6**　[中英专名表](../docs/names.md)。旧版截图和录像保留拍摄时的称呼。
 
-[正向俯视 38° · 画面试作与原版同机位对照](studies/greystone-38/README.md)使用独立工程和存档。下文操作和历史实测仍以原版为准。
+![诺拉婶在末班车面摊等晚归的司机，Mac 打包版实机](previews/people/xu.png)
+
+[早期 38° 同机位试作](studies/greystone-38/README.md)使用独立工程和存档。下文操作和历史实测仍以原版为准。现行美术方向与试玩要求见[HD-2D 美术规范](../docs/art-bible.md)。
 
 ## 从修理铺开始
 
-在 Apple 芯片 Mac 打开本地构建 `desktop/build/people/GreyStone.app`。新游戏从[修理铺门前](previews/people/start.png)开始。往左上方走，靠近梁师傅按空格。开车到店门前要先停稳，按 E 下车。想先逛镇子也可以，稍后再回来接活。
+在 Apple 芯片 Mac 打开本地构建 `desktop/build/people/Oldshore.app`。新游戏从[修理铺门前](previews/people/start.png)开始。往左上方走，靠近麦克师傅按空格。开车到店门前要先停稳，按 E 下车。想先逛镇子也可以，稍后再回来接活。
 
-往右沿街走，过了面摊就是配水站。取到拓印后，回去找梁师傅就能交差。司机晚点的事可以顺路告诉许嫂，也可以交差以后再办。想看两条路，在和许嫂说话前按 K 手动保存。试过一条后按 L 读回来，看看[面摊上的灯](previews/people/lamp.png)、[配水站的饭盒](previews/people/tins.png)和[手记](previews/people/journal.png)有什么不同。
+往右沿街走，过了面摊就是配水站。取到拓印后，回去找麦克师傅就能交差。司机晚点的事可以顺路告诉诺拉婶，也可以交差以后再办。想看两条路，在和诺拉婶说话前按 K 手动保存。试过一条后按 L 读回来，看看[面摊上的灯](previews/people/lamp.png)、[配水站的饭盒](previews/people/tins.png)和[手记](previews/people/journal.png)有什么不同。
 
 | 按键 | 用途 |
 | --- | --- |
@@ -27,7 +29,7 @@
 
 **本次范围。** 镇民会在各自店前走动、干活，搭话时停下来。工作动作循环播放，还没有完整的昼夜作息。人车可沿两条横街和三个路口自由活动，九处店面可在门外查看。开局委托到查明电机型号为止。镇外的西岸货站与镇内的东货栈分属两地。出镇、修泵、战斗、入室和音效尚未开放。
 
-**本地文件。** `desktop/build/people/` 下有 `GreyStone-macOS.zip`、许可文本和无声试玩录像 `GreyStone-people.mp4`。录像用固定时间步。旧版在 `desktop/build/brine/`。构建产物和个人存档不提交 Git。应用使用本地签名，尚未做 Apple 公证或 Windows 实机验证。
+**本地文件。** `desktop/build/people/` 下有 `Oldshore-macOS.zip`、许可文本和无声试玩录像 `GreyStone-people.mp4`。录像用固定时间步。旧版在 `desktop/build/brine/`。构建产物和个人存档不提交 Git。应用使用本地签名，尚未做 Apple 公证或 Windows 实机验证。
 
 ## 赶路与停车
 
@@ -57,7 +59,7 @@
 
 **先看湖面。** 在修理铺前按 H 隐藏提示，按 T 在[回潮](previews/brine/fine.png)和[退水](previews/brine/dry.png)之间切换。注意右侧旧厂房的门洞、盐痕和倒影。按 E 上车，沿北街往左看[搁浅货轮和拆车行](previews/brine/west.png)，再向右开到[盐工巷口](previews/brine/overlook.png)，观察双塔脚下的堤顶，继续往前是[配水站](previews/brine/east.png)。北街镜头多留了一些空间给远景，进入南街会恢复原来的取景。
 
-**试作范围。** 水位切换是画面对照。默认先看回潮。它不改变碰撞、道路、角色或车辆的状态。湖床旧堤尚不可驶入。世界设定和待验证的路况机制见[北岸回潮](../docs/game-design.md#北岸路书)。
+**试作范围。** 水位切换是画面对照。默认先看回潮。它不改变碰撞、道路、角色或车辆的状态。湖床旧堤尚不可驶入。世界设定和待验证的路况机制见[北岸回潮](../docs/design/exploration.md#北岸的一天)。
 
 **再试转弯。** 从起点开向右边，车头接近白盐港路牌时，稍早改按 S。驶出盐工巷时，车头刚过护栏就按住 D。留意松键能否及时停车，想在店门前慢慢挪动时能否停准。按住 Shift 会关闭自动对准路口的辅助。
 
@@ -72,13 +74,13 @@
 
 ## 灰石镇的取景试验
 
-已确认的[美术方向](../docs/game-design.md#美术方向与世界观)是「近处有人间烟火，远处有文明遗迹，天地之间留有想象」。验收这版时，先看能否认出干湖床上局部返涌的卤水。若像一座常年淹水的海港，优先收小水面，让盐地露出来。厂房的淹水深度、双塔位置和取景范围仍在试验。
+已确认的[美术方向](../docs/design/presentation.md#美术方向与世界观)是「近处有人间烟火，远处有文明遗迹，天地之间留有想象」。验收这版时，先看能否认出干湖床上局部返涌的卤水。若像一座常年淹水的海港，优先收小水面，让盐地露出来。厂房的淹水深度、双塔位置和取景范围仍在试验。
 
 **想让玩家先看到什么。** 开着车时，第一眼应能分辨路口、车辆与店门。停车后才注意到夕阳下的一对航标，顺着旧堤望向远处的建筑。把断桥、吊机和高楼均匀排满岸线容易让这些线索混成一片。完全清空远处，又会失去旧港的历史。推荐先把近处生活细节留足，把远处的细节集中在左右两侧，用开阔的水光、天空与盐滩隔开它们。
 
 **参考和取舍。** 大都会艺术博物馆在[传夏圭的湖岸扇面](https://www.metmuseum.org/art/collection/search/40087)中指出，少数树石和大片淡墨形成强烈对比。这里借鉴疏密和虚实的安排，保留彩色像素、立体建筑与原有角色。游戏中的远近还要在移动时读得清。[《Sable》创意总监在 GDC 的分享](https://www.gamedeveloper.com/marketing/how-shedworks-refined-the-art-of-sable-in-pursuit-of-readability)谈到远雾对中远距离辨识的帮助。灰石镇用薄雾降低远山和厂房下部的反差，地面和路牌保持清晰。这一构图尚待试玩，不作为全地图的统一美术规范。
 
-**旧岸和东岸。** [白盐盆地的内海](../docs/game-design.md#为什么叫旧岸)曾在几代人眼前退去。这里试画一个在回潮时局部积水的低洼厂区。退水时能看到盐线和装卸口，回潮时只露上面几层。旁边的旧堤和双塔在两种水位下都保留。沿海的上层街仍有独立的辨识特征，居民长期从一座楼顶走到另一座楼顶。
+**旧岸和东岸。** [白盐盆地的内海](../docs/design/world.md#为什么叫旧岸)曾在几代人眼前退去。这里试画一个在回潮时局部积水的低洼厂区。退水时能看到盐线和装卸口，回潮时只露上面几层。旁边的旧堤和双塔在两种水位下都保留。沿海的上层街仍有独立的辨识特征，居民长期从一座楼顶走到另一座楼顶。
 
 **怎么判断。** 不看路书，能否说出哪处曾经行船、哪处可能是硬地？在北街横穿时，能否一眼看见盐工巷口？如果玩家只注意到水中楼群，先降低远景明暗对比。若看不出双塔之间有路，优先调整塔下的岸线和遮挡。
 
@@ -103,7 +105,7 @@
 
 **第一版实测。** 旧版在 60 Hz 下从主路 (0, 2.5) 朝右、以 7.3 米/秒行驶，按旧版倒车键至第 83 帧才开始倒行，继续向前约 4.97 米。用旧版转向上限 1.64 弧度/秒推算，满速车中心的转弯直径约为 2 × 7.3 ÷ 1.64 = 8.90 米，尚未计车身宽度。旧版路面基本宽度约 4.7 米。旧相机的俯角为 29°，正交投影下同样长度的纵向路面在屏幕上约为横向的 sin(29°) ≈ 48%。转向占地和纵深判断都影响体验。
 
-**参考与取舍。** [《重装机兵》官方手册第 6 页](https://www.nintendo.co.jp/data/software/manual/man_tbtj.pdf#page=6)列出方向键移动。Fun_G 借鉴直接指方向的便利，仍然检查立体车身的通行空间。试过保留车头控制并缩小转弯半径的纸面方案，低速仍要分辨前后和转向。直接瞬间翻转更快，转向姿态看不清。先用短转身与窄处倒行，观察在店前停车和巷内退出时是否还需反复修正。
+**参考与取舍。** [《重装机兵》官方手册第 6 页](https://www.nintendo.co.jp/data/software/manual/man_tbtj.pdf#page=6)列出方向键移动。Oldshore 借鉴直接指方向的便利，仍然检查立体车身的通行空间。试过保留车头控制并缩小转弯半径的纸面方案，低速仍要分辨前后和转向。直接瞬间翻转更快，转向姿态看不清。先用短转身与窄处倒行，观察在店前停车和巷内退出时是否还需反复修正。
 
 ### 同机位比较
 
@@ -135,14 +137,17 @@
 
 ## 复现
 
-使用 [Godot 4.8 stable 标准版](https://godotengine.org/download/macos/)打开 [project.godot](godot/project.godot)，按 F5 运行。打包需要[匹配版本的 macOS 导出模板](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html)。脚本默认查找本机的 `~/Applications/FunG-tools/Godot-4.8.app` 和 PATH 内的 godot，其他位置用环境变量 `GODOT` 指向可执行文件。
+[工程入口](godot/project.godot)使用 [Godot 4.8 stable 标准版](https://godotengine.org/download/macos/)。打包需要[匹配版本的 macOS 导出模板](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html)。脚本默认查找本机的 `~/Applications/FunG-tools/Godot-4.8.app` 和 PATH 内的 godot，其他位置用环境变量 `GODOT` 指向可执行文件。
 
 在仓库根目录运行下列命令。输出位于 `desktop/build/people/`。
 
-`test` 全程无窗口。多屏 Mac 上运行其余命令时，下面的写法让[启动脚本](tools/display.sh)在开窗前用 Swift 重新查找独立、未镜像且非主屏的笔记本内屏，找不到就停止。窗口从启动时起指定屏幕，测试进程使用静音驱动。该选项只影响脚本启动的窗口，直接双击应用或在编辑器按 F5 不受它控制。
+**Linux 开发机与 Mac** 均可用无窗口的 `test` 验证规则与存读档（开发机需将 Godot 4.8 加入 PATH 或设置 `GODOT`）。图形验证、打包与测帧在 **Mac 实机**运行：用下列命令让[启动脚本](tools/display.sh)在每次开窗前重新识别独立、未镜像且非主屏的笔记本内屏，无法确认时保持无窗口。编辑器 F5 和双击应用会绕过此检查。测试进程使用静音驱动。
 
 ```sh
+# Linux 开发机与 Mac 均可运行（无窗口检查）
 desktop/tools/macos.sh test
+
+# 以下命令仅在 Mac 实机运行（Metal 图形验证、打包与测帧）
 FUN_G_BUILTIN_ONLY=1 desktop/tools/macos.sh proof
 FUN_G_BUILTIN_ONLY=1 desktop/tools/macos.sh all
 ```

@@ -1,0 +1,86 @@
+{
+  "character_id": "TEMPLATE_NPC_ID",
+  "display_name": "中文称呼 · EnglishName",
+  "tier": "A",
+  "body_type": "M_Stout",
+  "material_profile": "dark_with_white_props",
+  "out_dir": "desktop/build/char-pipeline-TEMPLATE_NPC_ID",
+  "tile_w": 384,
+  "tile_h": 320,
+  "foot_y": 268,
+  "cols": 8,
+  "build_bubbles": false,
+  "sheets": {
+    "tier_a_8f": {
+      "path": "PATH_TO/npc_tier_a_8f_sheet.jpg",
+      "rows": 2,
+      "cols": 4,
+      "target_h": 114.0
+    }
+  },
+  "anims": {
+    "work_idle": {
+      "align": "template",
+      "exclude_left_tail": false,
+      "bob_2x": [0, 0, 0, 0],
+      "frames": [
+        {"sheet": "tier_a_8f", "cell": 0},
+        {"sheet": "tier_a_8f", "cell": 1},
+        {"sheet": "tier_a_8f", "cell": 2},
+        {"sheet": "tier_a_8f", "cell": 3}
+      ]
+    },
+    "greet_talk": {
+      "align": "template",
+      "exclude_left_tail": false,
+      "bob_2x": [0, 0, 0, 0],
+      "frames": [
+        {"sheet": "tier_a_8f", "cell": 4},
+        {"sheet": "tier_a_8f", "cell": 5},
+        {"sheet": "tier_a_8f", "cell": 6},
+        {"sheet": "tier_a_8f", "cell": 7}
+      ]
+    }
+  },
+  "busts": {
+    "canvas_w": 660,
+    "canvas_h": 720,
+    "target_cx": 330,
+    "target_cy": 190,
+    "target_fh": 126.0,
+    "order": ["warm_smile", "cheerful_laugh"],
+    "sources": [
+      {
+        "kind": "strip",
+        "path": "PATH_TO/npc_bust_2pack.jpg",
+        "rows": 1,
+        "cols": 2,
+        "tol": 28,
+        "hole_tol": 28,
+        "remove_interior_holes": true,
+        "names": ["warm_smile", "cheerful_laugh"]
+      }
+    ]
+  },
+  "qa": {
+    "max_step_px": 4,
+    "min_head_ratio": 4.0,
+    "smoothness_gate": ["work_idle", "greet_talk"],
+    "trajectory_audit": [
+      {"anim": "work_idle", "label": "Work Idle 4f (0px head lock)"},
+      {"anim": "greet_talk", "label": "Greet & Talk 4f (front expressions)"}
+    ],
+    "size_audit": [
+      {"anim": "work_idle", "index": 0, "label": "Work1"},
+      {"anim": "work_idle", "index": 2, "label": "Blink"},
+      {"anim": "greet_talk", "index": 0, "label": "Talk"},
+      {"anim": "greet_talk", "index": 2, "label": "Emote"}
+    ],
+    "face_autopsy": [
+      {"anim": "work_idle", "index": 0, "label": "Work1"},
+      {"anim": "work_idle", "index": 2, "label": "Blink"},
+      {"anim": "greet_talk", "index": 0, "label": "Talk"},
+      {"anim": "greet_talk", "index": 2, "label": "Emote"}
+    ]
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "character_id": "cal",
+  "display_name": "卡尔 · Cal",
+  "tier": "S",
+  "body_type": "M_Lean",
+  "material_profile": "dark_garment",
+  "out_dir": "desktop/build/char-pipeline-cal",
+  "tile_w": 384,
+  "tile_h": 320,
+  "foot_y": 268,
+  "cols": 8,
+  "build_bubbles": true,
+  "sheets": {
+    "anchor": {
+      "path": "${OLDSHORE_RAW_ART_DIR}/cal_35deg_4pose_anchor_sheet_v3_1797746282570.jpg",
+      "rows": 1,
+      "cols": 4,
+      "ref_slice": [0, 1],
+      "target_h": 108.0
+    },
+    "breeze_4f": {
+      "path": "${OLDSHORE_RAW_ART_DIR}/cal_breeze_idle_4f_sheet_1797750453190.jpg",
+      "rows": 1,
+      "cols": 4,
+      "target_h": 108.0
+    },
+    "walk_side_8f": {
+      "path": "${OLDSHORE_RAW_ART_DIR}/cal_walk_right_8f_sheet_v3_1797749086301.jpg",
+      "rows": 2,
+      "cols": 4,
+      "target_h": 104.0
+    },
+    "run_side_8f": {
+      "path": "${OLDSHORE_RAW_ART_DIR}/cal_run_right_8f_sheet_1797748929838.jpg",
+      "rows": 2,
+      "cols": 4,
+      "target_h": 95.0
+    },
+    "walk_fb": {
+      "path": "${OLDSHORE_RAW_ART_DIR}/cal_walk_front_back_8frame_sheet_1797746393744.jpg",
+      "rows": 2,
+      "cols": 4,
+      "target_h": 107.0
+    },
+    "feel_actions": {
+      "path": "${OLDSHORE_RAW_ART_DIR}/cal_feel_action_8frame_sheet_v3_1797747979510.jpg",
+      "rows": 2,
+      "cols": 4,
+      "ref_slice": [4, 8],
+      "target_h": 108.0
+    }
+  },
+  "anims": {
+    "idle_breeze": {
+      "align": "template",
+      "exclude_left_tail": true,
+      "bob_2x": [0, 0, 0, 0],
+      "frames": [
+        {"sheet": "breeze_4f", "cell": 0},
+        {"sheet": "breeze_4f", "cell": 1},
+        {"sheet": "breeze_4f", "cell": 2},
+        {"sheet": "breeze_4f", "cell": 3}
+      ]
+    },
+    "idle_down": {
+      "align": "foot_pin",
+      "use_boot_cx": true,
+      "frames": [
+        {"sheet": "anchor", "cell": 0},
+        {"sheet": "anchor", "cell": 2},
+        {"sheet": "anchor", "cell": 1}
+      ]
+    },
+    "l3_idle": {
+      "align": "foot_pin",
+      "use_boot_cx": true,
+      "frames": [
+        {"sheet": "feel_actions", "cell": 4},
+        {"sheet": "feel_actions", "cell": 5},
+        {"sheet": "feel_actions", "cell": 6},
+        {"sheet": "feel_actions", "cell": 7}
+      ]
+    },
+    "walk_side": {
+      "align": "template",
+      "exclude_left_tail": true,
+      "bob_2x": [0, 0, -1, -1, 0, 0, -1, -1],
+      "events": {"footstep_frames": [0, 4]},
+      "frames": [
+        {"sheet": "walk_side_8f", "cell": 0},
+        {"sheet": "walk_side_8f", "cell": 1},
+        {"sheet": "walk_side_8f", "cell": 2},
+        {"sheet": "walk_side_8f", "cell": 3},
+        {"sheet": "walk_side_8f", "cell": 4},
+        {"sheet": "walk_side_8f", "cell": 5},
+        {"sheet": "walk_side_8f", "cell": 6},
+        {"sheet": "walk_side_8f", "cell": 7}
+      ]
+    },
+    "idle_side": {
+      "align": "copy_placement",
+      "ref_anim": "walk_side",
+      "ref_index": 2,
+      "frames": [
+        {"ref_anim": "walk_side", "index": 2}
+      ]
+    },
+    "idle_up": {
+      "align": "foot_pin",
+      "use_boot_cx": true,
+      "is_back": true,
+      "protect_face": false,
+      "frames": [
+        {"sheet": "anchor", "cell": 3}
+      ]
+    },
+    "run_side": {
+      "align": "template",
+      "exclude_left_tail": true,
+      "bob_2x": [0, -1, -2, -1, 0, -1, -2, -1],
+      "events": {"footstep_frames": [0, 4], "airborne_frames": [3, 7]},
+      "frames": [
+        {"sheet": "run_side_8f", "cell": 0},
+        {"sheet": "run_side_8f", "cell": 1},
+        {"sheet": "run_side_8f", "cell": 2},
+        {"sheet": "run_side_8f", "cell": 3},
+        {"sheet": "run_side_8f", "cell": 4},
+        {"sheet": "run_side_8f", "cell": 5},
+        {"sheet": "run_side_8f", "cell": 6},
+        {"sheet": "run_side_8f", "cell": 7}
+      ]
+    },
+    "walk_down": {
+      "align": "template",
+      "exclude_left_tail": false,
+      "bob_2x": [0, -1, 0, -1],
+      "frames": [
+        {"sheet": "walk_fb", "cell": 0},
+        {"sheet": "walk_fb", "cell": 1},
+        {"sheet": "walk_fb", "cell": 0, "mirror_legs": true, "split_frac": 0.64},
+        {"sheet": "walk_fb", "cell": 3}
+      ]
+    },
+    "walk_up": {
+      "align": "template",
+      "exclude_left_tail": false,
+      "is_back": true,
+      "protect_face": false,
+      "bob_2x": [0, -1, 0, -1],
+      "frames": [
+        {"sheet": "walk_fb", "cell": 4},
+        {"sheet": "walk_fb", "cell": 5},
+        {"sheet": "walk_fb", "cell": 6},
+        {"sheet": "walk_fb", "cell": 7}
+      ]
+    },
+    "skid_side": {
+      "align": "foot_pin",
+      "use_boot_cx": false,
+      "frames": [
+        {"sheet": "feel_actions", "cell": 0},
+        {"sheet": "feel_actions", "cell": 1}
+      ]
+    },
+    "vault": {
+      "align": "foot_pin",
+      "use_boot_cx": false,
+      "lifts_2x": [0, 14],
+      "frames": [
+        {"sheet": "feel_actions", "cell": 2},
+        {"sheet": "feel_actions", "cell": 3}
+      ]
+    }
+  },
+  "busts": {
+    "canvas_w": 660,
+    "canvas_h": 720,
+    "target_cx": 415,
+    "target_cy": 188,
+    "target_fh": 128.0,
+    "order": ["neutral", "serious", "surprised", "happy"],
+    "sources": [
+      {
+        "kind": "rgba",
+        "path": "desktop/build/plan-a/cal_bust.png",
+        "names": ["neutral"]
+      },
+      {
+        "kind": "strip",
+        "path": "${OLDSHORE_RAW_ART_DIR}/cal_bust_expressions_3pack_1797750451088.jpg",
+        "names": ["serious", "surprised", "happy"]
+      }
+    ]
+  },
+  "qa": {
+    "max_step_px": 4,
+    "min_head_ratio": 4.0,
+    "smoothness_gate": ["idle_breeze", "walk_side", "run_side"],
+    "trajectory_audit": [
+      {"anim": "idle_breeze", "label": "Breeze Idle 4f (0px body lock)"},
+      {"anim": "walk_side", "label": "Walk 8f (2D Template + 1px bob)"},
+      {"anim": "run_side", "label": "Real Run 8f (2D Template + 2px bob)"}
+    ],
+    "size_audit": [
+      {"anim": "idle_breeze", "index": 0, "label": "Breeze1"},
+      {"anim": "idle_breeze", "index": 2, "label": "Breeze3"},
+      {"anim": "l3_idle", "index": 1, "label": "L3 Gog"},
+      {"anim": "walk_side", "index": 0, "label": "Walk1"},
+      {"anim": "walk_side", "index": 4, "label": "Walk5"},
+      {"anim": "run_side", "index": 0, "label": "Run1"},
+      {"anim": "skid_side", "index": 0, "label": "Skid1"},
+      {"anim": "vault", "index": 1, "label": "Vault2"}
+    ],
+    "face_autopsy": [
+      {"anim": "idle_breeze", "index": 0, "label": "Breeze1"},
+      {"anim": "idle_breeze", "index": 2, "label": "Breeze3"},
+      {"anim": "walk_side", "index": 0, "label": "Walk8 F1"},
+      {"anim": "walk_side", "index": 4, "label": "Walk8 F5"},
+      {"anim": "run_side", "index": 0, "label": "Run8 F1"},
+      {"anim": "skid_side", "index": 0, "label": "Skid F1"},
+      {"anim": "l3_idle", "index": 1, "label": "L3 Goggles"}
+    ]
+  }
+}

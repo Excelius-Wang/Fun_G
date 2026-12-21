@@ -47,18 +47,19 @@ func _ready():
 		settings.load(save_folder.path_join("settings.cfg"))
 		get_tree().auto_accept_quit = false
 	TranslationServer.set_locale(settings.get_value("interface", "language", "zh_CN"))
-	buffer.size = Vector2i(960, 540)
+	get_window().title = tr("game.title")
+	buffer.size = Vector2i(2560, 1440)
 	buffer.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(buffer)
 	buffer.add_child(stage)
 	stage.add_child(locals)
 	monitor.texture = buffer.get_texture()
-	monitor.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	monitor.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	monitor.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	monitor.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(monitor)
 	var face := SystemFont.new()
-	face.font_names = PackedStringArray(["PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC"])
+	face.font_names = PackedStringArray(["PingFang SC", "Noto Sans CJK SC", "WenQuanYi Zen Hei", "Microsoft YaHei"])
 	face.font_weight = 600
 	for label in [help, scale_readout, street]:
 		label.add_theme_font_override("font", face)
@@ -124,6 +125,7 @@ func quit_safely():
 func language():
 	var locale := "en" if TranslationServer.get_locale().begins_with("zh") else "zh_CN"
 	TranslationServer.set_locale(locale)
+	get_window().title = tr("game.title")
 	transient = 0.
 	if saves:
 		var prefs := ConfigFile.new()
@@ -206,6 +208,8 @@ func _unhandled_key_input(e: InputEvent):
 			transient = 1.7
 		KEY_TAB:
 			resolution(not at_high_res)
+		KEY_P:
+			stage.show_partner = not stage.show_partner
 		KEY_F:
 			var win := get_window()
 			win.mode = (
@@ -226,7 +230,7 @@ func _unhandled_key_input(e: InputEvent):
 
 func resolution(high: bool):
 	at_high_res = high
-	buffer.size = Vector2i(960, 540) if high else Vector2i(640, 360)
+	buffer.size = Vector2i(2560, 1440) if high else Vector2i(1280, 720)
 	transient = 1.7
 	scale_readout.text = tr("town") + "    /    %d × %d" % [buffer.size.x, buffer.size.y]
 
@@ -264,8 +268,15 @@ func _process(dt: float):
 		var speaker: Vector2 = locals.spots[book.who]
 		stage.walker.facing = 1 if speaker.x >= sim.person.x else -1
 		stage.walker.pose_dir = 3 if speaker.y + .4 < sim.person.y else 1
+	stage.walker.stall_lamp = locals.lamp.visible
+	stage.partner.stall_lamp = locals.lamp.visible
 	stage.sync(sim, town_dt, buffer.size.x / stage.cam.size)
 	locals.tick(town_dt, sim, book.who, order.supper, stage.cam, stage.road)
+	if stage.post_mat:
+		stage.post_mat.set_shader_parameter("stall_lamp", locals.lamp.visible)
+		stage.post_mat.set_shader_parameter("nora_boots", locals.spots["stall"])
+		stage.post_mat.set_shader_parameter("resident_a", locals.spots["garage"])
+		stage.post_mat.set_shader_parameter("resident_b", locals.spots["station"])
 	transient -= d
 	book.remaining -= d
 	book.active = show_hud and not paused
@@ -313,7 +324,7 @@ func update_hud():
 				)
 				. round()
 			)
-			- Vector2(0, 88)
+			- Vector2(0, 126)
 		)
 		book.near = job == goal
 		var delta := dest - focus

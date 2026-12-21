@@ -30,21 +30,12 @@ func _crack(at: Vector3, span: float, side: float):
 
 
 func _pillar(x: float, z: float, h: float):
-	g.box(x, h * .5, z, .46, h, .42, MORTAR)
-	g.box(x - .17, h * .5, z + .21, .12, h, .025, LIME)
-	g.box(x, .41, z, .54, .82, .49, SHALE)
-	g.box(x, 1.08, z + .22, .46, .46, .024, BAND)
-	for j in 16:
-		var y := rng.randf_range(.24, h)
-		g.box(
-			x + rng.randf_range(-.18, .18),
-			y,
-			z + .238,
-			rng.randf_range(.04, .14),
-			rng.randf_range(.03, .21),
-			.023,
-			[SHALE, LIME, EARTH][j % 3]
-		)
+	# Scheme T-1: True sculpted chamfered stone piers with stepped plinth base & carved belt course
+	g.chamfer_box(x, h * .5, z, .48, h, .44, MORTAR, .04)
+	g.chamfer_box(x - .15, h * .5, z + .21, .14, h - .06, .04, LIME, .012)
+	g.chamfer_box(x, .41, z, .58, .82, .54, SHALE, .045)
+	g.chamfer_box(x, .85, z, .62, .10, .58, LIME, .025)
+	g.chamfer_box(x, 1.16, z + .22, .48, .44, .035, BAND, .012)
 	_crack(Vector3(x - .05, h - .08, z + .232), .82, 1.)
 	for j in 3:
 		_bar(
@@ -55,36 +46,27 @@ func _pillar(x: float, z: float, h: float):
 
 
 func _masonry(x: float, y: float, z: float, side: float, widths: Array):
-	# Missing courses expose red brick under old flaking limewash.
+	# Scheme T-1: Chamfered hand-sculpted weathered sandstone & red-brick masonry courses
 	for i in widths.size():
 		var w: float = widths[i]
 		var cx := x + side * w * .5
 		var cy := y + i * .182 + .091
-		g.box(cx, cy, z, w, .184, .32, MORTAR)
-		g.box(cx, cy, z + .158, w - .014, .165, .023, LIME if i % 4 else MORTAR)
+		g.chamfer_box(cx, cy, z, w, .184, .33, MORTAR, .026)
+		g.chamfer_box(cx, cy, z + .158, w - .016, .162, .03, LIME if i % 4 else MORTAR, .01)
 		var n := mini(ceili(w / .31), 1 + i % 3)
 		for j in n:
 			var bx := x + side * (w - .15 - j * .31)
-			g.box(
-				bx, cy, z + .018, .298, .166, .349, [OXIDE, EARTH, "b96440", "a65a45"][(i + j) % 4]
+			g.chamfer_box(
+				bx, cy, z + .018, .298, .166, .352, [OXIDE, EARTH, "b96440", "a65a45"][(i + j) % 4], .024
 			)
 		if w > .86:
-			g.box(x + side * .3, cy, z + .175, .26, .17, .015, MORTAR)
+			g.chamfer_box(x + side * .3, cy, z + .175, .26, .168, .02, MORTAR, .008)
 
 
 func _sill(x: float, y: float, z: float, w: float):
-	g.box(x, y, z, w, .25, .57, SHALE)
-	g.box(x, y + .081, z, w + .03, .138, .61, LIME)
-	for j in int(3 * w):
-		g.box(
-			x + rng.randf_range(-w * .48, w * .48),
-			y + .045,
-			z + .31,
-			.061,
-			rng.randf_range(.04, .18),
-			.027,
-			MORTAR if j % 3 else EARTH
-		)
+	# Scheme T-1: Sculpted chamfered stone cornice ledge catching golden sunset highlights
+	g.chamfer_box(x, y, z, w, .25, .59, SHALE, .038)
+	g.chamfer_box(x, y + .088, z, w + .06, .142, .64, LIME, .03)
 
 
 func _return_wall(x: float, y: float, z: float):
@@ -191,6 +173,7 @@ func _salt_works(e: float, y: float):
 
 func build(root: Node3D, shed: Transform3D):
 	rng.seed = 251
+	g.exposed = true
 	g.xform = shed
 	_workshop()
 	g.xform = Transform3D(Basis(Vector3.UP, .14), Vector3(-12.33, 0, -2.45))
@@ -288,36 +271,28 @@ func _sorting_room():
 
 
 func _clock_tower():
-	# Only the end bay survived above the ticket windows. The clock is
-	# stopped, with a hole through the third storey beside its mechanism.
+	# Only the end bay survived above the ticket windows. Scheme T-1 upgrades the tower piers,
+	# clock cornice & corbel brackets with sculpted chamfered masonry catching golden sunset rim light!
 	var z := -.22
-	g.box(-1.88, 5.38, z - .61, 2.53, .22, 1.79, SHALE)
-	g.box(-2.85, 6.85, z, .49, 2.92, .56, MORTAR)
-	g.box(-.92, 6.68, z, .39, 2.57, .46, SHALE)
-	g.box(-2.26, 6.86, z - 1.34, 1.36, 2.63, .28, EARTH)
-	g.box(-2.89, 6.68, z - .63, .29, 2.49, 1.49, SHALE)
-	g.box(-1.82, 6.29, z, 1.86, 1.57, .38, BAND)
+	g.chamfer_box(-1.88, 5.38, z - .61, 2.58, .24, 1.82, SHALE, .04)
+	g.chamfer_box(-2.85, 6.85, z, .52, 2.92, .58, MORTAR, .045)
+	g.chamfer_box(-.92, 6.68, z, .42, 2.57, .48, SHALE, .04)
+	g.chamfer_box(-2.26, 6.86, z - 1.34, 1.36, 2.63, .30, EARTH, .035)
+	g.chamfer_box(-2.89, 6.68, z - .63, .30, 2.49, 1.50, SHALE, .035)
+	g.chamfer_box(-1.82, 6.29, z, 1.88, 1.58, .40, BAND, .035)
 	g.box(-1.69, 7.42, z, .063, 1.12, .105, STEEL, Basis(Vector3.BACK, -.17))
 	_masonry(-3.10, 7.02, z, 1., [.66, .71, .5, .62, .48, .36])
-	_sill(-1.98, 7.97, z, 2.68)
+	_sill(-1.98, 7.97, z, 2.74)
 	_masonry(-3.04, 8.10, z, 1., [1.66, 1.39, 1.11, .67, .44])
 	_bar(Vector3(-2.88, 8.83, z), .66, .22)
 	_bar(Vector3(-2.21, 8.48, z), .77, -.26)
 	g.beam(Vector3(-.76, 7.94, z), Vector3(.13, 7.52, z - .38), .134, EARTH)
 	g.beam(Vector3(-.77, 7.96, z), Vector3(.38, 7.66, z - .32), .043, STEEL)
-	# Enamel face, oxidised rim, broken minute hand and brass hour marks.
-	for part in [[.824, .105, STEEL], [.748, .188, "c28a4f"], [.658, .244, "efd6a0"]]:
+	# Keep 3D iron & oxidised bronze bezel thickness; crisp vintage enamel dial & hands are overlaid by ShowcaseClockFace!
+	for part in [[.824, .105, STEEL], [.748, .188, "c28a4f"]]:
 		g.tube(-1.93, 6.42, part[1], part[0], .15, part[2], Vector3.BACK, 24)
-	var center := Vector3(-1.93, 6.42, .35)
-	for j in 12:
-		var u := Vector3(cos(j * PI / 6.), sin(j * PI / 6.), 0.)
-		g.beam(center + u * .51, center + u * .61, .058, STEEL)
-	g.beam(center, center + Vector3(-.18, .4, 0), .083, STEEL)
-	g.beam(center, center + Vector3(.29, .11, 0), .078, STEEL)
-	g.tube(center.x, center.y, .39, .09, .11, OXIDE, Vector3.BACK, 8)
-	_crack(Vector3(-2.41, 6.77, .33), .38, 1.)
 	for j in 5:
-		g.box(-2.87, 5.99 + j * .33, .062, .29, .099, .06, "c87948" if j % 2 == 1 else SHALE)
+		g.chamfer_box(-2.87, 5.99 + j * .33, .062, .31, .11, .07, "c87948" if j % 2 == 1 else SHALE, .016)
 
 
 func _balcony(x: float, y: float, z: float, w: float):
