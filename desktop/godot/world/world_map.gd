@@ -19,11 +19,15 @@ var containers: Array[Dictionary] = []
 
 
 static func all_ids() -> PackedStringArray:
-	return PackedStringArray(["greystone", "garage_room", "west_depot"])
+	return PackedStringArray(["greystone", "garage_room", "bunkhouse", "keeper_ruin", "west_depot"])
 
 
 static func has_map(map_id: String) -> bool:
-	return map_id in ["greystone", "garage_room", "west_depot"]
+	return map_id in ["greystone", "garage_room", "bunkhouse", "keeper_ruin", "west_depot"]
+
+
+static func is_interior(map_id: String) -> bool:
+	return map_id in ["garage_room", "bunkhouse", "keeper_ruin"]
 
 
 static func for_id(map_id: String):
@@ -32,6 +36,10 @@ static func for_id(map_id: String):
 			return _greystone()
 		"garage_room":
 			return _garage_room()
+		"bunkhouse":
+			return _bunkhouse()
+		"keeper_ruin":
+			return _keeper_ruin()
 		"west_depot":
 			return _west_depot()
 	return null
@@ -98,6 +106,22 @@ static func _greystone():
 			"allow_vehicle": false,
 		},
 		{
+			"id": "to_bunkhouse",
+			"label_key": "portal.enter_bunkhouse",
+			"zone": Rect2(31.8, 15.3, 2.6, 1.55),
+			"target_map": "bunkhouse",
+			"target_foot": Vector2(0.0, 2.55),
+			"allow_vehicle": false,
+		},
+		{
+			"id": "to_keeper_ruin",
+			"label_key": "portal.enter_keeper_ruin",
+			"zone": Rect2(32.8, -0.45, 2.4, 1.55),
+			"target_map": "keeper_ruin",
+			"target_foot": Vector2(0.0, 2.15),
+			"allow_vehicle": false,
+		},
+		{
 			"id": "to_west_depot",
 			"label_key": "portal.to_west_depot",
 			"zone": Rect2(-41.0, 0.2, 4.4, 6.2),
@@ -141,6 +165,77 @@ static func _garage_room():
 			"id": "garage_bench",
 			"label_key": "container.garage_bench",
 			"pos": Vector2(-1.4, -1.25),
+			"reach": 2.1,
+		},
+	]
+	return m
+
+
+static func _bunkhouse():
+	var m := new()
+	m.id = "bunkhouse"
+	m.title_key = "map.bunkhouse"
+	m.yard = Rect2(-6.0, -3.5, 12.0, 7.0)
+	m.obstacles = [
+		Rect2(-5.9, -3.4, 2.3, 4.4),
+		Rect2(-1.8, -3.4, 3.6, 1.45),
+		Rect2(3.5, -3.4, 2.4, 4.4),
+		Rect2(-1.6, -0.35, 3.2, 1.35),
+	]
+	m.vehicle_allowed = false
+	m.foot_spawn = Vector2(0.0, 2.55)
+	m.car_spawn = Vector2.ZERO
+	m.car_angle = 0.0
+	m.portals = [
+		{
+			"id": "to_greystone",
+			"label_key": "portal.leave_bunkhouse",
+			"zone": Rect2(-1.4, 2.05, 2.8, 1.4),
+			"target_map": "greystone",
+			"target_foot": Vector2(33.1, 16.15),
+			"allow_vehicle": false,
+		},
+	]
+	m.containers = [
+		{
+			"id": "cal_tin_box",
+			"label_key": "container.cal_tin_box",
+			"pos": Vector2(3.6, -2.05),
+			"reach": 2.0,
+		},
+	]
+	return m
+
+
+static func _keeper_ruin():
+	var m := new()
+	m.id = "keeper_ruin"
+	m.title_key = "map.keeper_ruin"
+	m.yard = Rect2(-4.4, -3.1, 8.8, 6.2)
+	m.obstacles = [
+		Rect2(1.4, -3.0, 2.9, 2.2),
+		Rect2(-4.3, -3.0, 3.4, 1.55),
+		Rect2(-4.3, 0.7, 1.8, 2.2),
+	]
+	m.vehicle_allowed = false
+	m.foot_spawn = Vector2(0.0, 2.15)
+	m.car_spawn = Vector2.ZERO
+	m.car_angle = 0.0
+	m.portals = [
+		{
+			"id": "to_greystone",
+			"label_key": "portal.leave_keeper_ruin",
+			"zone": Rect2(-1.3, 1.75, 2.6, 1.3),
+			"target_map": "greystone",
+			"target_foot": Vector2(34.0, 0.45),
+			"allow_vehicle": false,
+		},
+	]
+	m.containers = [
+		{
+			"id": "keeper_chest",
+			"label_key": "container.keeper_chest",
+			"pos": Vector2(-2.2, -1.65),
 			"reach": 2.1,
 		},
 	]

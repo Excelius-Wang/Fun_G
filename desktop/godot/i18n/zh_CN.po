@@ -166,10 +166,10 @@ msgid "notice.water"
 msgstr "旧水厂剩下两根柱子。镇民把新水管固定在上面，给南街送水。"
 
 msgid "place.freight"
-msgstr "东货栈"
+msgstr "老灯塔看守人废屋"
 
 msgid "notice.freight"
-msgstr "路报写着「湖床回潮，空车也走高处」。"
+msgstr "半边屋顶被赤砂风暴掀塌，门洞还敞着。屋后木台正对着干盐滩上的双塔。"
 
 msgid "place.clinic"
 msgstr "南街诊所"
@@ -479,3 +479,63 @@ msgstr "空格  翻找 {box}"
 
 msgid "hud.cargo"
 msgstr "B  行囊"
+
+msgid "map.bunkhouse"
+msgstr "灰石公共宿舍 · 大通铺"
+
+msgid "map.keeper_ruin"
+msgstr "老灯塔看守人废屋"
+
+msgid "portal.enter_bunkhouse"
+msgstr "走进灰石公共宿舍"
+
+msgid "portal.leave_bunkhouse"
+msgstr "回到灰石宿舍大院"
+
+msgid "portal.enter_keeper_ruin"
+msgstr "探进老灯塔看守人废屋"
+
+msgid "portal.leave_keeper_ruin"
+msgstr "回到东海堤外"
+
+msgid "container.cal_tin_box"
+msgstr "卡尔床底的旧铁盒"
+
+msgid "container.keeper_chest"
+msgstr "看守人的锈铁皮箱"
+
+msgid "item.sea_postcard"
+msgstr "东岸旧明信片"
+
+msgid "item.med_kit"
+msgstr "基础医疗包"
+
+msgid "item.beacon_log"
+msgstr "《双塔维护日志》"
+
+msgid "item.beacon_lens"
+msgstr "旧航标透镜"
+
+msgid "place.bunkhouse"
+msgstr "灰石公共宿舍大院"
+
+msgid "notice.bunkhouse"
+msgstr "全镇最结实的旧水泥掩体楼。院里压水井哗哗作响，大通铺靠窗角落压着卡尔攒买车钱的旧铁盒。"
+
+msgid "place.keeper_ruin"
+msgstr "老灯塔看守人废屋"
+
+msgid "place.tarped_halftrack"
+msgstr "帆布下的铁壳轮廓"
+
+msgid "notice.tarped_halftrack"
+msgstr "老麦克在侧院帆布下偷偷翻修了十年的重型工程半履带车。前轮加后履带，上面似乎盖着防卫炮塔。"
+
+msgid "place.bounty_board"
+msgstr "赏金公告栏"
+
+msgid "notice.bounty_board"
+msgstr "玛莎婆婆门外的木板钉满过路商队和赏金猎人留下的通缉令与手写路报。"
+
+msgid "sign.auto_salvage"
+msgstr "拆车行 · 拖车回收"

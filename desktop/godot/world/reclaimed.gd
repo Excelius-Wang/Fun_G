@@ -176,8 +176,7 @@ func build(root: Node3D, shed: Transform3D):
 	g.exposed = true
 	g.xform = shed
 	_workshop()
-	g.xform = Transform3D(Basis(Vector3.UP, .14), Vector3(-12.33, 0, -2.45))
-	_platform()
+	# Old stair-tower masonry at (-12.33, -2.45) replaced by Mack's fenced Tarped Half-Track yard (GreystoneQuarters).
 	for h in Map.HOUSES:
 		var e: float = h[2] * .5
 		var y: float = h[4]
@@ -204,10 +203,7 @@ func build(root: Node3D, shed: Transform3D):
 				_return_wall(-e + .15, y + .21, -.66)
 				_masonry(-e + .26, y + .21, -.68, 1., [2.02, 1.76, 1.37, 1.24, 1., .74, .44])
 				_debris(-e + 1.9, y + .22, -1.07, 1.77)
-			"freight", "clinic":
-				if h[0] == "freight":
-					_tin(2.48, y, -2.53, 9, "92614c")
-					_tin(.56, y, -4.68, 6, EARTH)
+			"clinic":
 				_pillar(e - .11, .015, y + .48)
 				_masonry(e - .14, y + .21, -.93, -1., [1.57, 1.25, .85, .83, .52])
 				_bar(Vector3(e - .41, y + .96, -.89), .63, -.19)

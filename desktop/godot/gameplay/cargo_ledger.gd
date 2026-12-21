@@ -19,10 +19,16 @@ const ITEMS := {
 	"salvage_core": {"name_key": "item.salvage_core", "weight": 14, "slots": 1, "category": "core"},
 	"relay_pack": {"name_key": "item.relay_pack", "weight": 22, "slots": 2, "category": "salvage"},
 	"motor_rubbing": {"name_key": "item.motor_rubbing", "weight": 0, "slots": 0, "category": "quest"},
+	"sea_postcard": {"name_key": "item.sea_postcard", "weight": 0, "slots": 0, "category": "quest"},
+	"med_kit": {"name_key": "item.med_kit", "weight": 2, "slots": 1, "category": "supply"},
+	"beacon_log": {"name_key": "item.beacon_log", "weight": 0, "slots": 0, "category": "quest"},
+	"beacon_lens": {"name_key": "item.beacon_lens", "weight": 5, "slots": 1, "category": "salvage"},
 }
 
 const KNOWN_CONTAINERS := [
 	"garage_bench",
+	"cal_tin_box",
+	"keeper_chest",
 	"depot_motor_crate",
 	"depot_side_locker",
 	"depot_scrap_bin",
@@ -30,6 +36,8 @@ const KNOWN_CONTAINERS := [
 
 const INITIAL_STOCK := {
 	"garage_bench": {"spare_belt": 1},
+	"cal_tin_box": {"sea_postcard": 1, "med_kit": 1},
+	"keeper_chest": {"beacon_log": 1, "beacon_lens": 1},
 	"depot_motor_crate": {"pump_motor": 1},
 	"depot_side_locker": {"salvage_core": 1},
 	"depot_scrap_bin": {"relay_pack": 2},

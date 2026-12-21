@@ -104,5 +104,70 @@ func _run():
 	yard.book.open("")
 	await _capture("05b_west_depot_motor_taken.png", 3)
 
+	# 6. Return to Greystone: capture Center Plaza (dry salt basin horizon, tarped half-track, toll stumps, turbine)
+	yard.sim.aboard = true
+	yard.sim.car = Vector2(11.6, 3.1)
+	var p_back: Dictionary = yard.sim.map.nearby_portal(yard.sim.car, true)
+	assert(yard.enter_portal(p_back), "Failed returning to greystone")
+	yard.sim.aboard = false
+	yard.sim.car = Vector2(-1.6, 3.3)
+	yard.sim.angle = 0.0
+	yard.sim.person = Vector2(-2.2, 4.9)
+	yard.stage.reset(yard.sim)
+	yard.stage.view = Vector2(-1.8, 1.2)
+	yard.stage.cam.size = 25.5
+	await _capture("06_greystone_plaza_v3.png", 5)
+
+	# 7. East Living Quarter: Greystone Bunkhouse + Communal Courtyard + Salt Lane + Rusty + Villagers
+	yard.sim.person = Vector2(33.1, 16.2)
+	yard.stage.reset(yard.sim)
+	yard.stage.view = Vector2(29.8, 13.0)
+	yard.stage.cam.size = 24.8
+	await _capture("07_greystone_bunkhouse_yard.png", 5)
+
+	# 8. Enter Greystone Bunkhouse Interior -> walk to Cal's corner bunk & old tin box!
+	var p_bunk: Dictionary = yard.sim.map.nearby_portal(yard.sim.person, false)
+	assert(not p_bunk.is_empty() and yard.enter_portal(p_bunk), "Failed entering bunkhouse")
+	yard.sim.person = Vector2(2.6, -1.6)
+	yard.stage.reset(yard.sim)
+	yard.stage.cam.size = 15.8
+	await _capture("08_bunkhouse_interior.png", 5)
+	yard.sim.person = Vector2(0.0, 2.55)
+	assert(yard.enter_portal(yard.sim.map.nearby_portal(yard.sim.person, false)), "Failed leaving bunkhouse")
+
+	# 9. Far-East Seawall: Water Tanker Apron + Old Lighthouse Keeper's Ruin Exterior & Interior Blind-Box!
+	yard.sim.person = Vector2(34.0, 0.45)
+	yard.stage.reset(yard.sim)
+	yard.stage.view = Vector2(28.5, -1.0)
+	yard.stage.cam.size = 24.8
+	await _capture("09a_keeper_ruin_and_tanker.png", 4)
+	var p_ruin: Dictionary = yard.sim.map.nearby_portal(yard.sim.person, false)
+	assert(not p_ruin.is_empty() and yard.enter_portal(p_ruin), "Failed entering keeper_ruin")
+	yard.sim.person = Vector2(-1.6, -0.5)
+	yard.stage.reset(yard.sim)
+	yard.stage.cam.size = 14.2
+	await _capture("09b_keeper_ruin_interior.png", 5)
+	yard.sim.person = Vector2(0.0, 2.15)
+	assert(yard.enter_portal(yard.sim.map.nearby_portal(yard.sim.person, false)), "Failed leaving keeper_ruin")
+
+	# 10. Salt Lane / Bounty Board + Tarped Half-Track Side Yard + Westgate Inn & Salvage Crane Yard
+	yard.sim.person = Vector2(14.0, 17.5)
+	yard.stage.reset(yard.sim)
+	yard.stage.view = Vector2(11.0, 14.8)
+	yard.stage.cam.size = 24.8
+	await _capture("10_salt_lane_and_mail.png", 4)
+
+	yard.sim.person = Vector2(-11.8, 0.7)
+	yard.stage.reset(yard.sim)
+	yard.stage.view = Vector2(-10.2, -0.6)
+	yard.stage.cam.size = 22.0
+	await _capture("11_tarped_halftrack_yard.png", 4)
+
+	yard.sim.person = Vector2(-33.5, 4.2)
+	yard.stage.reset(yard.sim)
+	yard.stage.view = Vector2(-31.5, 5.2)
+	yard.stage.cam.size = 26.5
+	await _capture("12_west_inn_and_salvage.png", 4)
+
 	print("V07 VISUAL TOUR PASS")
 	quit(0)

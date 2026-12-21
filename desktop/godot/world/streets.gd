@@ -123,4 +123,11 @@ static func place(pos: Vector2) -> Array:
 	for h in HOUSES:
 		if absf(pos.x - h[1].x) < h[2] * .5 and pos.y > h[1].y and pos.y < h[1].y + 2.42:
 			return [h[7], h[8]]
+	# New Greystone v3 living quarters & lore landmarks (checked after HOUSES so existing door prompts stay untouched)
+	if pos.x >= 28.8 and pos.x <= 37.6 and pos.y >= 15.2 and pos.y <= 18.8:
+		return ["place.bunkhouse", "notice.bunkhouse"]
+	if pos.x >= -13.2 and pos.x <= -11.05 and pos.y >= -1.8 and pos.y <= 1.2:
+		return ["place.tarped_halftrack", "notice.tarped_halftrack"]
+	if pos.x >= 12.2 and pos.x <= 15.0 and pos.y >= 15.6 and pos.y <= 18.2:
+		return ["place.bounty_board", "notice.bounty_board"]
 	return []

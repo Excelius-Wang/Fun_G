@@ -10,6 +10,8 @@ const WorldMap = preload("res://world/world_map.gd")
 const Travel = preload("res://actors/travel.gd")
 const Cargo = preload("res://gameplay/cargo_ledger.gd")
 const GarageRoomStage = preload("res://world/maps/garage_room_stage.gd")
+const BunkhouseStage = preload("res://world/maps/bunkhouse_stage.gd")
+const KeeperRuinStage = preload("res://world/maps/keeper_ruin_stage.gd")
 const WestDepotStage = preload("res://world/maps/west_depot_stage.gd")
 
 var count := 0
@@ -88,6 +90,14 @@ func check_translations():
 		"sign.to_greystone",
 		"sign.west_depot_bay",
 		"sign.west_depot_dispatch",
+		"sign.auto_salvage",
+		"place.bunkhouse",
+		"notice.bunkhouse",
+		"place.keeper_ruin",
+		"place.tarped_halftrack",
+		"notice.tarped_halftrack",
+		"place.bounty_board",
+		"notice.bounty_board",
 		"cargo.title",
 		"cargo.pack_summary",
 		"cargo.truck_summary",
@@ -130,6 +140,10 @@ func check_stage_builders():
 	root.add_child(sandbox)
 	var g_res := GarageRoomStage.build(sandbox)
 	expect(g_res.has("root") and g_res.item_nodes.has("garage_bench"), "GarageRoomStage builds cleanly")
+	var b_res := BunkhouseStage.build(sandbox)
+	expect(b_res.has("root") and b_res.item_nodes.has("cal_tin_box"), "BunkhouseStage builds cleanly")
+	var k_res := KeeperRuinStage.build(sandbox)
+	expect(k_res.has("root") and k_res.item_nodes.has("keeper_chest"), "KeeperRuinStage builds cleanly")
 	var d_res := WestDepotStage.build(sandbox)
 	expect(d_res.has("root") and d_res.has("road") and d_res.item_nodes.has("depot_motor_crate"), "WestDepotStage builds cleanly")
 	sandbox.queue_free()

@@ -145,15 +145,7 @@ func draw(root: Node3D, shed: Transform3D):
 		var x: float = -44. + 3.9 * i
 		g.box(x, .30, 25.85, 3.6, .60, .4, "986958")
 		g.box(x, .59, 25.85, 2.8, .14, .45, "deaa78")
-	# East and west lots, disused scales and canvas salvage shed.
-	for x in [-33.65, 33.1]:
-		for i in 4:
-			g.box(x, 1., 10. + i * 1.56, 7.1, 2., 1.44, ["764537", "755042", "8a4f39", "653938"][i])
-			g.box(x, 2.03, 10. + i * 1.56, 7.2, .09, 1.54, "b86c44")
-			for j in 10:
-				g.box(x - 3. + j * .67, 2.1, 10. + i * 1.56, .045, .07, 1.53, DARK)
-		for j in 6:
-			g.box(x - 3. + j * 1.18, 1., 15.46, .087, 2.07, .12, INK)
+	# West & East lots (Auto Salvage crane yard and Greystone Bunkhouse) are now built by GreystoneQuarters.
 	# Gate posts and transverse sun-bleached road markings on the two junctions.
 	for s in [-1., 1.]:
 		for i in 2:
@@ -287,6 +279,9 @@ func landmarks(g):
 
 func house(root: Node3D, g, h: Array):
 	var id: String = h[0]
+	if id == "freight":
+		# Far-east seawall slot is now Old Lighthouse Keeper's Half-Collapsed Ruin (GreystoneQuarters).
+		return
 	var x: float = h[1].x
 	var z: float = h[1].y
 	var w: float = h[2]

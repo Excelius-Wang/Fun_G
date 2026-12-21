@@ -24,6 +24,8 @@ func expect(ok: bool, label: String):
 func test_world_map_and_portals():
 	expect(WorldMap.has_map("greystone"), "greystone map registered")
 	expect(WorldMap.has_map("garage_room"), "garage_room map registered")
+	expect(WorldMap.has_map("bunkhouse"), "bunkhouse map registered")
+	expect(WorldMap.has_map("keeper_ruin"), "keeper_ruin map registered")
 	expect(WorldMap.has_map("west_depot"), "west_depot map registered")
 	expect(not WorldMap.has_map("nonexistent_void"), "unknown map rejected")
 
@@ -54,6 +56,20 @@ func test_world_map_and_portals():
 	expect(sim.person_map == "greystone" and sim.car_map == "greystone", "reunited with truck on greystone")
 	expect(sim.car == parked_car, "truck still parked at original spot")
 	expect(sim.safe_on_foot(sim.person), "outdoor return point safe")
+
+	# On-foot interior entries for Greystone Bunkhouse and Old Lighthouse Keeper's Ruin
+	for pair in [
+		[Vector2(33.1, 16.05), "bunkhouse", "cal_tin_box", "sea_postcard", "med_kit"],
+		[Vector2(34.0, 0.35), "keeper_ruin", "keeper_chest", "beacon_log", "beacon_lens"],
+	]:
+		sim.person = pair[0]
+		var enter_p := sim.map.nearby_portal(sim.person, false)
+		expect(not enter_p.is_empty() and enter_p.target_map == pair[1], "portal found for " + String(pair[1]))
+		expect(sim.use_portal(enter_p), "enter " + String(pair[1]))
+		expect(sim.person_map == pair[1] and sim.car_map == "greystone", "truck stays outdoors on greystone while in " + String(pair[1]))
+		var leave_p := sim.map.nearby_portal(sim.person, false)
+		expect(not leave_p.is_empty() and leave_p.target_map == "greystone", "exit portal found in " + String(pair[1]))
+		expect(sim.use_portal(leave_p) and sim.person_map == "greystone" and sim.safe_on_foot(sim.person), "return safely from " + String(pair[1]))
 
 	# Highway portal with vehicle moves driver + truck together to west_depot and back
 	sim = Travel.new()

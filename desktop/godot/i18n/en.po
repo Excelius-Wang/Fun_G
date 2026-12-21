@@ -166,10 +166,10 @@ msgid "notice.water"
 msgstr "Two pillars remain of the old waterworks. Locals strapped new pipes to them for South Street."
 
 msgid "place.freight"
-msgstr "East Freight"
+msgstr "Old Keeper's Ruin"
 
 msgid "notice.freight"
-msgstr "The road bulletin reads: \"Lakebed's turning damp—even empty trucks take the high road.\""
+msgstr "Half the roof caved in during a red-sand gale, yet the doorway stands open. Its back deck faces the Twin Beacons."
 
 msgid "place.clinic"
 msgstr "South Clinic"
@@ -479,3 +479,63 @@ msgstr "Space  Search {box}"
 
 msgid "hud.cargo"
 msgstr "B  Cargo"
+
+msgid "map.bunkhouse"
+msgstr "Greystone Bunkhouse"
+
+msgid "map.keeper_ruin"
+msgstr "Old Keeper's Ruin"
+
+msgid "portal.enter_bunkhouse"
+msgstr "Enter Greystone Bunkhouse"
+
+msgid "portal.leave_bunkhouse"
+msgstr "Step Out to Courtyard"
+
+msgid "portal.enter_keeper_ruin"
+msgstr "Explore Old Keeper's Ruin"
+
+msgid "portal.leave_keeper_ruin"
+msgstr "Step Back to East Seawall"
+
+msgid "container.cal_tin_box"
+msgstr "Cal's Old Tin Box"
+
+msgid "container.keeper_chest"
+msgstr "Keeper's Rusted Chest"
+
+msgid "item.sea_postcard"
+msgstr "East Coast Sea Postcard"
+
+msgid "item.med_kit"
+msgstr "Basic Med Kit"
+
+msgid "item.beacon_log"
+msgstr "Twin Beacons Maintenance Log"
+
+msgid "item.beacon_lens"
+msgstr "Salvaged Beacon Lens"
+
+msgid "place.bunkhouse"
+msgstr "Greystone Bunkhouse"
+
+msgid "notice.bunkhouse"
+msgstr "The town's sturdiest old concrete shelter. Cal's corner bunk and tin savings box sit inside by the north window."
+
+msgid "place.keeper_ruin"
+msgstr "Old Keeper's Ruin"
+
+msgid "place.tarped_halftrack"
+msgstr "Tarped Armored Silhouette"
+
+msgid "notice.tarped_halftrack"
+msgstr "Mack's ten-year secret under olive canvas: a heavy Second-Civilization armored half-track with front wheels and rear crawlers."
+
+msgid "place.bounty_board"
+msgstr "Bounty Noticeboard"
+
+msgid "notice.bounty_board"
+msgstr "Weathered wanted posters and handwritten North Shore route notes pinned outside Martha's Old Mail Post."
+
+msgid "sign.auto_salvage"
+msgstr "Auto Salvage · Towing"

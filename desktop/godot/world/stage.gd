@@ -9,11 +9,15 @@ const POST_SHADER = preload("res://shaders/hd2d_post.gdshader")
 const DUST_SHADER = preload("res://shaders/hd2d_dust.gdshader")
 const Parts = preload("res://world/parts.gd")
 const Map = preload("res://world/streets.gd")
+const WorldMap = preload("res://world/world_map.gd")
 const Cargo = preload("res://gameplay/cargo_ledger.gd")
 const Preset = preload("res://world/kit/region_preset.gd")
 const ArchKit = preload("res://world/kit/architecture_kit.gd")
 const PropKit = preload("res://world/kit/prop_card_kit.gd")
+const GreystoneQuarters = preload("res://world/maps/greystone_quarters.gd")
 const GarageRoomStage = preload("res://world/maps/garage_room_stage.gd")
+const BunkhouseStage = preload("res://world/maps/bunkhouse_stage.gd")
+const KeeperRuinStage = preload("res://world/maps/keeper_ruin_stage.gd")
 const WestDepotStage = preload("res://world/maps/west_depot_stage.gd")
 var active_map := "greystone"
 var greystone_root := Node3D.new()
@@ -40,6 +44,8 @@ var elapsed := 0.
 var in_dialogue := false
 var framing := 0.
 var pump: MeshInstance3D
+var turbine_rotor: Node3D
+var ambient_cast: Array = []
 var wakes := PackedVector4Array()
 var marks := PackedVector4Array()
 var next_mark := 0
@@ -118,10 +124,13 @@ func _ready():
 	terrace.build_architecture(built, shed)
 	showcase.build_street_props(greystone_root, shed)
 	terrace.build_organic(greystone_root, shed)
+	var quarters_info := GreystoneQuarters.build(greystone_root, built)
+	turbine_rotor = quarters_info.turbine
+	ambient_cast = quarters_info.ambient
 	pump = ruins.salt_pump(built)
 	preload("res://world/salvage.gd").new().debris(greystone_root)
 	# Subtle v0.7 portal signposts (West Gate road sign to West Bank Depot + garage doorway mat)
-	ArchKit.weathered_sign(greystone_root, Preset.oldshore_arid(), Vector3(-38.6, 1.85, -0.35), 2.7, 0.68, "sign.to_west_depot", "metal_post", 0.0)
+	ArchKit.weathered_sign(greystone_root, Preset.oldshore_arid(), Vector3(-39.6, 1.85, 0.55), 2.7, 0.68, "sign.to_west_depot", "metal_post", 0.0)
 	PropKit.place_portal_marker(greystone_root, "GarageDoorPortalMat", Vector3(-8.35, 0.0, 0.72), Vector2(1.45, 0.75), Color("ffcf86"))
 	# Real 3D warm practical shopfront OmniLight3D rig: rich warm shop pools with tightened range
 	# so shops glow warmly without turning the whole asphalt roadway orange.
@@ -160,12 +169,18 @@ func _ready():
 		)
 	pebbles.bake(greystone_root, "Salt stones")
 
-	# Build Scene Factory v1.0 maps (garage_room interior + west_depot yard), hidden until entered.
-	var room_info := GarageRoomStage.build(self)
-	room_info.root.visible = false
-	map_roots["garage_room"] = room_info.root
-	for cid in room_info.item_nodes:
-		item_nodes[cid] = room_info.item_nodes[cid]
+	# Build Scene Factory v1.2 maps (garage_room, bunkhouse, keeper_ruin interiors + west_depot yard), hidden until entered.
+	for sub in [
+		["garage_room", GarageRoomStage.build(self)],
+		["bunkhouse", BunkhouseStage.build(self)],
+		["keeper_ruin", KeeperRuinStage.build(self)],
+	]:
+		var mid: String = sub[0]
+		var info: Dictionary = sub[1]
+		(info.root as Node3D).visible = false
+		map_roots[mid] = info.root
+		for cid in info.item_nodes:
+			item_nodes[cid] = info.item_nodes[cid]
 
 	var depot_info := WestDepotStage.build(self)
 	depot_info.root.visible = false
@@ -207,7 +222,7 @@ func set_active_map(map_id: String) -> void:
 	active_map = map_id
 	for mid in map_roots:
 		(map_roots[mid] as Node3D).visible = (mid == map_id)
-	horizon.set_visible(map_id != "garage_room")
+	horizon.set_visible(not WorldMap.is_interior(map_id))
 
 
 func sync_cargo(cargo: Cargo) -> void:
@@ -406,6 +421,8 @@ func sync(m: Travel, dt: float, px: float):
 		set_active_map(m.person_map)
 	elapsed += dt
 	pump.rotation.z = -elapsed * .84 + .24 * sin(elapsed * 1.16)
+	if m.person_map == "greystone":
+		GreystoneQuarters.tick_ambient(ambient_cast, turbine_rotor, elapsed)
 	var car_here := m.car_map == m.person_map
 	truck.visible = car_here
 	truck.position = Vector3(m.car.x, 0, m.car.y)
@@ -430,8 +447,10 @@ func sync(m: Travel, dt: float, px: float):
 		_spawn_boot_dust(Vector3(partner_pos.x + partner.just_skid_dir * 0.16, 0.04, partner_pos.y + 0.04), 3, Vector3(partner.just_skid_dir * 1.05, 0.24, 0.06))
 	_update_boot_puffs(dt)
 
-	# Smooth camera zoom: cozy 14.2 indoors, crisp 24.8 on foot, 30.0 driving, 19.5 in dialogue!
-	var want_cam := 14.2 if m.person_map == "garage_room" else (30.0 if m.aboard else (19.5 if in_dialogue else 24.8))
+	# Smooth camera zoom: cozy 14.2–15.6 indoors, crisp 24.8 on foot, 30.0 driving, 19.5 in dialogue!
+	var is_indoor := WorldMap.is_interior(m.person_map)
+	var indoor_size := 15.8 if m.person_map == "bunkhouse" else 14.2
+	var want_cam := indoor_size if is_indoor else (30.0 if m.aboard else (19.5 if in_dialogue else 24.8))
 	cam.size = lerpf(cam.size, want_cam, 1.0 - exp(-6.0 * maxf(dt, 0.001)))
 	if post_mat:
 		post_mat.set_shader_parameter("age", elapsed)
@@ -457,8 +476,9 @@ func sync(m: Travel, dt: float, px: float):
 		surface.set_shader_parameter("up_axis", cam.basis.y)
 	var target := m.car + m.motion * .13 if m.aboard else m.person
 	var overlook := 0.0
-	if m.person_map == "garage_room":
-		target = Vector2(clampf(target.x * 0.25, -1.2, 1.2), clampf(target.y * 0.25 - 0.55, -1.2, 0.6))
+	if is_indoor:
+		var lim_x := 1.6 if m.person_map == "bunkhouse" else 1.2
+		target = Vector2(clampf(target.x * 0.25, -lim_x, lim_x), clampf(target.y * 0.25 - 0.55, -1.2, 0.6))
 		overlook = 0.0
 	elif m.person_map == "west_depot":
 		target.x = clampf(target.x, -9.5, 8.5)
@@ -473,7 +493,7 @@ func sync(m: Travel, dt: float, px: float):
 	target.y = lerpf(target.y, subject.y + .7, smoothstep(0., 1., framing))
 	view = view.lerp(target, 1. - exp(-7.5 * dt))
 	# Snap only the projected camera. Physics stays continuous.
-	var focus := Vector3(0, 1.56 if m.person_map != "garage_room" else 0.95, 0) + cam.basis.y * snappedf(overlook, 1. / px)
+	var focus := Vector3(0, 0.95 if is_indoor else 1.56, 0) + cam.basis.y * snappedf(overlook, 1. / px)
 	cam.position = (
 		focus
 		+ cam.basis.z * 36.
@@ -485,5 +505,5 @@ func sync(m: Travel, dt: float, px: float):
 		var focus_pt := Vector3(focus_xz.x, 1.15, focus_xz.y)
 		var f_dist := maxf(18.0, (focus_pt - cam.position).dot(-cam.basis.z))
 		post_mat.set_shader_parameter("focus_dist", f_dist)
-	if m.person_map != "garage_room":
+	if not is_indoor:
 		horizon.follow(view.x, view.y, px, elapsed)

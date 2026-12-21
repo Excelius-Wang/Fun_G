@@ -11,7 +11,7 @@ const SHADOW := Color("5f4756")
 const IRON := Color("5e4855")
 const CREAM := Color("ffdf98")
 const LIGHT := Color("ffbd75")
-var flooded := true
+var flooded := false
 var states: Array[ShaderMaterial] = []
 var rng := RandomNumberGenerator.new()
 var air := preload("res://world/harbor_air.gd").new()
@@ -136,6 +136,13 @@ func _far_side(p):
 		var mist := Color("edb990").lerp(Color("f6cf9f"), i * .24)
 		for x in range(0, W, 5):
 			p.rect(x, 106 + i * 2 + sin(x * .065 + i) * 1.4, 6, 3, mist)
+	# Distant White Salt Port crane silhouettes barely legible in warm dust haze (far right NE horizon).
+	var crane_tint := Color("c79385")
+	for cx in [1285, 1340, 1412]:
+		p.rect(cx, 88, 2, 27, crane_tint)
+		p.rect(cx + 8, 92, 2, 23, crane_tint)
+		p.line(Vector2(cx, 89), Vector2(cx + 22, 81), crane_tint, 2)
+		p.line(Vector2(cx + 10, 93), Vector2(cx + 22, 81), Color("d59f89"), 1)
 	# The old railway thins into haze before the first collapsed span.
 	for i in 8:
 		var x := 161 + i * 39
@@ -259,7 +266,7 @@ func build(cam: Camera3D):
 	layer(cam, Ink.new(W, H))
 	for wet in [false, true]:
 		states.append(preload("res://world/salt_basin.gd").new().paint(wet))
-	set_flood(true)
+	set_flood(false)
 	p = Ink.new(W, H)
 	_stranded(p)
 	_bank(p)
