@@ -9,6 +9,17 @@ const POST_SHADER = preload("res://shaders/hd2d_post.gdshader")
 const DUST_SHADER = preload("res://shaders/hd2d_dust.gdshader")
 const Parts = preload("res://world/parts.gd")
 const Map = preload("res://world/streets.gd")
+const Cargo = preload("res://gameplay/cargo_ledger.gd")
+const Preset = preload("res://world/kit/region_preset.gd")
+const ArchKit = preload("res://world/kit/architecture_kit.gd")
+const PropKit = preload("res://world/kit/prop_card_kit.gd")
+const GarageRoomStage = preload("res://world/maps/garage_room_stage.gd")
+const WestDepotStage = preload("res://world/maps/west_depot_stage.gd")
+var active_map := "greystone"
+var greystone_root := Node3D.new()
+var map_roots := {}
+var map_roads := {}
+var item_nodes := {}
 var cam := Camera3D.new()
 var truck := Rig.new()
 var walker := Hd2dActor.new("cal")
@@ -74,6 +85,9 @@ func _ready():
 	post_mat.shader = POST_SHADER
 	post_quad.material_override = post_mat
 	cam.add_child(post_quad)
+	greystone_root.name = "Map_greystone"
+	add_child(greystone_root)
+	map_roots["greystone"] = greystone_root
 	road.shader = ROAD
 	road.set_shader_parameter("tex_road", preload("res://assets/world/arch_road.png"))
 	road.set_shader_parameter("nrm_road", preload("res://assets/world/arch_road_normal.png"))
@@ -82,17 +96,18 @@ func _ready():
 	road.set_shader_parameter("vehicle_scale", Travel.BODY_SCALE)
 	road.set_shader_parameter("puddle", Travel.WATER)
 	road.set_shader_parameter("radii", Travel.RADII)
+	map_roads["greystone"] = road
 	var basin := MeshInstance3D.new()
 	var tile := PlaneMesh.new()
 	tile.size = Vector2(120., 54.)
 	basin.mesh = tile
 	basin.position.z = 18.42
 	basin.material_override = road
-	add_child(basin)
+	greystone_root.add_child(basin)
 	var built := Node3D.new()
 	built.name = "Reoccupied blocks"
 	built.scale.y = Map.ELEVATION
-	add_child(built)
+	greystone_root.add_child(built)
 	var shed: Transform3D = Garage.new().build(built)
 	preload("res://world/frontages.gd").new().draw(built, shed)
 	var ruins := preload("res://world/reclaimed.gd").new()
@@ -101,10 +116,13 @@ func _ready():
 	showcase.build_showcase(built, shed)
 	var terrace := preload("res://world/terrace.gd")
 	terrace.build_architecture(built, shed)
-	showcase.build_street_props(self, shed)
-	terrace.build_organic(self, shed)
+	showcase.build_street_props(greystone_root, shed)
+	terrace.build_organic(greystone_root, shed)
 	pump = ruins.salt_pump(built)
-	preload("res://world/salvage.gd").new().debris(self)
+	preload("res://world/salvage.gd").new().debris(greystone_root)
+	# Subtle v0.7 portal signposts (West Gate road sign to West Bank Depot + garage doorway mat)
+	ArchKit.weathered_sign(greystone_root, Preset.oldshore_arid(), Vector3(-38.6, 1.85, -0.35), 2.7, 0.68, "sign.to_west_depot", "metal_post", 0.0)
+	PropKit.place_portal_marker(greystone_root, "GarageDoorPortalMat", Vector3(-8.35, 0.0, 0.72), Vector2(1.45, 0.75), Color("ffcf86"))
 	# Real 3D warm practical shopfront OmniLight3D rig: rich warm shop pools with tightened range
 	# so shops glow warmly without turning the whole asphalt roadway orange.
 	_add_shop_light("GarageBayLight", shed * Vector3(1.75, 2.55, 1.45), Color("ffd39a"), 2.00, 6.2, 1.46)
@@ -114,12 +132,12 @@ func _ready():
 	# Only static roof and salvage meshes can cut away. The player and
 	# their truck use the same paint shader but separate materials.
 	var facade_shader := preload("res://shaders/hd2d_facade.gdshader")
-	for node in built.get_children() + get_children():
+	for node in built.get_children() + greystone_root.get_children():
 		if node is MeshInstance3D:
 			var surface = node.material_override
 			if surface is ShaderMaterial and (surface.shader == Parts.PAINT or surface.shader == facade_shader):
 				cover.append(surface)
-	plants = Meadow.plant(self, Travel.WATER, Travel.RADII)
+	plants = Meadow.plant(greystone_root, Travel.WATER, Travel.RADII)
 	truck.scale = Vector3.ONE * Travel.BODY_SCALE
 	add_child(truck)
 	walker.can_run = true
@@ -140,7 +158,21 @@ func _ready():
 		pebbles.tube(
 			x, 0, z, r, r * 1.45, ["9c6250", "db9462", "825350", "cc7957"][i % 4], Vector3.UP, 6
 		)
-	pebbles.bake(self, "Salt stones")
+	pebbles.bake(greystone_root, "Salt stones")
+
+	# Build Scene Factory v1.0 maps (garage_room interior + west_depot yard), hidden until entered.
+	var room_info := GarageRoomStage.build(self)
+	room_info.root.visible = false
+	map_roots["garage_room"] = room_info.root
+	for cid in room_info.item_nodes:
+		item_nodes[cid] = room_info.item_nodes[cid]
+
+	var depot_info := WestDepotStage.build(self)
+	depot_info.root.visible = false
+	map_roots["west_depot"] = depot_info.root
+	map_roads["west_depot"] = depot_info.road
+	for cid in depot_info.item_nodes:
+		item_nodes[cid] = depot_info.item_nodes[cid]
 	for i in 36:
 		var puff := MeshInstance3D.new()
 		var m := BoxMesh.new()
@@ -168,17 +200,36 @@ func _add_shop_light(
 	l.omni_range = radius
 	l.omni_attenuation = atten
 	l.shadow_enabled = false
-	add_child(l)
+	greystone_root.add_child(l)
+
+
+func set_active_map(map_id: String) -> void:
+	active_map = map_id
+	for mid in map_roots:
+		(map_roots[mid] as Node3D).visible = (mid == map_id)
+	horizon.set_visible(map_id != "garage_room")
+
+
+func sync_cargo(cargo: Cargo) -> void:
+	if cargo == null:
+		return
+	for cid in item_nodes:
+		var entry: Dictionary = item_nodes[cid]
+		var n: Node3D = entry.node
+		n.visible = cargo.count_at(Cargo.container_loc(cid), String(entry.item_id)) > 0
 
 
 func reset(m: Travel):
-	view = Vector2.ZERO
+	set_active_map(m.person_map)
+	view = Vector2.ZERO if m.person_map != "west_depot" else (m.car if m.aboard else m.person)
 	previous = m.car
 	walker.reset_state()
 	partner.reset_state()
 	partner_pos = m.person + Vector2(1.36, 0.14)
 	if not m.safe_on_foot(partner_pos):
 		partner_pos = m.person + Vector2(-1.36, 0.14)
+	if not m.safe_on_foot(partner_pos):
+		partner_pos = m.person + Vector2(0.0, 0.9)
 	trail.clear()
 	trail.append(partner_pos)
 	trail.append(m.person)
@@ -303,16 +354,23 @@ func tracks(m: Travel, dt: float):
 		puff.set_meta("age", age)
 		if age > .73 or puff.position.y < 0.:
 			puff.hide()
-	road.set_shader_parameter("tracks", marks)
-	road.set_shader_parameter("wakes", wakes)
+	var active_road: ShaderMaterial = map_roads.get(m.person_map, null)
+	if active_road != null:
+		active_road.set_shader_parameter("tracks", marks)
+		active_road.set_shader_parameter("wakes", wakes)
 
 
 func sync(m: Travel, dt: float, px: float):
+	if active_map != m.person_map:
+		set_active_map(m.person_map)
 	elapsed += dt
 	pump.rotation.z = -elapsed * .84 + .24 * sin(elapsed * 1.16)
+	var car_here := m.car_map == m.person_map
+	truck.visible = car_here
 	truck.position = Vector3(m.car.x, 0, m.car.y)
 	truck.rotation.y = m.angle
-	truck.roll(m.speed * dt / Travel.BODY_SCALE, elapsed, m.speed)
+	if car_here:
+		truck.roll(m.speed * dt / Travel.BODY_SCALE, elapsed, m.speed)
 	# Folded 38-deg billboard feet pin directly to the street (no camera-Z pull needed!).
 	walker.position = Vector3(m.person.x, 0.015, m.person.y)
 	walker.visible = not m.aboard
@@ -364,40 +422,50 @@ func sync(m: Travel, dt: float, px: float):
 	partner.tick(partner_vel, dt, partner_run)
 	_update_boot_puffs(dt)
 
-	# Smooth camera zoom: crisp 24.8 on foot, 30.0 driving, 19.5 in dialogue!
-	var want_cam := 30.0 if m.aboard else (19.5 if in_dialogue else 24.8)
+	# Smooth camera zoom: cozy 14.2 indoors, crisp 24.8 on foot, 30.0 driving, 19.5 in dialogue!
+	var want_cam := 14.2 if m.person_map == "garage_room" else (30.0 if m.aboard else (19.5 if in_dialogue else 24.8))
 	cam.size = lerpf(cam.size, want_cam, 1.0 - exp(-6.0 * maxf(dt, 0.001)))
 	if post_mat:
 		post_mat.set_shader_parameter("age", elapsed)
 		post_mat.set_shader_parameter("cal_boots", Vector2(90.0, 90.0) if m.aboard else m.person)
 		post_mat.set_shader_parameter("partner_boots", partner_pos if (show_partner and not m.aboard) else Vector2(90.0, 90.0))
 
-	plants.set_shader_parameter("walker", m.person if not m.aboard else Vector2(99, 99))
-	plants.set_shader_parameter("truck", m.car)
+	var car_on_map := m.car_map == m.person_map
+	plants.set_shader_parameter("walker", m.person if (m.person_map == "greystone" and not m.aboard) else Vector2(99, 99))
+	plants.set_shader_parameter("truck", m.car if m.car_map == "greystone" else Vector2(99, 99))
 	plants.set_shader_parameter("angle", m.angle)
-	road.set_shader_parameter("car", Vector3(m.car.x, m.car.y, m.angle))
-	# Hide old procedural flat shadow blob under Cal since Hd2dActor has dual-layer contact shadow
-	road.set_shader_parameter("feet", m.car if m.aboard else Vector2(99.0, 99.0))
+	var active_road: ShaderMaterial = map_roads.get(m.person_map, null)
+	if active_road != null:
+		active_road.set_shader_parameter("car", Vector3(m.car.x, m.car.y, m.angle) if car_on_map else Vector3(99.0, 99.0, 0.0))
+		active_road.set_shader_parameter("feet", m.car if (m.aboard and car_on_map) else Vector2(99.0, 99.0))
+		active_road.set_shader_parameter("clock", elapsed)
 	plants.set_shader_parameter("clock", elapsed)
-	road.set_shader_parameter("clock", elapsed)
-	tracks(m, dt)
+	if car_on_map:
+		tracks(m, dt)
 	var subject := m.car if m.aboard else m.person
 	var span := m.forward() * Travel.AXLE if m.aboard else Vector2.ZERO
 	for surface in cover:
 		surface.set_shader_parameter("sight", Vector4(subject.x, subject.y, span.x, span.y))
 		surface.set_shader_parameter("up_axis", cam.basis.y)
 	var target := m.car + m.motion * .13 if m.aboard else m.person
-	target.x = signf(target.x) * maxf(0., absf(target.x) - 3.3)
-	target.y = clampf(target.y - 3.55, -2.6, 20.4)
+	var overlook := 0.0
+	if m.person_map == "garage_room":
+		target = Vector2(clampf(target.x * 0.25, -1.2, 1.2), clampf(target.y * 0.25 - 0.55, -1.2, 0.6))
+		overlook = 0.0
+	elif m.person_map == "west_depot":
+		target.x = clampf(target.x, -9.5, 8.5)
+		target.y = clampf(target.y - 2.6, -5.2, 7.2)
+		overlook = 1.45 * (1. - smoothstep(-3.0, 6.0, view.y))
+	else:
+		target.x = signf(target.x) * maxf(0., absf(target.x) - 3.3)
+		target.y = clampf(target.y - 3.55, -2.6, 20.4)
+		overlook = 1.88 * (1. - smoothstep(0., 8., view.y))
 	# Make room for the conversation without hiding the speakers behind the text.
 	framing = move_toward(framing, 1. if in_dialogue else 0., dt * 5.)
 	target.y = lerpf(target.y, subject.y + .7, smoothstep(0., 1., framing))
 	view = view.lerp(target, 1. - exp(-7.5 * dt))
 	# Snap only the projected camera. Physics stays continuous.
-	# Open a view of the lake from the high road. Keep the familiar
-	# camera framing as the driver heads into the alley and south street.
-	var overlook := 1.88 * (1. - smoothstep(0., 8., view.y))
-	var focus := Vector3(0, 1.56, 0) + cam.basis.y * snappedf(overlook, 1. / px)
+	var focus := Vector3(0, 1.56 if m.person_map != "garage_room" else 0.95, 0) + cam.basis.y * snappedf(overlook, 1. / px)
 	cam.position = (
 		focus
 		+ cam.basis.z * 36.
@@ -409,4 +477,5 @@ func sync(m: Travel, dt: float, px: float):
 		var focus_pt := Vector3(focus_xz.x, 1.15, focus_xz.y)
 		var f_dist := maxf(18.0, (focus_pt - cam.position).dot(-cam.basis.z))
 		post_mat.set_shader_parameter("focus_dist", f_dist)
-	horizon.follow(view.x, view.y, px, elapsed)
+	if m.person_map != "garage_room":
+		horizon.follow(view.x, view.y, px, elapsed)

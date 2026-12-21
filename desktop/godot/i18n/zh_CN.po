@@ -359,3 +359,123 @@ msgstr "每次任务进展自动保存。手动存档单独保留。"
 
 msgid "save.settings"
 msgstr "语言偏好未能写入"
+
+msgid "map.garage_room"
+msgstr "灰石修理铺内间"
+
+msgid "map.west_depot"
+msgstr "西岸货站"
+
+msgid "portal.enter_garage"
+msgstr "进入修理铺"
+
+msgid "portal.leave_garage"
+msgstr "回到北岸公路"
+
+msgid "portal.to_west_depot"
+msgstr "前往西岸货站"
+
+msgid "portal.to_greystone"
+msgstr "返回灰石镇"
+
+msgid "sign.to_west_depot"
+msgstr "← 西岸货站"
+
+msgid "sign.to_greystone"
+msgstr "灰石镇 →"
+
+msgid "sign.west_depot_bay"
+msgstr "西岸货站 · 一站台"
+
+msgid "sign.west_depot_dispatch"
+msgstr "旧调度室"
+
+msgid "container.garage_bench"
+msgstr "修理铺零件箱"
+
+msgid "container.depot_motor_crate"
+msgstr "一站台装卸架"
+
+msgid "container.depot_side_locker"
+msgstr "调度室工具柜"
+
+msgid "container.depot_scrap_bin"
+msgstr "脱轨货箱残骸"
+
+msgid "item.spare_belt"
+msgstr "备用传动带"
+
+msgid "item.pump_motor"
+msgstr "工业水泵电机"
+
+msgid "item.salvage_core"
+msgstr "通用改造核心"
+
+msgid "item.relay_pack"
+msgstr "重型继电箱"
+
+msgid "item.motor_rubbing"
+msgstr "电机铭牌拓印"
+
+msgid "cargo.title"
+msgstr "行囊与货舱"
+
+msgid "cargo.pack_summary"
+msgstr "随身背包  {s}/{ms} 格  ·  {w}/{mw} kg"
+
+msgid "cargo.truck_summary"
+msgstr "半履带货舱  {s}/{ms} 格  ·  {w}/{mw} kg"
+
+msgid "cargo.truck_far"
+msgstr "半履带车不在近旁（无法装卸）"
+
+msgid "cargo.take"
+msgstr "取走  {item}  ({w}kg·{s}格)  →  背包"
+
+msgid "cargo.put"
+msgstr "放回  {item}  ({w}kg)  →  {box}"
+
+msgid "cargo.load"
+msgstr "装车  {item}  ({w}kg·{s}格)  →  货舱"
+
+msgid "cargo.unload"
+msgstr "卸车  {item}  ({w}kg)  →  背包"
+
+msgid "cargo.empty_box"
+msgstr "这里已经空了。"
+
+msgid "cargo.close"
+msgstr "收起"
+
+msgid "cargo.moved"
+msgstr "已整理物品"
+
+msgid "cargo.not_enough"
+msgstr "容器里已经没有这件物品"
+
+msgid "cargo.pack_full"
+msgstr "背包格位已满，放不下了"
+
+msgid "cargo.pack_overweight"
+msgstr "随身负重超限，先卸一部分到车上"
+
+msgid "cargo.truck_full"
+msgstr "车厢格位已满"
+
+msgid "cargo.truck_overweight"
+msgstr "车厢载重超限，需要取舍货物"
+
+msgid "cargo.controls"
+msgstr "↑ ↓  选择     空格  装卸     B / Esc  关闭"
+
+msgid "hud.portal"
+msgstr "空格  {dest}"
+
+msgid "hud.portal_drive"
+msgstr "Enter  {dest}"
+
+msgid "hud.container"
+msgstr "空格  翻找 {box}"
+
+msgid "hud.cargo"
+msgstr "B  行囊"

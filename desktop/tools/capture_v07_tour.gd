@@ -1,0 +1,108 @@
+extends SceneTree
+## Scene Factory v1.0 Visual & Interactive Verification Harness for v0.7:
+## Renders real Mobile Vulkan frames of:
+##   1. Greystone Garage portal approach (regression check)
+##   2. Greystone Garage Interior (garage_room)
+##   3. Cargo Transfer UI panel (checks zero text overflow in zh_CN & en)
+##   4. West Bank Depot Yard (west_depot, 90% decay + Route B hero prop_pump_motor)
+##   5. West Bank Depot after picking up pump_motor & loading into Half-Track
+
+const OUT_SIZE := Vector2i(1280, 720)
+const Cargo = preload("res://gameplay/cargo_ledger.gd")
+var out_dir := ""
+
+
+func _initialize():
+	call_deferred("_run")
+
+
+func _capture(filename: String, frames := 4):
+	for _i in frames:
+		await process_frame
+		await RenderingServer.frame_post_draw
+	var im := root.get_texture().get_image()
+	if im.get_size() != OUT_SIZE:
+		im.resize(OUT_SIZE.x, OUT_SIZE.y, Image.INTERPOLATE_BILINEAR)
+	im.save_png(out_dir.path_join(filename))
+	print("CAPTURED ", filename)
+
+
+func _run():
+	var argv := OS.get_cmdline_user_args()
+	out_dir = argv[0] if argv.size() > 0 else "/tmp/v07_tour"
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	root.size = OUT_SIZE
+	root.content_scale_size = OUT_SIZE
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+
+	var packed: PackedScene = load("res://yard.tscn")
+	var yard = packed.instantiate()
+	root.add_child(yard)
+	await process_frame
+	await process_frame
+
+	# 1. Greystone Garage doorway portal prompt
+	yard.sim.aboard = false
+	yard.sim.person = Vector2(-8.35, 0.85)
+	yard.stage.reset(yard.sim)
+	yard.stage.view = Vector2(-3.6, 0.2)
+	yard.stage.sync_cargo(yard.cargo)
+	await _capture("01_greystone_garage_door.png", 4)
+
+	# 2. Enter Greystone Garage Interior via real portal seam
+	var p_in: Dictionary = yard.sim.map.nearby_portal(yard.sim.person, false)
+	assert(not p_in.is_empty() and yard.enter_portal(p_in), "Failed entering garage_room")
+	yard.sim.person = Vector2(-1.35, -0.35)
+	yard.stage.reset(yard.sim)
+	yard.stage.cam.size = 14.2
+	await _capture("02_garage_room_interior.png", 4)
+
+	# 3. Open Cargo Transfer UI on garage_bench & verify zero overflow in zh_CN and en
+	var bench: Dictionary = yard.sim.map.nearby_container(yard.sim.person, false)
+	assert(not bench.is_empty(), "Garage bench container not found")
+	yard.book.open_cargo(bench, yard.sim.near())
+	await _capture("03_cargo_panel_zh.png", 3)
+	assert(not yard.book.overflow, "Chinese cargo panel overflowed!")
+	TranslationServer.set_locale("en")
+	await _capture("03b_cargo_panel_en.png", 2)
+	assert(not yard.book.overflow, "English cargo panel overflowed!")
+	TranslationServer.set_locale("zh_CN")
+	yard.book.open("")
+
+	# 4. Exit garage, drive through West Gate to West Bank Depot Yard!
+	yard.sim.person = Vector2(0.0, 2.25)
+	var p_out: Dictionary = yard.sim.map.nearby_portal(yard.sim.person, false)
+	assert(yard.enter_portal(p_out), "Failed leaving garage_room")
+	yard.sim.aboard = true
+	yard.sim.car = Vector2(-38.0, 3.12)
+	yard.sim.angle = PI
+	var p_west: Dictionary = yard.sim.map.nearby_portal(yard.sim.car, true)
+	assert(yard.enter_portal(p_west), "Failed driving to west_depot")
+	# Park Half-Track cleanly near Bay 1 loading dock to frame shed + motor + crane + boxcar + sea!
+	yard.sim.car = Vector2(-4.8, 1.4)
+	yard.sim.angle = PI
+	yard.sim.aboard = false
+	yard.sim.person = Vector2(-9.6, -1.2)
+	yard.stage.reset(yard.sim)
+	yard.stage.partner_pos = Vector2(-8.2, -0.9)
+	yard.stage.view = Vector2(-6.4, 0.35)
+	yard.stage.cam.size = 24.8
+	yard.stage.sync_cargo(yard.cargo)
+	await _capture("04_west_depot_yard.png", 5)
+
+	# 5. Pick up pump_motor from Bay 1 Loading Rack -> Pack -> Truck and verify visual disappears!
+	var crate_loc := Cargo.container_loc("depot_motor_crate")
+	assert(yard.cargo.transfer("pump_motor", crate_loc, Cargo.PACK).ok, "Failed taking motor")
+	assert(yard.cargo.transfer("pump_motor", Cargo.PACK, Cargo.TRUCK).ok, "Failed loading motor")
+	yard.stage.sync_cargo(yard.cargo)
+	yard.sim.person = Vector2(-6.2, 0.2)
+	yard.stage.partner_pos = Vector2(-7.5, 0.4)
+	yard.book.open_cargo({}, true)
+	await _capture("05_west_depot_loaded_truck.png", 3)
+	assert(not yard.book.overflow, "Truck cargo panel overflowed!")
+	yard.book.open("")
+	await _capture("05b_west_depot_motor_taken.png", 3)
+
+	print("V07 VISUAL TOUR PASS")
+	quit(0)

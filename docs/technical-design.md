@@ -8,12 +8,12 @@
 
 | 职责 | 代码入口 | 已有边界 |
 | --- | --- | --- |
-| 运行与输入 | [yard.tscn](../desktop/godot/yard.tscn)、[yard.gd](../desktop/godot/yard.gd) | 连接键盘、菜单、对话、手记、人车与画面。测试时切换到专用存档目录或关闭保存。 |
-| 人车与道路 | [travel.gd](../desktop/godot/actors/travel.gd)、[streets.gd](../desktop/godot/world/streets.gd) | 平面坐标以米为试验单位，向右为 +X，向下为 +Z。街道定义共用的几何和障碍，人车模型计算移动、转向、上下车与碰撞。 |
-| 委托 | [pump_order.gd](../desktop/godot/gameplay/pump_order.gd) | `pump` 和 `supper` 保存两条线的进度。按当前人物和页面验证动作。交回拓印的 `filed` 只表示已经记下型号。 |
-| 世界与反馈 | [stage.gd](../desktop/godot/world/stage.gd)、[locals.gd](../desktop/godot/world/locals.gd) | 正交镜头、像素人物和场景跟随模拟状态。灯、碗与饭盒反映选择，不能靠节点可见性推断任务是否完成。 |
-| 界面与语言 | [fieldbook.gd](../desktop/godot/interface/fieldbook.gd)、[翻译目录](../desktop/godot/i18n/) | 文本键、占位符、选项动作和任务标识分开。中文与英文可在对话中切换。偏好独立保存在设置中。 |
-| 存读档 | [save_store.gd](../desktop/godot/persistence/save_store.gd) | JSON v1 只接受 `greystone`，保存人车与委托。新模型校验成功后才替换运行状态。自动档与手动档独立，临时写入、校验、备份，未知版本保护原文件。 |
+| 运行与输入 | [yard.tscn](../desktop/godot/yard.tscn)、[yard.gd](../desktop/godot/yard.gd) | 连接键盘、菜单、对话、手记、行囊/货舱面板（`B` 键）、出入口切换、人车与画面。测试时切换到专用存档目录或关闭保存。 |
+| 地图契约与人车 | [world_map.gd](../desktop/godot/world/world_map.gd)、[travel.gd](../desktop/godot/actors/travel.gd)、[streets.gd](../desktop/godot/world/streets.gd) | `WorldMap` 统一登记 `greystone`、`garage_room`、`west_depot` 的边界、障碍、水洼、出入口（区分徒步门户与车辆门户）与容器。`Travel` 分开记录 `person_map` 与 `car_map`，徒步进室内时车留原处。 |
+| 委托与货舱 | [pump_order.gd](../desktop/godot/gameplay/pump_order.gd)、[cargo_ledger.gd](../desktop/godot/gameplay/cargo_ledger.gd) | `PumpOrder` 保存委托进度；`CargoLedger` 统一管理容器、随身背包与车厢货舱的原子转运（容量为试验输入，任务道具零占格零负重，失败原子回滚、总量守恒）。 |
+| 世界与场景工厂 | [stage.gd](../desktop/godot/world/stage.gd)、[locals.gd](../desktop/godot/world/locals.gd)、[world/kit/](../desktop/godot/world/kit/architecture_kit.gd)、[world/maps/](../desktop/godot/world/maps/west_depot_stage.gd) | 正交 38° 镜头、像素人物与多地图根节点切换；新空间统一使用[场景工厂 v1.0](art/scene-workflow.md)参数化套件与 2.5D 英雄道具卡，实景拾取物显隐随 `CargoLedger` 同步。 |
+| 界面与语言 | [fieldbook.gd](../desktop/godot/interface/fieldbook.gd)、[翻译目录](../desktop/godot/i18n/) | 文本键、占位符、选项动作、货舱转运提示与任务标识分开。中文与英文可随时切换。偏好独立保存在设置中。 |
+| 存读档 | [save_store.gd](../desktop/godot/persistence/save_store.gd) | JSON v2 持久化 `map`（人物所在图）、`car_map`（车辆所在图）、人车位置、委托与 `cargo` 快照，并在内存中无损迁移合法 v1 灰石镇存档。新模型校验成功后才替换运行状态，保留临时写入、`.bak` 备份与未知高版本锁护。 |
 
 **一个例子。** 玩家选送面时，对话界面把动作交给委托规则。规则根据当前进度决定是否接受，镇民和手记读取进度更新表现，存档写入任务标识。读回后可以重新生成灯、碗和饭盒。无需保存对话控件、当前动画帧或显示语言。
 
@@ -48,7 +48,7 @@
 
 | 环境 | 承担工作 | 常用检查与交接方式 | 边界与限制 |
 | --- | --- | --- | --- |
-| **Linux 开发机** | 主力写代码、写文档、调用 Agy（Gemini）、运行 Python 资产打包脚本与 Godot 4.8 无头检查 | `desktop/tools/macos.sh test`（需确保 `godot` 4.8 在 PATH 中或通过 `GODOT` 指定；已实测通过全部 1,525 项检查） | 不跑 Metal 实机渲染、不执行 `proof`/`build`/`bench`/`all`，不能替代画面与手感验收 |
+| **Linux 开发机** | 主力写代码、写文档、调用 Agy（Gemini）、运行 Python 资产打包脚本与 Godot 4.8 无头检查 | `desktop/tools/macos.sh test`（已实测通过全部 1,753 项检查：原 1,525 项 ＋ `v07_checks` 97 项 ＋ `scene_checks` 131 项）及 Lavapipe Mobile 视觉验图 | 不跑 Metal 实机渲染、不执行 `proof`/`build`/`bench`/`all`，不能替代 Mac 实机 60fps 与手感验收 |
 | **独立 3D 资产任务机** | 按需运行 3D 资产生成、重建、减面或离线烘焙等重算力模型任务 | 只把可入库的轻量化成品（如烘焙图集、规范网格）与生成脚本提交回仓库，并记录模型来源与商用许可边界 | 大体积模型权重与中间产物不进 Git（放 `desktop/build/` 或机内缓存），严禁直接入库带地域或版权限制的第三方模型 |
 | **Mac 实机** | 拉取最新提交后执行 Metal 图形验证、录像、真人试玩、测帧与 `Oldshore.app` 打包签名 | `FUN_G_BUILTIN_ONLY=1 desktop/tools/macos.sh proof` 与 `all`；按 [试玩检查项](art-bible.md#建议的试玩检查项) 人工判断 | 尽量少在 Mac 侧依赖需代理的云端大模型；开窗限定在独立非主屏内屏，无法确认时保持无窗口 |
 

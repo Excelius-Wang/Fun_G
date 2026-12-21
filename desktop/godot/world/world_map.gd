@@ -1,0 +1,200 @@
+extends RefCounted
+## Unified spatial contract for every playable map (town street, interior room, expedition yard).
+## Travel, SaveStore, Stage builders, and HUD read bounds, collision, portals, and containers here
+## instead of hardcoding Greystone street constants.
+const Streets = preload("res://world/streets.gd")
+
+var id := ""
+var title_key := ""
+var yard := Rect2()
+var obstacles: Array[Rect2] = []
+var water := Vector2(999.0, 999.0)
+var radii := Vector2.ZERO
+var vehicle_allowed := true
+var foot_spawn := Vector2.ZERO
+var car_spawn := Vector2.ZERO
+var car_angle := 0.0
+var portals: Array[Dictionary] = []
+var containers: Array[Dictionary] = []
+
+
+static func all_ids() -> PackedStringArray:
+	return PackedStringArray(["greystone", "garage_room", "west_depot"])
+
+
+static func has_map(map_id: String) -> bool:
+	return map_id in ["greystone", "garage_room", "west_depot"]
+
+
+static func for_id(map_id: String):
+	match map_id:
+		"greystone":
+			return _greystone()
+		"garage_room":
+			return _garage_room()
+		"west_depot":
+			return _west_depot()
+	return null
+
+
+func open_ground(p: Vector2, r: float) -> bool:
+	if not yard.grow(-r).has_point(p):
+		return false
+	for s in obstacles:
+		var near := p.clamp(s.position, s.end)
+		if near.distance_squared_to(p) < r * r:
+			return false
+	return true
+
+
+func nearby_portal(pos: Vector2, aboard: bool) -> Dictionary:
+	for portal in portals:
+		if aboard and not bool(portal.get("allow_vehicle", false)):
+			continue
+		var zone: Rect2 = portal.get("zone", Rect2())
+		if zone.has_point(pos):
+			return portal
+	return {}
+
+
+func nearby_container(pos: Vector2, aboard: bool) -> Dictionary:
+	if aboard:
+		return {}
+	var best := {}
+	var best_d := INF
+	for c in containers:
+		var d := pos.distance_to(c.pos)
+		if d <= float(c.reach) and d < best_d:
+			best = c
+			best_d = d
+	return best
+
+
+func place(pos: Vector2) -> Array:
+	if id == "greystone":
+		return Streets.place(pos)
+	return []
+
+
+static func _greystone():
+	var m := new()
+	m.id = "greystone"
+	m.title_key = "town"
+	m.yard = Streets.YARD
+	m.obstacles = Streets.obstacles()
+	m.water = Streets.WATER
+	m.radii = Streets.RADII
+	m.vehicle_allowed = true
+	m.foot_spawn = Vector2(-2.11, 3.58)
+	m.car_spawn = Vector2(1.46, 3.12)
+	m.car_angle = 0.0
+	m.portals = [
+		{
+			"id": "to_garage_room",
+			"label_key": "portal.enter_garage",
+			"zone": Rect2(-9.4, -0.1, 1.9, 1.55),
+			"target_map": "garage_room",
+			"target_foot": Vector2(0.0, 2.25),
+			"allow_vehicle": false,
+		},
+		{
+			"id": "to_west_depot",
+			"label_key": "portal.to_west_depot",
+			"zone": Rect2(-41.0, 0.2, 4.4, 6.2),
+			"target_map": "west_depot",
+			"target_foot": Vector2(12.2, 3.1),
+			"target_car": Vector2(11.4, 3.1),
+			"target_angle": PI,
+			"allow_vehicle": true,
+		},
+	]
+	m.containers = []
+	return m
+
+
+static func _garage_room():
+	var m := new()
+	m.id = "garage_room"
+	m.title_key = "map.garage_room"
+	m.yard = Rect2(-4.8, -3.2, 9.6, 6.4)
+	m.obstacles = [
+		Rect2(-4.8, -3.2, 4.2, 1.55),
+		Rect2(1.8, -3.2, 3.0, 1.65),
+		Rect2(-4.8, 0.8, 1.4, 2.4),
+	]
+	m.vehicle_allowed = false
+	m.foot_spawn = Vector2(0.0, 2.25)
+	m.car_spawn = Vector2.ZERO
+	m.car_angle = 0.0
+	m.portals = [
+		{
+			"id": "to_greystone",
+			"label_key": "portal.leave_garage",
+			"zone": Rect2(-1.3, 1.85, 2.6, 1.35),
+			"target_map": "greystone",
+			"target_foot": Vector2(-8.35, 0.85),
+			"allow_vehicle": false,
+		},
+	]
+	m.containers = [
+		{
+			"id": "garage_bench",
+			"label_key": "container.garage_bench",
+			"pos": Vector2(-1.4, -1.25),
+			"reach": 2.1,
+		},
+	]
+	return m
+
+
+static func _west_depot():
+	var m := new()
+	m.id = "west_depot"
+	m.title_key = "map.west_depot"
+	m.yard = Rect2(-18.0, -8.0, 34.0, 22.0)
+	m.obstacles = [
+		Rect2(-16.5, -7.8, 10.5, 4.6),
+		Rect2(-2.0, -7.8, 9.2, 4.2),
+		Rect2(-16.0, 6.2, 7.2, 4.2),
+		Rect2(-1.8, 6.8, 4.8, 3.6),
+		Rect2(6.8, 7.6, 5.4, 3.4),
+	]
+	m.water = Vector2(-8.2, 2.8)
+	m.radii = Vector2(2.3, 1.1)
+	m.vehicle_allowed = true
+	m.foot_spawn = Vector2(12.2, 3.1)
+	m.car_spawn = Vector2(11.4, 3.1)
+	m.car_angle = PI
+	m.portals = [
+		{
+			"id": "to_greystone",
+			"label_key": "portal.to_greystone",
+			"zone": Rect2(10.4, -0.5, 5.6, 7.2),
+			"target_map": "greystone",
+			"target_foot": Vector2(-36.2, 3.12),
+			"target_car": Vector2(-35.2, 3.12),
+			"target_angle": 0.0,
+			"allow_vehicle": true,
+		},
+	]
+	m.containers = [
+		{
+			"id": "depot_motor_crate",
+			"label_key": "container.depot_motor_crate",
+			"pos": Vector2(-10.5, -2.6),
+			"reach": 2.4,
+		},
+		{
+			"id": "depot_side_locker",
+			"label_key": "container.depot_side_locker",
+			"pos": Vector2(2.6, -3.0),
+			"reach": 2.2,
+		},
+		{
+			"id": "depot_scrap_bin",
+			"label_key": "container.depot_scrap_bin",
+			"pos": Vector2(-11.2, 5.6),
+			"reach": 2.3,
+		},
+	]
+	return m

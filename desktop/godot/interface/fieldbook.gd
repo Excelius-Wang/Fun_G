@@ -4,6 +4,7 @@ extends Control
 ## Dialogue portraits follow Scheme P-2: crisp static v4 HD busts with smooth
 ## slide-in, speaker spotlight, 0.18s expression crossfade & snappy typewriter text.
 const Order = preload("res://gameplay/pump_order.gd")
+const Cargo = preload("res://gameplay/cargo_ledger.gd")
 const BUST_SHADER := preload("res://shaders/live_bust.gdshader")
 const GOLD := Color("ffcb77")
 const PAPER := Color("fff0d0")
@@ -17,6 +18,9 @@ const BUST_SIZE := Vector2(290.0, 316.0)
 
 var font: Font
 var order: Order
+var cargo: Cargo
+var cargo_container := {}
+var cargo_near_truck := false
 var mode := ""
 var who := ""
 var page := {}
@@ -178,6 +182,69 @@ func talk(job: String, avatar: Texture2D):
 	_bind_pack(npc_view, npc_mat, npc_packs.get(job, {}), false, true)
 
 
+func open_cargo(container: Dictionary, near_truck: bool):
+	open("cargo")
+	cargo_container = container
+	cargo_near_truck = near_truck
+
+
+func _cargo_rows() -> Array:
+	var rows: Array = []
+	if cargo == null:
+		return rows
+	var has_box := not cargo_container.is_empty()
+	if has_box:
+		var cid := String(cargo_container.id)
+		var loc := Cargo.container_loc(cid)
+		var box_items := cargo.items_at(loc)
+		for item_id in box_items:
+			var meta: Dictionary = Cargo.ITEMS[item_id]
+			rows.append({
+				"action": "take:" + item_id,
+				"label": tr("cargo.take").format({
+					"item": tr(meta.name_key),
+					"w": meta.weight,
+					"s": meta.slots,
+				}),
+			})
+	var pack_items := cargo.items_at(Cargo.PACK)
+	for item_id in pack_items:
+		var meta: Dictionary = Cargo.ITEMS[item_id]
+		if meta.category == "quest":
+			continue
+		if has_box:
+			rows.append({
+				"action": "put:" + item_id,
+				"label": tr("cargo.put").format({
+					"item": tr(meta.name_key),
+					"w": meta.weight,
+					"box": tr(cargo_container.label_key),
+				}),
+			})
+		if cargo_near_truck:
+			rows.append({
+				"action": "load:" + item_id,
+				"label": tr("cargo.load").format({
+					"item": tr(meta.name_key),
+					"w": meta.weight,
+					"s": meta.slots,
+				}),
+			})
+	if cargo_near_truck:
+		var truck_items := cargo.items_at(Cargo.TRUCK)
+		for item_id in truck_items:
+			var meta: Dictionary = Cargo.ITEMS[item_id]
+			rows.append({
+				"action": "unload:" + item_id,
+				"label": tr("cargo.unload").format({
+					"item": tr(meta.name_key),
+					"w": meta.weight,
+				}),
+			})
+	rows.append({"action": "close", "label": tr("cargo.close")})
+	return rows
+
+
 func options() -> Array:
 	match mode:
 		"menu":
@@ -188,11 +255,13 @@ func options() -> Array:
 			return ["menu.cancel", "menu.force"]
 		"talk":
 			return page.choices
+		"cargo":
+			return _cargo_rows()
 	return []
 
 
 func step(key: Key) -> String:
-	if key == KEY_ESCAPE or (mode == "journal" and key == KEY_J):
+	if key == KEY_ESCAPE or (mode == "journal" and key == KEY_J) or (mode == "cargo" and key == KEY_B):
 		open("")
 		return ""
 	var rows := options()
@@ -205,7 +274,37 @@ func step(key: Key) -> String:
 		index = key - KEY_1
 	elif key not in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 		return ""
+	if mode == "cargo":
+		return _run_cargo_action(String(rows[index].action))
 	return answer(rows[index][0]) if mode == "talk" else rows[index]
+
+
+func _run_cargo_action(act: String) -> String:
+	if act == "close" or cargo == null:
+		open("")
+		return ""
+	var parts := act.split(":", true, 1)
+	if parts.size() != 2:
+		return ""
+	var op := parts[0]
+	var item_id := parts[1]
+	var res := {"ok": false, "error": ""}
+	match op:
+		"take":
+			res = cargo.transfer(item_id, Cargo.container_loc(String(cargo_container.id)), Cargo.PACK)
+		"put":
+			res = cargo.transfer(item_id, Cargo.PACK, Cargo.container_loc(String(cargo_container.id)))
+		"load":
+			res = cargo.transfer(item_id, Cargo.PACK, Cargo.TRUCK)
+		"unload":
+			res = cargo.transfer(item_id, Cargo.TRUCK, Cargo.PACK)
+	if res.ok:
+		var next_rows := _cargo_rows()
+		index = clampi(index, 0, maxi(0, next_rows.size() - 1))
+		tell("cargo.moved")
+		return "cargo.changed"
+	tell(String(res.error))
+	return ""
 
 
 func answer(action: String) -> String:
@@ -301,6 +400,47 @@ func journal():
 	write_line(tr("journal.return"), 302, 557, 17, PALE, 638)
 
 
+func draw_row_text(x: int, y: int, w: int, i: int, text_val: String):
+	var chosen := i == index
+	draw_rect(Rect2(x, y, w, 36), GOLD if chosen else Color("303142"))
+	write_line(str(i + 1), x + 12, y + 25, 17, INK if chosen else PALE, 22)
+	write_line(text_val, x + 42, y + 25, 18, INK if chosen else PAPER, w - 53)
+
+
+func cargo_panel():
+	board(220, 96, 840, 528)
+	var heading := tr(cargo_container.label_key) if not cargo_container.is_empty() else tr("cargo.title")
+	write_line(heading, 260, 152, 28, GOLD, 760)
+	draw_rect(Rect2(260, 172, 760, 2), STRIPE)
+	var pack_line := tr("cargo.pack_summary").format({
+		"s": cargo.slots_of(Cargo.PACK),
+		"ms": Cargo.TRIAL_PACK_SLOTS,
+		"w": cargo.weight_of(Cargo.PACK),
+		"mw": Cargo.TRIAL_PACK_MAX_WEIGHT,
+	})
+	var truck_line := (
+		tr("cargo.truck_summary").format({
+			"s": cargo.slots_of(Cargo.TRUCK),
+			"ms": Cargo.TRIAL_TRUCK_SLOTS,
+			"w": cargo.weight_of(Cargo.TRUCK),
+			"mw": Cargo.TRIAL_TRUCK_MAX_WEIGHT,
+		})
+		if cargo_near_truck
+		else tr("cargo.truck_far")
+	)
+	write_line(pack_line, 260, 210, 18, PAPER, 370)
+	write_line(truck_line, 645, 210, 18, PALE if cargo_near_truck else Color("d88b62"), 375)
+	var rows := _cargo_rows()
+	var y0 := 238
+	if not cargo_container.is_empty() and cargo.items_at(Cargo.container_loc(String(cargo_container.id))).is_empty():
+		write_line(tr("cargo.empty_box"), 260, y0 + 20, 18, PALE, 760)
+		y0 += 36
+	var shown := mini(rows.size(), 7)
+	for i in shown:
+		draw_row_text(260, y0 + i * 42, 760, i, String(rows[i].label))
+	write_line(tr("cargo.controls"), 260, 598, 16, PALE, 760)
+
+
 func menu():
 	board(367, 114, 546, 492)
 	write_line(tr("menu.title"), 406, 170, 26, GOLD, 475)
@@ -321,6 +461,8 @@ func _draw():
 		draw_rect(Rect2(0, 0, 1280, 720), Color("100f1c80"))
 		if mode == "journal":
 			journal()
+		elif mode == "cargo":
+			cargo_panel()
 		else:
 			menu()
 	elif active:

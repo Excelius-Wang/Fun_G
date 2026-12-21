@@ -3,8 +3,10 @@ const Stage = preload("res://world/stage.gd")
 const Travel = preload("res://actors/travel.gd")
 const Map = preload("res://world/streets.gd")
 const Order = preload("res://gameplay/pump_order.gd")
+const Cargo = preload("res://gameplay/cargo_ledger.gd")
 const Saves = preload("res://persistence/save_store.gd")
 var order := Order.new()
+var cargo := Cargo.new()
 var locals := preload("res://world/locals.gd").new()
 var book := preload("res://interface/fieldbook.gd").new()
 var save_folder := "user://v06"
@@ -80,9 +82,12 @@ func _ready():
 	scale_readout.position = Vector2(24, 72)
 	book.font = face
 	book.order = order
+	book.cargo = cargo
 	add_child(book)
 	restore(Saves.AUTO)
 	stage.reset(sim)
+	stage.sync_cargo(cargo)
+	locals.visible = sim.person_map == "greystone"
 	stage.sync(sim, 0, buffer.size.x / stage.cam.size)
 	show_hud = replay.mode.is_empty()
 
@@ -94,10 +99,14 @@ func restore(slot: String):
 	if not result.is_empty():
 		sim = result.travel
 		order = result.order
+		cargo = result.get("cargo", Cargo.new())
 		book.order = order
+		book.cargo = cargo
 		book.open("")
 		note = ""
 		stage.reset(sim)
+		stage.sync_cargo(cargo)
+		locals.visible = sim.person_map == "greystone"
 	if not saves.message.is_empty():
 		book.tell(saves.message)
 
@@ -105,7 +114,7 @@ func restore(slot: String):
 func save(slot: String) -> bool:
 	if not saves:
 		return true
-	var ok := saves.write(slot, sim, order)
+	var ok := saves.write(slot, sim, order, cargo)
 	book.tell(saves.message)
 	return ok
 
@@ -135,9 +144,23 @@ func language():
 			book.tell("save.settings")
 
 
+func enter_portal(portal: Dictionary) -> bool:
+	if portal.is_empty() or not sim.use_portal(portal):
+		return false
+	note = ""
+	stage.reset(sim)
+	stage.sync_cargo(cargo)
+	locals.visible = sim.person_map == "greystone"
+	save(Saves.AUTO)
+	return true
+
+
 func action(id: String):
 	match id:
 		"save":
+			save(Saves.AUTO)
+		"cargo.changed":
+			stage.sync_cargo(cargo)
 			save(Saves.AUTO)
 		"menu.continue", "menu.cancel":
 			book.open("")
@@ -151,15 +174,20 @@ func action(id: String):
 		"menu.reset":
 			var fresh := Travel.new()
 			var story := Order.new()
-			if saves and not saves.write(Saves.AUTO, fresh, story):
+			var fresh_cargo := Cargo.new()
+			if saves and not saves.write(Saves.AUTO, fresh, story, fresh_cargo):
 				book.tell(saves.message)
 				return
 			sim = fresh
 			order = story
+			cargo = fresh_cargo
 			book.order = order
+			book.cargo = cargo
 			note = ""
 			book.open("")
 			stage.reset(sim)
+			stage.sync_cargo(cargo)
+			locals.visible = true
 		"menu.language":
 			language()
 		"menu.quit":
@@ -183,6 +211,8 @@ func _unhandled_key_input(e: InputEvent):
 			book.open("menu")
 		KEY_J:
 			book.open("journal")
+		KEY_B:
+			book.open_cargo({}, sim.aboard or sim.near())
 		KEY_K, KEY_F5:
 			action("menu.save")
 		KEY_L, KEY_F9:
@@ -190,14 +220,25 @@ func _unhandled_key_input(e: InputEvent):
 		KEY_E:
 			sim.switch_seat()
 			note = ""
+		KEY_ENTER, KEY_KP_ENTER:
+			var focus_p := sim.car if sim.aboard else sim.person
+			var p_hit := sim.map.nearby_portal(focus_p, sim.aboard)
+			if not p_hit.is_empty():
+				enter_portal(p_hit)
 		KEY_SPACE, KEY_Q:
 			if not sim.aboard:
-				var job := locals.nearby(sim)
-				var place := Map.place(sim.person)
+				var job := locals.nearby(sim) if sim.person_map == "greystone" else ""
+				var container := sim.map.nearby_container(sim.person, false)
+				var portal := sim.map.nearby_portal(sim.person, false)
+				var place := sim.map.place(sim.person)
 				if not note.is_empty():
 					note = ""
 				elif key == KEY_SPACE and not job.is_empty():
 					book.talk(job, locals.actors[job].frames[0])
+				elif key == KEY_SPACE and not container.is_empty():
+					book.open_cargo(container, sim.near())
+				elif key == KEY_SPACE and not portal.is_empty():
+					enter_portal(portal)
 				elif not place.is_empty():
 					note = order.notice(place)
 		KEY_H:
@@ -224,6 +265,8 @@ func _unhandled_key_input(e: InputEvent):
 				sim.car = Vector2(0, Map.YARD.end.y - Travel.RADIUS - .03)
 			note = ""
 			stage.reset(sim)
+			stage.sync_cargo(cargo)
+			locals.visible = true
 			if sim.aboard:
 				stage.view = Vector2(0, sim.car.y - 3.55)
 
@@ -271,7 +314,9 @@ func _process(dt: float):
 	stage.walker.stall_lamp = locals.lamp.visible
 	stage.partner.stall_lamp = locals.lamp.visible
 	stage.sync(sim, town_dt, buffer.size.x / stage.cam.size)
-	locals.tick(town_dt, sim, book.who, order.supper, stage.cam, stage.road)
+	locals.visible = sim.person_map == "greystone"
+	if locals.visible:
+		locals.tick(town_dt, sim, book.who, order.supper, stage.cam, stage.road)
 	if stage.post_mat:
 		stage.post_mat.set_shader_parameter("stall_lamp", locals.lamp.visible)
 		stage.post_mat.set_shader_parameter("nora_boots", locals.spots["stall"])
@@ -292,27 +337,31 @@ func _process(dt: float):
 
 func update_hud():
 	var focus := sim.car if sim.aboard else sim.person
-	var area := "area.road"
-	if focus.y > 16.:
-		area = "area.south"
-	elif focus.y > 7.0:
-		if absf(focus.x - Map.GAP) < 2.:
-			area = "area.lane"
-		else:
-			area = "area.west" if focus.x < 0 else "area.east"
-	elif focus.x < -24.:
-		area = "place.west"
-	elif focus.x > 25.:
-		area = "area.freight"
-	elif focus.x > 13.:
-		area = "place.water"
-	elif focus.x < -11.:
-		area = "place.market"
-	elif focus.x < 2.:
-		area = "area.garage"
-	street.text = tr("town") + "    /    " + tr(area)
-	var job := locals.nearby(sim)
-	var goal := order.target()
+	var on_greystone := sim.person_map == "greystone"
+	if on_greystone:
+		var area := "area.road"
+		if focus.y > 16.:
+			area = "area.south"
+		elif focus.y > 7.0:
+			if absf(focus.x - Map.GAP) < 2.:
+				area = "area.lane"
+			else:
+				area = "area.west" if focus.x < 0 else "area.east"
+		elif focus.x < -24.:
+			area = "place.west"
+		elif focus.x > 25.:
+			area = "area.freight"
+		elif focus.x > 13.:
+			area = "place.water"
+		elif focus.x < -11.:
+			area = "place.market"
+		elif focus.x < 2.:
+			area = "area.garage"
+		street.text = tr("town") + "    /    " + tr(area)
+	else:
+		street.text = tr(sim.map.title_key)
+	var job := locals.nearby(sim) if on_greystone else ""
+	var goal := order.target() if on_greystone else ""
 	if not goal.is_empty():
 		var dest: Vector2 = locals.spots[goal]
 		book.pin = (
@@ -334,13 +383,19 @@ func update_hud():
 			book.direction = "↓" if delta.y > 0 else "↑"
 		if book.near:
 			book.direction = "◆"
+	else:
+		book.pin = Vector2(-999.0, -999.0)
 	var hints: Array[String] = []
+	var portal := sim.map.nearby_portal(focus, sim.aboard)
 	if sim.aboard:
 		var cue := "hud.drive" if not sim.backing else "hud.back"
 		hints.append(tr("hud.blocked" if sim.blocked else cue))
+		if not portal.is_empty():
+			hints.append(tr("hud.portal_drive").format({"dest": tr(portal.label_key)}))
 		hints.append(tr("hud.vehicle"))
 	else:
-		var place := Map.place(sim.person)
+		var container := sim.map.nearby_container(sim.person, false)
+		var place := sim.map.place(sim.person)
 		if place.is_empty() or sim.walking.length_squared() > .01:
 			note = ""
 		if not place.is_empty():
@@ -351,9 +406,14 @@ func update_hud():
 		hints.append(tr("hud.move"))
 		if not job.is_empty():
 			hints.append(tr("hud.talk").format({"person": tr(Order.PEOPLE[job][0])}))
+		elif not container.is_empty():
+			hints.append(tr("hud.container").format({"box": tr(container.label_key)}))
+		elif not portal.is_empty():
+			hints.append(tr("hud.portal").format({"dest": tr(portal.label_key)}))
 		if not place.is_empty():
-			hints.append(tr("hud.view" if job.is_empty() else "hud.inspect"))
+			hints.append(tr("hud.view" if (job.is_empty() and container.is_empty() and portal.is_empty()) else "hud.inspect"))
 		if sim.near():
 			hints.append(tr("hud.car"))
+	hints.append(tr("hud.cargo"))
 	hints.append(tr("hud.tools"))
 	help.text = "      ".join(hints)

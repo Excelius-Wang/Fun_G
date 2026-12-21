@@ -359,3 +359,123 @@ msgstr "Quest progress saves automatically. Your bookmark is separate."
 
 msgid "save.settings"
 msgstr "Language preference could not be saved"
+
+msgid "map.garage_room"
+msgstr "Garage Interior"
+
+msgid "map.west_depot"
+msgstr "West Bank Depot"
+
+msgid "portal.enter_garage"
+msgstr "Enter Garage"
+
+msgid "portal.leave_garage"
+msgstr "Back to Street"
+
+msgid "portal.to_west_depot"
+msgstr "Head to West Bank Depot"
+
+msgid "portal.to_greystone"
+msgstr "Return to Greystone"
+
+msgid "sign.to_west_depot"
+msgstr "← West Bank Depot"
+
+msgid "sign.to_greystone"
+msgstr "Greystone →"
+
+msgid "sign.west_depot_bay"
+msgstr "WEST BANK DEPOT · BAY 1"
+
+msgid "sign.west_depot_dispatch"
+msgstr "OLD DISPATCH"
+
+msgid "container.garage_bench"
+msgstr "Garage Parts Crate"
+
+msgid "container.depot_motor_crate"
+msgstr "Bay 1 Loading Rack"
+
+msgid "container.depot_side_locker"
+msgstr "Dispatch Tool Locker"
+
+msgid "container.depot_scrap_bin"
+msgstr "Derailed Freight Bin"
+
+msgid "item.spare_belt"
+msgstr "Spare Drive Belt"
+
+msgid "item.pump_motor"
+msgstr "Industrial Pump Motor"
+
+msgid "item.salvage_core"
+msgstr "Retrofit Core"
+
+msgid "item.relay_pack"
+msgstr "Heavy Relay Pack"
+
+msgid "item.motor_rubbing"
+msgstr "Motor Nameplate Rubbing"
+
+msgid "cargo.title"
+msgstr "Pack & Cargo Bay"
+
+msgid "cargo.pack_summary"
+msgstr "Pack  {s}/{ms} slots  ·  {w}/{mw} kg"
+
+msgid "cargo.truck_summary"
+msgstr "Truck  {s}/{ms} slots  ·  {w}/{mw} kg"
+
+msgid "cargo.truck_far"
+msgstr "Truck not nearby (transfer locked)"
+
+msgid "cargo.take"
+msgstr "Take  {item}  ({w}kg·{s}sl)  →  Pack"
+
+msgid "cargo.put"
+msgstr "Return  {item}  ({w}kg)  →  {box}"
+
+msgid "cargo.load"
+msgstr "Load  {item}  ({w}kg·{s}sl)  →  Truck"
+
+msgid "cargo.unload"
+msgstr "Unload  {item}  ({w}kg)  →  Pack"
+
+msgid "cargo.empty_box"
+msgstr "Nothing left inside."
+
+msgid "cargo.close"
+msgstr "Close"
+
+msgid "cargo.moved"
+msgstr "Cargo updated"
+
+msgid "cargo.not_enough"
+msgstr "Item no longer in container"
+
+msgid "cargo.pack_full"
+msgstr "Pack slots full"
+
+msgid "cargo.pack_overweight"
+msgstr "Too heavy to carry. Stash gear in the truck first"
+
+msgid "cargo.truck_full"
+msgstr "Truck slots full"
+
+msgid "cargo.truck_overweight"
+msgstr "Truck overloaded. Leave something behind"
+
+msgid "cargo.controls"
+msgstr "↑ ↓  Select     Space  Move     B / Esc  Close"
+
+msgid "hud.portal"
+msgstr "Space  {dest}"
+
+msgid "hud.portal_drive"
+msgstr "Enter  {dest}"
+
+msgid "hud.container"
+msgstr "Space  Search {box}"
+
+msgid "hud.cargo"
+msgstr "B  Cargo"

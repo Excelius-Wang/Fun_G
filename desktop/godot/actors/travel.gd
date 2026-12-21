@@ -1,5 +1,6 @@
 extends RefCounted
 const Map = preload("res://world/streets.gd")
+const WorldMap = preload("res://world/world_map.gd")
 const YARD = Map.YARD
 const WATER = Map.WATER
 const RADII = Map.RADII
@@ -26,7 +27,13 @@ const FINE_SPEED := 2.4
 const SWEEP_STEP := PI / 24.
 const SWEEP_PAD := AXLE * SWEEP_STEP * .5
 const DECK_Y := sin(deg_to_rad(Map.PITCH))
-var solids := Map.obstacles()
+var map: WorldMap
+var person_map := "greystone"
+var car_map := "greystone"
+var yard := YARD
+var water := WATER
+var radii := RADII
+var solids: Array[Rect2] = []
 var car := Vector2(1.46, 3.12)
 var person := Vector2(-2.11, 3.58)
 var angle := 0.
@@ -43,22 +50,64 @@ var turning_back := false
 var wall_turn := false
 
 
+func _init(initial_map := "greystone"):
+	var m: WorldMap = WorldMap.for_id(initial_map)
+	if m == null:
+		m = WorldMap.for_id("greystone")
+	person_map = m.id
+	car_map = m.id
+	_bind_active_map(m)
+	person = m.foot_spawn
+	car = m.car_spawn
+	angle = m.car_angle
+
+
+func _bind_active_map(m: WorldMap) -> void:
+	map = m
+	yard = m.yard
+	solids = m.obstacles.duplicate()
+	water = m.water
+	radii = m.radii
+
+
+func set_maps(p_map_id: String, c_map_id: String) -> bool:
+	var pm: WorldMap = WorldMap.for_id(p_map_id)
+	var cm: WorldMap = WorldMap.for_id(c_map_id)
+	if pm == null or cm == null:
+		return false
+	person_map = pm.id
+	car_map = cm.id
+	_bind_active_map(pm)
+	return true
+
+
 func forward() -> Vector2:
 	return Vector2(cos(angle), -sin(angle))
 
 
 func wet(p: Vector2) -> bool:
-	return ((p - WATER) / RADII).length_squared() < 1.
+	if radii.x <= 0.0 or radii.y <= 0.0:
+		return false
+	return ((p - water) / radii).length_squared() < 1.
 
 
 func open_ground(p: Vector2, r: float) -> bool:
-	if not YARD.grow(-r).has_point(p):
+	if not yard.grow(-r).has_point(p):
 		return false
 	for s in solids:
 		var near := p.clamp(s.position, s.end)
 		if near.distance_squared_to(p) < r * r:
 			return false
 	return true
+
+
+func fits_on(m: WorldMap, p: Vector2, yaw: float, pad := 0.) -> bool:
+	var out := Vector2(cos(yaw), -sin(yaw)) * AXLE
+	return (
+		m.open_ground(p, RADIUS + pad)
+		and m.open_ground(p + out, RADIUS + pad)
+		and m.open_ground(p - out, RADIUS + pad)
+	)
 
 
 func fits(p: Vector2, yaw: float, pad := 0.) -> bool:
@@ -70,17 +119,70 @@ func fits(p: Vector2, yaw: float, pad := 0.) -> bool:
 	)
 
 
+func _safe_on_foot_on(m: WorldMap, p: Vector2, check_car: bool) -> bool:
+	if check_car:
+		var rel := (p - car).rotated(angle).abs()
+		if rel.x <= 2.64 * BODY_SCALE + FOOT_RADIUS and rel.y <= RADIUS + FOOT_RADIUS:
+			return false
+	return m.open_ground(p, FOOT_RADIUS)
+
+
 func safe_on_foot(p: Vector2) -> bool:
-	var rel := (p - car).rotated(angle).abs()
-	return (
-		(rel.x > 2.64 * BODY_SCALE + FOOT_RADIUS or rel.y > RADIUS + FOOT_RADIUS)
-		and open_ground(p, FOOT_RADIUS)
-	)
+	return _safe_on_foot_on(map, p, person_map == car_map)
 
 
 func near() -> bool:
+	if person_map != car_map:
+		return false
 	var rel := (person - car).rotated(angle).abs()
 	return rel.x < AXLE + RADIUS + 1.25 and rel.y < RADIUS + 1.14
+
+
+func _find_safe_foot_on(m: WorldMap, preferred: Vector2, check_car: bool) -> Vector2:
+	for offset: Vector2 in [
+		Vector2.ZERO,
+		Vector2(0.0, 0.8),
+		Vector2(-0.9, 0.0),
+		Vector2(0.9, 0.0),
+		Vector2(0.0, -0.8),
+		Vector2(-1.4, 0.8),
+		Vector2(1.4, 0.8),
+	]:
+		var candidate := preferred + offset
+		if _safe_on_foot_on(m, candidate, check_car):
+			return candidate
+	return Vector2.INF
+
+
+func use_portal(portal: Dictionary) -> bool:
+	var target_id := String(portal.get("target_map", ""))
+	var dest: WorldMap = WorldMap.for_id(target_id)
+	if dest == null:
+		return false
+	if aboard:
+		if not bool(portal.get("allow_vehicle", false)) or not dest.vehicle_allowed:
+			return false
+		var dest_car: Vector2 = portal.get("target_car", dest.car_spawn)
+		var dest_angle: float = float(portal.get("target_angle", dest.car_angle))
+		if not fits_on(dest, dest_car, dest_angle):
+			return false
+		halt()
+		person_map = dest.id
+		car_map = dest.id
+		_bind_active_map(dest)
+		car = dest_car
+		angle = dest_angle
+		person = portal.get("target_foot", dest.foot_spawn)
+		return true
+	var preferred_foot: Vector2 = portal.get("target_foot", dest.foot_spawn)
+	var dest_foot := _find_safe_foot_on(dest, preferred_foot, car_map == dest.id)
+	if not dest_foot.is_finite():
+		return false
+	stop_on_foot()
+	person_map = dest.id
+	_bind_active_map(dest)
+	person = dest_foot
+	return true
 
 
 func switch_seat() -> bool:
@@ -164,7 +266,7 @@ func advance(axis: Vector2, brake: bool, dt: float, shift := false):
 func wall_step(p: Vector2, yaw: float) -> Vector2:
 	var offset := Vector2(cos(yaw), -sin(yaw)) * AXLE
 	var bound := offset.abs() + Vector2.ONE * (RADIUS + WALL_SKIN)
-	var q := p.clamp(YARD.position + bound, YARD.end - bound)
+	var q := p.clamp(yard.position + bound, yard.end - bound)
 	for i in [-1., 0., 1.]:
 		for solid in solids:
 			var probe: Vector2 = q + offset * i

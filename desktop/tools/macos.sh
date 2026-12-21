@@ -57,6 +57,12 @@ check_log "$out/junctions.log"
 "$godot" --headless --quit-after 6 --script "$root/tools/story_checks.gd" 2>&1 | tee "$out/story.log"
 grep -q 'failures: 0' "$out/story.log"
 check_log "$out/story.log"
+"$godot" --headless --quit-after 6 --script "$root/tools/v07_checks.gd" 2>&1 | tee "$out/v07.log"
+grep -q 'failures: 0' "$out/v07.log"
+check_log "$out/v07.log"
+"$godot" --headless --quit-after 6 --script "$root/tools/scene_checks.gd" 2>&1 | tee "$out/scene.log"
+grep -q 'failures: 0' "$out/scene.log"
+check_log "$out/scene.log"
 if [ "$mode" = test ]; then exit 0; fi
 
 proof() {

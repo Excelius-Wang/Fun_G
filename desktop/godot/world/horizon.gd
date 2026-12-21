@@ -31,6 +31,11 @@ func layer(cam: Camera3D, p):
 	planes.append(sprite)
 
 
+func set_visible(show: bool) -> void:
+	for sp in planes:
+		sp.visible = show
+
+
 func follow(x: float, y: float, px: float, t: float):
 	air.tick(t)
 	states[int(flooded)].set_shader_parameter("clock", t)
