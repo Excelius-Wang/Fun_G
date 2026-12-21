@@ -256,7 +256,7 @@ msgid "hud.talk"
 msgstr "Space  Talk to {person}"
 
 msgid "hud.move"
-msgstr "W A S D  Walk     Hold Shift to run"
+msgstr "W A S D  Run     Hold Shift to walk"
 
 msgid "hud.car"
 msgstr "E  Board"

@@ -48,6 +48,7 @@ var l3_playing := false
 var l3_time := 0.0
 var was_moving := false
 var was_running := false
+var run_duration := 0.0
 var last_run_dir_x := 1.0
 var settle_rem := 0.0
 var settle_frame := 0
@@ -167,6 +168,7 @@ func reset_state():
 	l3_time = 0.0
 	was_moving = false
 	was_running = false
+	run_duration = 0.0
 	settle_rem = 0.0
 	skid_rem = 0.0
 	last_step_fi = -1
@@ -229,13 +231,14 @@ func tick(motion: Vector2, dt: float, running := false):
 	var flip_h := facing < 0
 	var lift := 0.0
 
-	if was_running and (not moving or (absf(motion.x) > 0.1 and signf(motion.x) != last_run_dir_x)) and has_anim("skid_side"):
+	if was_running and run_duration >= 0.22 and (not moving or (absf(motion.x) > 0.1 and signf(motion.x) != last_run_dir_x)) and has_anim("skid_side"):
 		skid_rem = 0.17
 		skid_dir_x = last_run_dir_x
 		settle_rem = 0.0
+		run_duration = 0.0
 		just_skidded = true
 		just_skid_dir = skid_dir_x
-	elif was_moving and not was_running and not moving and skid_rem <= 0.0:
+	elif was_moving and not moving and skid_rem <= 0.0:
 		settle_rem = 0.095
 		if pose_dir == 2 and has_anim("walk_side"):
 			var ws: Array = anims["walk_side"]
@@ -262,6 +265,7 @@ func tick(motion: Vector2, dt: float, running := false):
 		l3_time = 0.0
 		was_moving = true
 		was_running = use_run and absf(motion.x) > 0.12
+		run_duration = (run_duration + dt) if was_running else 0.0
 		if absf(motion.x) > 0.05:
 			facing = 1 if motion.x > 0.0 else -1
 			last_run_dir_x = float(facing)
@@ -301,6 +305,7 @@ func tick(motion: Vector2, dt: float, running := false):
 	else:
 		was_moving = false
 		was_running = false
+		run_duration = 0.0
 		last_step_fi = -1
 		idle_timer += dt
 		walk_dist = 0.0

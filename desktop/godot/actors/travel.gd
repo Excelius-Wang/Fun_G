@@ -239,12 +239,12 @@ func advance(axis: Vector2, brake: bool, dt: float, shift := false):
 	var intent := Vector2(axis.x, axis.y / DECK_Y).normalized()
 	if not aboard:
 		var prev := person
-		var step := intent * dt * (RUN_SPEED if shift else FOOT_SPEED)
+		var step := intent * dt * (FOOT_SPEED if shift else RUN_SPEED)
 		for delta in [Vector2(step.x, 0), Vector2(0, step.y)]:
 			if safe_on_foot(person + delta):
 				person += delta
 		walking = (person - prev) / dt
-		running = shift and not walking.is_zero_approx()
+		running = (not shift) and not walking.is_zero_approx()
 		return
 	if brake:
 		halt()

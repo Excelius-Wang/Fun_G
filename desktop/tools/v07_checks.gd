@@ -8,6 +8,7 @@ const WorldMap = preload("res://world/world_map.gd")
 const Cargo = preload("res://gameplay/cargo_ledger.gd")
 const Story = preload("res://gameplay/pump_order.gd")
 const Save = preload("res://persistence/save_store.gd")
+const Stage = preload("res://world/stage.gd")
 
 var count := 0
 var errors := 0
@@ -265,9 +266,60 @@ func test_save_store_v2():
 	DirAccess.remove_absolute(folder)
 
 
+func test_partner_follow_smoothness():
+	var stage := Stage.new()
+	var sim := Travel.new()
+	sim.person = Vector2(-12.0, 3.12)
+	sim.car = Vector2(-20.0, 3.12)
+	stage.partner_pos = sim.person + Vector2(-1.32, 0.0)
+	stage.trail = [stage.partner_pos, sim.person]
+	var dt := 1.0 / 60.0
+
+	# 1. Default run for 3 seconds (180 frames): Mina must match speed without falling behind or oscillating!
+	var run_flips := 0
+	var prev_run := false
+	var max_gap_run := 0.0
+	for i in 180:
+		sim.advance(Vector2.RIGHT, false, dt, false)
+		stage.step_partner_follow(sim, dt)
+		if i == 15:
+			prev_run = stage.partner_running
+		elif i > 15:
+			max_gap_run = maxf(max_gap_run, sim.person.distance_to(stage.partner_pos))
+			if stage.partner_running != prev_run:
+				run_flips += 1
+			prev_run = stage.partner_running
+	expect(sim.running, "default on-foot movement is running")
+	expect(max_gap_run < 1.85, "Mina keeps pace with running Cal (max gap %.2fm)" % max_gap_run)
+	expect(stage.partner_running and run_flips == 0, "Mina runs smoothly with zero oscillation (flips=%d)" % run_flips)
+
+	# 2. Shift stroll for 3 seconds (180 frames): Mina settles into steady walk with zero oscillation!
+	var walk_flips := 0
+	var settled_prev := false
+	var max_gap_walk := 0.0
+	for i in 180:
+		sim.advance(Vector2.LEFT, false, dt, true)
+		stage.step_partner_follow(sim, dt)
+		if i == 45:
+			settled_prev = stage.partner_running
+		elif i > 45:
+			max_gap_walk = maxf(max_gap_walk, sim.person.distance_to(stage.partner_pos))
+			if stage.partner_running != settled_prev:
+				walk_flips += 1
+			settled_prev = stage.partner_running
+	expect(not sim.running, "Shift switches on-foot to stroll")
+	expect(max_gap_walk < 1.85, "Mina keeps pace with strolling Cal (max gap %.2fm)" % max_gap_walk)
+	expect(not stage.partner_running and walk_flips == 0, "Mina stays steadily walking with zero stutter (flips=%d)" % walk_flips)
+	for orphan in [stage.greystone_root, stage.cam, stage.truck, stage.walker, stage.partner]:
+		if is_instance_valid(orphan) and orphan.get_parent() == null:
+			orphan.free()
+	stage.free()
+
+
 func _initialize():
 	test_world_map_and_portals()
 	test_cargo_ledger()
 	test_save_store_v2()
+	test_partner_follow_smoothness()
 	print("v0.7 checks: ", count, " failures: ", errors)
 	quit(0 if errors == 0 else 1)

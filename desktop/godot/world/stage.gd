@@ -26,9 +26,9 @@ var walker := Hd2dActor.new("cal")
 var partner := Hd2dActor.new("mina")
 var show_partner := true
 var partner_pos := Vector2(1.36, 0.16)
+var partner_moving := false
+var partner_running := false
 var trail: Array[Vector2] = []
-var partner_pending_skid := -1.0
-var partner_pending_skid_dir := 1.0
 var post_mat: ShaderMaterial
 var boot_puffs: Array[Dictionary] = []
 var road := ShaderMaterial.new()
@@ -233,7 +233,8 @@ func reset(m: Travel):
 	trail.clear()
 	trail.append(partner_pos)
 	trail.append(m.person)
-	partner_pending_skid = -1.0
+	partner_moving = false
+	partner_running = false
 	wakes.fill(Vector4.ZERO)
 	marks.fill(Vector4.ZERO)
 	for p in dust:
@@ -360,6 +361,46 @@ func tracks(m: Travel, dt: float):
 		active_road.set_shader_parameter("wakes", wakes)
 
 
+func step_partner_follow(m: Travel, dt: float) -> Vector2:
+	# Smooth hysteresis breadcrumb follow for companion Mina (speed matched 1:1 with Cal, zero jitter!)
+	if not m.aboard:
+		if trail.is_empty() or trail[trail.size() - 1].distance_to(m.person) >= 0.06:
+			trail.append(m.person)
+			if trail.size() > 160:
+				trail.pop_front()
+	var partner_vel := Vector2.ZERO
+	if show_partner and not m.aboard:
+		var target_pt := _sample_trail_behind(1.32, m.person + Vector2(1.32, 0.14))
+		var to_t := target_pt - partner_pos
+		var dist := to_t.length()
+		if partner_moving:
+			if dist < 0.07:
+				partner_moving = false
+		elif dist > 0.20:
+			partner_moving = true
+
+		var cal_moving := m.walking.length_squared() > 0.04
+		if partner_moving:
+			if m.running and cal_moving:
+				partner_running = true
+			elif dist > 1.25:
+				partner_running = true
+			elif (not m.running or not cal_moving) and dist < 0.50:
+				partner_running = false
+			var base_spd := Travel.RUN_SPEED if partner_running else Travel.FOOT_SPEED
+			var catchup := clampf((dist - 0.30) * 2.0, 0.0, 1.35) if partner_running else clampf((dist - 0.25) * 1.4, 0.0, 0.65)
+			var step_v := to_t.normalized() * minf(dist, (base_spd + catchup) * dt)
+			partner_pos += step_v
+			partner_vel = step_v / maxf(dt, 0.001)
+		else:
+			partner_running = false
+	else:
+		partner_pos = m.car + Vector2(-1.2, 0.2)
+		partner_moving = false
+		partner_running = false
+	return partner_vel
+
+
 func sync(m: Travel, dt: float, px: float):
 	if active_map != m.person_map:
 		set_active_map(m.person_map)
@@ -377,49 +418,16 @@ func sync(m: Travel, dt: float, px: float):
 	walker.tick(m.walking, dt, m.running)
 	if walker.just_skidded and not m.aboard:
 		_spawn_boot_dust(Vector3(m.person.x + walker.just_skid_dir * 0.18, 0.04, m.person.y + 0.04), 3, Vector3(walker.just_skid_dir * 1.1, 0.25, 0.06))
-		if show_partner:
-			partner_pending_skid = 0.15
-			partner_pending_skid_dir = walker.just_skid_dir
 	elif walker.just_stepped and not m.aboard:
 		var sx := -signf(m.walking.x)
 		_spawn_boot_dust(Vector3(m.person.x + sx * 0.16, 0.04, m.person.y + 0.04), 2, Vector3(sx * 0.85, 0.22, 0.05))
 
-	# Breadcrumb follow-queue for companion Mina (1.36m spacing + delayed 0.15s skid-brake!)
-	if not m.aboard:
-		if trail.is_empty() or trail[trail.size() - 1].distance_to(m.person) >= 0.06:
-			trail.append(m.person)
-			if trail.size() > 140:
-				trail.pop_front()
-	var partner_vel := Vector2.ZERO
-	var partner_run := false
-	if show_partner and not m.aboard:
-		if partner_pending_skid > 0.0:
-			partner_pending_skid -= dt
-			var rush_v := Vector2(partner_pending_skid_dir * 3.1, 0.0)
-			var nxt := partner_pos + rush_v * dt
-			if nxt.distance_to(m.person) > 0.95 and m.safe_on_foot(nxt):
-				partner_pos = nxt
-				partner_vel = rush_v
-				partner_run = true
-			if partner_pending_skid <= 0.0:
-				partner_pending_skid = -1.0
-				partner.trigger_skid(partner_pending_skid_dir)
-				_spawn_boot_dust(Vector3(partner_pos.x + partner_pending_skid_dir * 0.16, 0.04, partner_pos.y + 0.04), 3, Vector3(partner_pending_skid_dir * 1.05, 0.24, 0.06))
-		elif partner.skid_rem <= 0.0:
-			var target_pt := _sample_trail_behind(1.36, m.person + Vector2(1.36, 0.14))
-			var to_t := target_pt - partner_pos
-			var dist := to_t.length()
-			if dist > 0.14:
-				partner_run = (m.running and m.walking.length() > 0.15) or dist > 0.95
-				var spd := 4.85 if partner_run else 2.25
-				var step_v := to_t.normalized() * minf(dist, spd * dt)
-				partner_pos += step_v
-				partner_vel = step_v / maxf(dt, 0.001)
-	else:
-		partner_pos = m.car + Vector2(-1.2, 0.2)
+	var partner_vel := step_partner_follow(m, dt)
 	partner.visible = show_partner and not m.aboard
 	partner.position = Vector3(partner_pos.x, 0.015, partner_pos.y)
-	partner.tick(partner_vel, dt, partner_run)
+	partner.tick(partner_vel, dt, partner_running)
+	if partner.just_skidded and show_partner and not m.aboard:
+		_spawn_boot_dust(Vector3(partner_pos.x + partner.just_skid_dir * 0.16, 0.04, partner_pos.y + 0.04), 3, Vector3(partner.just_skid_dir * 1.05, 0.24, 0.06))
 	_update_boot_puffs(dt)
 
 	# Smooth camera zoom: cozy 14.2 indoors, crisp 24.8 on foot, 30.0 driving, 19.5 in dialogue!

@@ -57,29 +57,29 @@ func test_running(hz: int):
 	sim.person = start
 	var frames := 0
 	while sim.person.x < 17.45 and frames < 10 * hz:
-		sim.advance(Vector2.RIGHT, false, dt, true)
+		sim.advance(Vector2.RIGHT, false, dt, false)
 		frames += 1
 	var expected := (17.45 - start.x) / Travel.RUN_SPEED
-	expect(sim.running and absf(frames * dt - expected) <= dt, "Run to water station")
+	expect(sim.running and absf(frames * dt - expected) <= dt, "Default run to water station")
 	var stopped := sim.person
-	sim.advance(Vector2.ZERO, false, dt, true)
-	expect(not sim.running and sim.person == stopped, "No drift with Shift held")
+	sim.advance(Vector2.ZERO, false, dt, false)
+	expect(not sim.running and sim.person == stopped, "No drift on release")
 	sim.person = start
 	for i in hz:
-		sim.advance(Vector2.ONE, false, dt, true)
+		sim.advance(Vector2.ONE, false, dt, false)
 	expect(absf(sim.person.distance_to(start) - Travel.RUN_SPEED) < .001, "No diagonal bonus")
-	sim.advance(Vector2.LEFT, false, dt)
+	sim.advance(Vector2.LEFT, false, dt, true)
 	expect(
-		not sim.running and absf(sim.walking.length() - Travel.FOOT_SPEED) < .001, "Ease to walk"
+		not sim.running and absf(sim.walking.length() - Travel.FOOT_SPEED) < .001, "Shift eases to walk"
 	)
 	sim = Travel.new()
 	for i in hz:
-		sim.advance(Vector2.RIGHT, false, dt, true)
+		sim.advance(Vector2.RIGHT, false, dt, false)
 	expect(sim.safe_on_foot(sim.person) and not sim.running and sim.near(), "Stop against car")
-	sim.advance(Vector2.LEFT, false, dt, true)
-	expect(sim.running and sim.switch_seat() and not sim.running, "Board from run")
+	sim.advance(Vector2.LEFT, false, dt, false)
+	expect(sim.running and sim.switch_seat() and not sim.running, "Board from default run")
 	sim.advance(Vector2.RIGHT, false, dt, true)
-	expect(sim.aboard and sim.speed <= Travel.FINE_SPEED, "Shift still slows the car")
+	expect(sim.aboard and sim.speed <= Travel.FINE_SPEED, "Shift slows the car too")
 
 
 func test_street_pace(hz: int):
@@ -92,7 +92,7 @@ func test_street_pace(hz: int):
 		sim.person = Vector2(-6., 3.12)
 		sim.car = sim.person if sim.aboard else Vector2(-13., 3.12)
 		for i in 10 * hz:
-			sim.advance(Vector2.RIGHT, false, 1. / hz, mode == "run")
+			sim.advance(Vector2.RIGHT, false, 1. / hz, mode == "walk")
 			if (sim.car.x if sim.aboard else sim.person.x) >= 17.45:
 				ticks[mode] = i + 1
 				break
