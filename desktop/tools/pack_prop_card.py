@@ -1,26 +1,25 @@
 #!/usr/bin/env python3
-"""Oldshore Route-B 2.5D Prop Card Factory v1.0 (sibling to char-pipeline/pack_character.py).
+"""Oldshore Route-B 2.5D Scene Asset Factory v1.2 (sibling to char-pipeline/pack_character.py).
 
-Converts a clean studio concept PNG into a zero-halo, Sel-Out pixel-art 2.5D prop card
-(albedo RGBA + border-clean cylindrical/bevel Sobel normal map) calibrated for
-desktop/godot/shaders/hd2d_prop.gdshader (~52 art px/m).
+Converts clean studio concept PNGs into zero-halo pixel-art 2.5D scene assets across 4 modes:
+  - prop          : upright ground prop card (inward Sel-Out contour, cylindrical dome normal,
+                    52 art px/m -> desktop/godot/shaders/hd2d_prop.gdshader)
+  - wall_patch    : flush 3D architectural wall decal/attachment (soft AO rim instead of thick
+                    ink shell, flat high-relief Sobel normal with zero dome bulge ->
+                    desktop/godot/shaders/hd2d_facade.gdshader)
+  - facade_skin   : full-building 40 art px/m architectural facade skin mounted on a 3D wall
+                    shell, with optional normalized alpha cutouts [u0,v0,u1,v1] that reveal
+                    real 3D recessed window/door cavities behind the skin -> hd2d_facade.gdshader
+  - ruin_backdrop : distant cliff/ruin silhouette (softened atmospheric contrast)
 
-Fixes all 4 classic cutout-to-pixel artifacts at the pipeline level:
-  1. Flood-fill exterior + interior backdrop removal with 2px high-res anti-alias erosion
-     so zero studio background RGB (#E8E8E8) can ever bleed into foreground edge pixels.
-  2. Strict foreground-only alpha-weighted box downsampling + foreground-only palette
-     quantization (20 colors, no dithering, zero background colors in palette).
-  3. Morphological cleanup of <2px orphan wisps/spikes + crisp 1px inward Sel-Out contour
-     (sunlit top-left darkened material tone, shadow bottom-right deep #12101E, matching
-     prop_oil_drum / prop_toolbox instead of puffy double-thick outer dilation).
-  4. Foreground-extended height padding before Sobel normal calculation so the silhouette
-     edge never produces a fake sun-catching cliff rim highlight.
+Supports single-asset CLI or batch --manifest <file.json>.
 
 Automated Hard QA Gates:
   - white_halo_rim_px == 0  (no neutral bright bleached pixels along inner edge)
   - orphan_1px_spikes == 0  (no dangling 1-pixel noise blobs on contour)
 """
 import argparse
+import json
 import os
 from collections import deque
 import numpy as np
@@ -189,11 +188,12 @@ def quantize_foreground_only(rgb: np.ndarray, mask: np.ndarray, n_colors: int = 
     return out
 
 
-def apply_inward_sel_out(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
-    """Apply crisp 1px inward Sel-Out contour matching prop_oil_drum / prop_toolbox:
-    - Top/left sunlit rim: darkened material tint (0.46x, warm/cool hue preserved, never muddy white)
-    - Bottom/right shadow rim: deep twilight ink #12101E
-    - Never bloats the silhouette outward!
+def apply_inward_sel_out(rgb: np.ndarray, mask: np.ndarray, mode: str = "prop") -> np.ndarray:
+    """Apply crisp 1px inward edge treatment calibrated per asset mode:
+    - prop: sunlit top-left darkened material tint (0.44x), shadow bottom-right deep #12101E
+    - wall_patch: subtle bolted contact-AO edge (0.62x sunlit / 0.42x shadow) so attachments
+      fuse naturally into 3D concrete walls without looking like cartoon stickers
+    - ruin_backdrop: soft atmospheric rim
     """
     h, w, _ = rgb.shape
     p = np.pad(mask, 1, mode="constant", constant_values=False)
@@ -203,27 +203,30 @@ def apply_inward_sel_out(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
     rt_out = ~p[1:-1, 2:]
     border = mask & (up_out | dn_out | lt_out | rt_out)
 
-    # Also sample 1px inward interior color so any dark pre-baked concept ink doesn't look muddy
     out = rgb.copy()
     ink = np.array([18.0, 16.0, 30.0], dtype=np.float32)
 
     ys, xs = np.where(border)
     for y, x in zip(ys, xs):
-        # Gather non-border interior neighbors to know true local material color
         mats = []
         for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, 1), (-1, 1), (1, -1)):
             ny, nx = y + dy, x + dx
             if 0 <= ny < h and 0 <= nx < w and mask[ny, nx] and not border[ny, nx]:
                 mats.append(rgb[ny, nx].astype(np.float32))
         base = np.mean(mats, axis=0) if mats else rgb[y, x].astype(np.float32)
-        # Sun comes from upper-left (-x, -y) in 38-deg camera space
         is_shadow_side = dn_out[y, x] or rt_out[y, x]
-        if is_shadow_side:
-            # Deep twilight ink blended slightly with local hue
-            col = ink * 0.82 + base * 0.18
+        if mode == "wall_patch":
+            if is_shadow_side:
+                col = base * 0.42 + ink * 0.36
+            else:
+                col = base * 0.62 + ink * 0.16
+        elif mode == "ruin_backdrop":
+            col = base * 0.68 + np.array([48.0, 44.0, 56.0], dtype=np.float32) * 0.24
         else:
-            # Sunlit Sel-Out: rich darkened local hue (0.45x) blended with twilight ink, never bright gray!
-            col = base * 0.44 + ink * 0.32
+            if is_shadow_side:
+                col = ink * 0.82 + base * 0.18
+            else:
+                col = base * 0.44 + ink * 0.32
         out[y, x] = np.clip(col, 0, 255).astype(np.uint8)
 
     # Also scrub any residual bright neutral pixels right inside the contour
@@ -235,7 +238,6 @@ def apply_inward_sel_out(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
         luma = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
         sat = (c.max() - c.min()) / max(c.max(), 1.0)
         if luma > 135.0 and sat < 0.22:
-            # Replace bleached neutral pixel with median of deeper interior neighbors
             deep = []
             for dy in (-1, 0, 1):
                 for dx in (-1, 0, 1):
@@ -278,11 +280,13 @@ def bleed_fill(field: np.ndarray, mask: np.ndarray, iters: int = 4) -> np.ndarra
     return val
 
 
-def build_border_clean_normal(rgb: np.ndarray, mask: np.ndarray, strength: float = 1.9) -> Image.Image:
+def build_border_clean_normal(
+    rgb: np.ndarray, mask: np.ndarray, strength: float = 1.9, dome_weight: float = 0.48
+) -> Image.Image:
     h, w, _ = rgb.shape
     luma = (0.299 * rgb[:, :, 0] + 0.587 * rgb[:, :, 1] + 0.114 * rgb[:, :, 2]) / 255.0
 
-    # Smooth cylindrical dome aligned to foreground bounding box
+    # Smooth cylindrical dome for freestanding props; flat relief (dome_weight=0.08) for wall_patch!
     ys, xs = np.where(mask)
     y0, y1 = ys.min(), ys.max()
     x0, x1 = xs.min(), xs.max()
@@ -291,8 +295,7 @@ def build_border_clean_normal(rgb: np.ndarray, mask: np.ndarray, strength: float
     v = ((yy - y0) / max(1.0, float(y1 - y0)) - 0.5) * 1.45
     dome = np.clip(1.0 - (u * u * 0.42 + v * v * 0.42), 0.15, 1.0)
 
-    hmap = luma * 0.52 + dome * 0.48
-    # Crucial: bleed interior hmap outward into transparent pixels BEFORE Sobel so silhouette has ZERO bright cliff!
+    hmap = luma * (1.0 - dome_weight) + dome * dome_weight
     hmap_ext = bleed_fill(hmap, mask, iters=3)
 
     pad = np.pad(hmap_ext, 1, mode="edge")
@@ -307,7 +310,6 @@ def build_border_clean_normal(rgb: np.ndarray, mask: np.ndarray, strength: float
         (ny * inv * 0.5 + 0.5) * 255.0,
         (nz * inv * 0.5 + 0.5) * 255.0,
     ], axis=2)
-    # Neutral flat normal (128, 128, 255) outside mask
     nrgb[~mask] = (128.0, 128.0, 255.0)
     return Image.fromarray(np.clip(nrgb, 0, 255).astype(np.uint8), mode="RGB")
 
@@ -335,7 +337,120 @@ def qa_audit(rgba: np.ndarray) -> dict:
     }
 
 
-def pack_prop(src_path: str, out_prefix: str, target_w: int = 54, colors: int = 20, erode_px: int = 3):
+def clamp_v2_saturation(rgb_f: np.ndarray, max_sat: float = 0.56) -> np.ndarray:
+    """Keep AI-generated wall skins inside Oldshore V2 calibrated saturation envelope."""
+    arr = np.clip(rgb_f / 255.0, 0.0, 1.0)
+    mx = arr.max(axis=2, keepdims=True)
+    mn = arr.min(axis=2, keepdims=True)
+    sat = np.where(mx > 1e-4, (mx - mn) / np.maximum(mx, 1e-4), 0.0)
+    over = sat > max_sat
+    if not over.any():
+        return rgb_f
+    luma = (0.299 * arr[:, :, 0:1] + 0.587 * arr[:, :, 1:2] + 0.114 * arr[:, :, 2:3])
+    factor = np.where(over, max_sat / np.maximum(sat, 1e-4), 1.0)
+    desat = luma + (arr - luma) * factor
+    return np.clip(desat * 255.0, 0.0, 255.0)
+
+
+def pack_facade_skin(
+    src_path: str,
+    out_prefix: str,
+    target_w: int = 404,
+    target_h: int = 162,
+    colors: int = 24,
+    cutouts: list = None,
+    crop_box: list = None,
+    max_sat: float = 0.54,
+):
+    """Pack a full-wall straight-on architectural elevation into a 40 art px/m pixel facade skin
+    with exact transparent alpha cutouts over 3D recessed window/door cavities."""
+    im = Image.open(src_path).convert("RGB")
+    if crop_box and len(crop_box) == 4:
+        w0, h0 = im.size
+        im = im.crop((
+            int(round(crop_box[0] * w0)),
+            int(round(crop_box[1] * h0)),
+            int(round(crop_box[2] * w0)),
+            int(round(crop_box[3] * h0)),
+        ))
+    small = im.resize((target_w, target_h), Image.Resampling.BOX)
+    rgb_f = clamp_v2_saturation(np.asarray(small, dtype=np.float32), max_sat=max_sat)
+
+    mask = np.ones((target_h, target_w), dtype=bool)
+    luma_raw = 0.299 * rgb_f[:, :, 0] + 0.587 * rgb_f[:, :, 1] + 0.114 * rgb_f[:, :, 2]
+    cutouts = cutouts or []
+    for rect in cutouts:
+        u0, v0, u1, v1 = rect[0], rect[1], rect[2], rect[3]
+        dark_thresh = rect[4] if len(rect) >= 5 else None
+        x0 = max(0, int(round(u0 * target_w)))
+        x1 = min(target_w, int(round(u1 * target_w)))
+        y0 = max(0, int(round(v0 * target_h)))
+        y1 = min(target_h, int(round(v1 * target_h)))
+        if dark_thresh is not None:
+            # Flood-fill only the connected dark interior opening from its center so dark
+            # rebar or shadow slits ABOVE a rolled shutter never get accidentally punched out!
+            sub_dark = luma_raw[y0:y1, x0:x1] < float(dark_thresh)
+            sh, sw = sub_dark.shape
+            cy, cx = sh // 2, sw // 2
+            hole = np.zeros((sh, sw), dtype=bool)
+            dq = deque()
+            for sy in range(max(0, cy - 3), min(sh, cy + 4)):
+                for sx in range(max(0, cx - 3), min(sw, cx + 4)):
+                    if sub_dark[sy, sx] and not hole[sy, sx]:
+                        hole[sy, sx] = True
+                        dq.append((sx, sy))
+            while dq:
+                px, py = dq.popleft()
+                for nx, ny in ((px - 1, py), (px + 1, py), (px, py - 1), (px, py + 1)):
+                    if 0 <= nx < sw and 0 <= ny < sh and sub_dark[ny, nx] and not hole[ny, nx]:
+                        hole[ny, nx] = True
+                        dq.append((nx, ny))
+            mask[y0:y1, x0:x1] &= ~hole
+        else:
+            mask[y0:y1, x0:x1] = False
+
+    q_rgb = quantize_foreground_only(rgb_f, mask, n_colors=colors)
+
+    # Darken 1px masonry edge around interior cutouts so transitions into 3D window frames read crisp
+    if cutouts:
+        p = np.pad(mask, 1, mode="constant", constant_values=True)
+        hole_rim = mask & (~(p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:]))
+        ink = np.array([28.0, 24.0, 34.0], dtype=np.float32)
+        q_rgb[hole_rim] = np.clip(q_rgb[hole_rim].astype(np.float32) * 0.52 + ink * 0.48, 0, 255).astype(np.uint8)
+
+    rgba = np.zeros((target_h, target_w, 4), dtype=np.uint8)
+    rgba[:, :, :3] = q_rgb
+    rgba[:, :, 3] = np.where(mask, 255, 0)
+
+    albedo_path = out_prefix + ".png"
+    normal_path = out_prefix + "_normal.png"
+    os.makedirs(os.path.dirname(os.path.abspath(albedo_path)), exist_ok=True)
+    Image.fromarray(rgba, mode="RGBA").save(albedo_path)
+
+    nrm = build_border_clean_normal(rgba[:, :, :3], mask, strength=2.45, dome_weight=0.0)
+    nrm.save(normal_path)
+
+    # Verify V2 saturation & non-empty opaque area
+    fg_arr = rgba[mask][:, :3].astype(np.float32) / 255.0
+    mx = fg_arr.max(axis=1)
+    mn = fg_arr.min(axis=1)
+    s_med = float(np.median(np.where(mx > 1e-4, (mx - mn) / np.maximum(mx, 1e-4), 0.0)))
+    print(
+        f"PACKED [facade_skin] {albedo_path}: size=({target_w}, {target_h}) "
+        f"cutouts={len(cutouts)} fg_ratio={mask.mean():.2f} S_med={s_med:.3f}"
+    )
+    assert s_med <= max_sat, f"QA FAIL: facade saturation S_med={s_med:.3f} > {max_sat}"
+    return {"size": (target_w, target_h), "cutouts": len(cutouts), "s_med": s_med}
+
+
+def pack_prop(
+    src_path: str,
+    out_prefix: str,
+    target_w: int = 54,
+    colors: int = 20,
+    erode_px: int = 3,
+    mode: str = "prop",
+):
     im = Image.open(src_path)
     cut = remove_backdrop(im, tol=34, erode_px=erode_px)
     arr = np.asarray(cut)
@@ -345,12 +460,10 @@ def pack_prop(src_path: str, out_prefix: str, target_w: int = 54, colors: int = 
     th = max(16, int(round(target_w * crop.height / crop.width)))
     rgb_f, mask = alpha_weighted_downsample(crop, target_w, th, alpha_thresh=0.50)
     mask = clean_silhouette(mask)
-    # Re-fill any newly filled 1px pinhole using neighbor average before quantizing
     rgb_f = bleed_fill(rgb_f, mask & (rgb_f.sum(axis=2) > 0), iters=2)
     q_rgb = quantize_foreground_only(rgb_f, mask, n_colors=colors)
-    final_rgb = apply_inward_sel_out(q_rgb, mask)
+    final_rgb = apply_inward_sel_out(q_rgb, mask, mode=mode)
 
-    # Pad 1px transparent border around sprite so UV never clips at edge
     h, w = mask.shape
     rgba = np.zeros((h + 2, w + 2, 4), dtype=np.uint8)
     rgba[1:-1, 1:-1, :3] = final_rgb
@@ -362,12 +475,17 @@ def pack_prop(src_path: str, out_prefix: str, target_w: int = 54, colors: int = 
     Image.fromarray(rgba, mode="RGBA").save(albedo_path)
 
     full_mask = rgba[:, :, 3] > 128
-    nrm = build_border_clean_normal(rgba[:, :, :3], full_mask, strength=1.85)
+    if mode == "wall_patch":
+        nrm = build_border_clean_normal(rgba[:, :, :3], full_mask, strength=2.65, dome_weight=0.10)
+    elif mode == "ruin_backdrop":
+        nrm = build_border_clean_normal(rgba[:, :, :3], full_mask, strength=1.20, dome_weight=0.15)
+    else:
+        nrm = build_border_clean_normal(rgba[:, :, :3], full_mask, strength=1.85, dome_weight=0.48)
     nrm.save(normal_path)
 
     stats = qa_audit(rgba)
     print(
-        f"PACKED {albedo_path}: size={stats['size']} fg={stats['fg_px']} "
+        f"PACKED [{mode}] {albedo_path}: size={stats['size']} fg={stats['fg_px']} "
         f"white_halo_px={stats['white_halo_px']} orphan_spikes={stats['orphan_spikes']}"
     )
     assert stats["white_halo_px"] == 0, f"QA FAIL: white_halo_px={stats['white_halo_px']} > 0"
@@ -375,12 +493,52 @@ def pack_prop(src_path: str, out_prefix: str, target_w: int = 54, colors: int = 
     return stats
 
 
+def pack_manifest(manifest_path: str):
+    data = json.load(open(manifest_path, "r", encoding="utf-8"))
+    results = []
+    for entry in data.get("assets", []):
+        src = os.path.expandvars(entry["src"])
+        out_prefix = os.path.expandvars(entry["out_prefix"])
+        mode = str(entry.get("mode", "prop"))
+        if mode == "facade_skin":
+            results.append(pack_facade_skin(
+                src,
+                out_prefix,
+                target_w=int(entry.get("width", 404)),
+                target_h=int(entry.get("height", 162)),
+                colors=int(entry.get("colors", 24)),
+                cutouts=entry.get("cutouts", []),
+                crop_box=entry.get("crop_box", None),
+                max_sat=float(entry.get("max_sat", 0.54)),
+            ))
+        else:
+            results.append(pack_prop(
+                src,
+                out_prefix,
+                target_w=int(entry.get("width", 54)),
+                colors=int(entry.get("colors", 20)),
+                erode_px=int(entry.get("erode", 3)),
+                mode=mode,
+            ))
+    print(f"MANIFEST PASS: {len(results)} assets packed cleanly.")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("src", help="Input studio concept PNG")
-    ap.add_argument("out_prefix", help="Output path prefix (writes <prefix>.png and <prefix>_normal.png)")
-    ap.add_argument("--width", type=int, default=54, help="Target pixel width (~52 art px/m)")
+    ap.add_argument("src", nargs="?", help="Input studio concept PNG")
+    ap.add_argument("out_prefix", nargs="?", help="Output path prefix (writes <prefix>.png and <prefix>_normal.png)")
+    ap.add_argument("--manifest", help="Batch JSON manifest of 2.5D scene assets")
+    ap.add_argument("--mode", choices=["prop", "wall_patch", "facade_skin", "ruin_backdrop"], default="prop")
+    ap.add_argument("--width", type=int, default=54, help="Target pixel width (~52 art px/m props, 40 art px/m facades)")
+    ap.add_argument("--height", type=int, default=162, help="Target pixel height (facade_skin mode)")
     ap.add_argument("--colors", type=int, default=20, help="Foreground-only palette colors")
     ap.add_argument("--erode", type=int, default=3, help="High-res studio fringe erosion pixels")
     args = ap.parse_args()
-    pack_prop(args.src, args.out_prefix, args.width, args.colors, args.erode)
+    if args.manifest:
+        pack_manifest(args.manifest)
+    else:
+        assert args.src and args.out_prefix, "Provide src and out_prefix, or --manifest"
+        if args.mode == "facade_skin":
+            pack_facade_skin(args.src, args.out_prefix, args.width, args.height, args.colors)
+        else:
+            pack_prop(args.src, args.out_prefix, args.width, args.colors, args.erode, args.mode)

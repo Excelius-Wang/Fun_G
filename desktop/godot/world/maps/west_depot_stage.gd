@@ -38,20 +38,30 @@ static func build(parent: Node3D) -> Dictionary:
 	g.exposed = true
 
 	# 1. Obstacle 1: Collapsed Bay 1 Freight Shed (Rect2(-16.5, -7.8, 10.5, 4.6), x in [-16.5..-6.0], z in [-7.8..-3.2])
-	# Raised concrete loading dock + stepped ruined concrete/brick shed + open-rafter corroded iron roof
+	# Scheme 3 Architecture: Real 3D hollow structural shell (0.70m deep recessed bays!) + protruding
+	# concrete loading dock + 40 px/m AI cutout pixel facade & dock skins + real 3D open-rafter roof!
 	g.chamfer_box(-11.25, 0.44, -5.50, 10.4, 0.88, 4.5, Parts.coat(preset.concrete, Finish.STONE), 0.04)
-	ArchKit.wall_bay(g, preset, Vector3(-11.25, 0.0, -5.85), 10.1, 4.35, 3.6, preset.shale, Preset.DECAY_RUIN, 201)
-	ArchKit.recessed_opening(g, preset, -13.6, 1.15, -4.02, 2.35, 2.05, 0.38, false, true)
-	ArchKit.recessed_opening(g, preset, -8.9, 1.15, -4.02, 2.35, 2.05, 0.38, false, true)
+	# Rear structural wall pushed back to z=-4.75 so the two transparent facade cutouts expose 0.70m real 3D depth!
+	ArchKit.wall_bay(g, preset, Vector3(-11.25, 0.0, -6.20), 10.1, 4.35, 2.9, preset.shale, Preset.DECAY_RUIN, 201)
+	# Solid 3D side returns, center divider pier & lintel framing the two 0.70m deep hollow cargo bays
+	for px: float in [-16.10, -11.25, -6.40]:
+		var pw := 0.42 if px != -11.25 else 1.85
+		g.box(px, 2.46, -4.40, pw, 3.16, 0.70, Parts.coat(preset.shale, Finish.STONE))
+	g.box(-11.25, 3.55, -4.40, 10.1, 0.96, 0.70, Parts.coat(preset.concrete, Finish.STONE))
+	# Dark interior chamber rear backdrop & salvaged timber planks nailed inside each 0.70m deep bay
+	for bx: float in [-13.38, -9.13]:
+		g.box(bx, 1.98, -4.72, 2.38, 2.25, 0.06, "191724")
+		g.box(bx, 0.92, -4.38, 2.35, 0.08, 0.68, Parts.coat("3b343c", Finish.STONE))
+		g.beam(Vector3(bx - 1.02, 1.24, -4.22), Vector3(bx + 0.96, 2.48, -4.22), 0.11, preset.timber)
+		g.beam(Vector3(bx - 0.88, 2.26, -4.28), Vector3(bx + 0.92, 1.52, -4.28), 0.09, preset.dark_wood)
 	ArchKit.corrugated_roof(g, preset, Vector3(-11.25, 4.18, -5.40), 10.8, 5.2, Preset.DECAY_RUIN, 202)
 	# Heavy timber pallet skid right at Bay 1 loading dock (-10.5, -2.6) for the pump_motor
 	g.chamfer_box(-10.50, 0.16, -2.65, 1.48, 0.32, 1.05, Parts.coat(preset.timber, Finish.TIMBER), 0.02)
 	ArchKit.highway_debris(g, preset, Vector3(-6.8, 0.0, -3.5), "rubble_pile", 0.3, 203)
 
 	# 2. Obstacle 2: Wrecked Dispatch Shelter & Broken Crane Pier (Rect2(-2.0, -7.8, 9.2, 4.2), x in [-2.0..7.2], z in [-7.8..-3.6])
+	# Scheme 3 Architecture: 3D shell + 40 px/m AI weathered brick/plaster facade skin + leaning crane + 2.5D dispatch rack!
 	ArchKit.wall_bay(g, preset, Vector3(2.60, 0.0, -5.70), 9.0, 4.85, 4.0, "6f5b52", 0.86, 204)
-	ArchKit.recessed_opening(g, preset, 0.45, 1.25, -3.68, 2.2, 1.55, 0.35, false, true)
-	ArchKit.recessed_opening(g, preset, 4.35, 1.25, -3.68, 2.1, 1.55, 0.35, false, true)
 	ArchKit.corrugated_roof(g, preset, Vector3(2.60, 4.65, -5.60), 9.3, 4.6, 0.85, 205)
 	# Leaning rusted gantry crane arm jutting over the north yard
 	g.chamfer_box(-1.35, 3.25, -4.20, 0.46, 6.5, 0.46, Parts.coat(preset.oxide, Finish.IRON), 0.03)
@@ -93,6 +103,15 @@ static func build(parent: Node3D) -> Dictionary:
 		g.box(float(i), 0.52, -7.95, 0.15, 1.04, 0.15, preset.iron, Basis(Vector3.BACK, float(i % 3 - 1) * 0.12))
 	g.bake(built, "WestDepotMesh")
 
+	# Scene Factory Scheme 3: 40 art px/m AI facade skins (hd2d_facade.gdshader)
+	PropKit.place_facade_skin(built, "Bay1FacadeSkin", "facade_west_depot_bay1", Vector3(-11.25, 2.46, -4.03), Vector2(10.10, 3.16), 0.56)
+	PropKit.place_facade_skin(built, "Bay1DockSkin", "facade_west_depot_dock", Vector3(-11.25, 0.44, -3.22), Vector2(10.40, 0.88), 0.52)
+	PropKit.place_facade_skin(built, "DispatchFacadeSkin", "facade_west_depot_dispatch", Vector3(2.60, 2.28, -3.68), Vector2(9.00, 4.55), 0.54)
+
+	# Scene Factory Scheme C: 2D AI -> 2.5D flush wall attachments (hd2d_facade.gdshader)
+	PropKit.place_wall_patch(built, "Bay1BreakerBox", "wall_depot_breaker", Vector3(-11.25, 2.24, -3.98), 0.92, 0.62)
+	PropKit.place_wall_patch(built, "DispatchManifestRack", "wall_depot_dispatch", Vector3(2.55, 2.38, -3.64), 1.44, 0.62)
+
 	# Weathered non-uniform signs mounted cleanly on the front fascia edge (never occluded by overhanging roof!)
 	ArchKit.weathered_sign(built, preset, Vector3(-11.25, 4.32, -2.74), 4.6, 0.92, "sign.west_depot_bay", "stencil_concrete", 0.0)
 	ArchKit.weathered_sign(built, preset, Vector3(2.60, 4.78, -3.22), 3.6, 0.82, "sign.west_depot_dispatch", "enamel_rust", 0.0)
@@ -103,6 +122,7 @@ static func build(parent: Node3D) -> Dictionary:
 	props.name = "WestDepotProps"
 	root.add_child(props)
 	var motor_node := PropKit.place_prop(props, "HeroPumpMotor", "prop_pump_motor", Vector3(-10.50, 0.36, -2.55), Vector2(1.06, 0.78), true, true)
+	PropKit.place_prop(props, "Bay1FreightWinch", "prop_depot_winch", Vector3(-13.85, 0.02, -2.55), Vector2(1.18, 1.02), true, true)
 	var core_node := PropKit.place_prop(props, "DispatchCoreCase", "prop_toolbox", Vector3(2.60, 0.02, -2.75), Vector2(0.68, 0.54), true, false)
 	var relay_node := PropKit.place_prop(props, "ScrapRelayDrum", "prop_oil_drum", Vector3(-11.95, 0.02, 5.72), Vector2(0.66, 0.94), true, true)
 	PropKit.place_prop(props, "DepotTiresA", "prop_tires", Vector3(-5.1, 0.02, -3.3), Vector2(0.84, 0.64), true, true)

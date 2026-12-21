@@ -1,0 +1,73 @@
+{
+  "_comment": "Production manifest for West Bank Depot (west_depot). Run with OLDSHORE_RAW_ART_DIR pointing to your local ignored raw concept folder.",
+  "assets": [
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/pump_motor_concept.png",
+      "out_prefix": "desktop/godot/assets/world/prop_pump_motor",
+      "mode": "prop",
+      "width": 54,
+      "colors": 20,
+      "erode": 3
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/freight_winch.jpg",
+      "out_prefix": "desktop/godot/assets/world/prop_depot_winch",
+      "mode": "prop",
+      "width": 56,
+      "colors": 20,
+      "erode": 3
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/breaker_box.jpg",
+      "out_prefix": "desktop/godot/assets/world/wall_depot_breaker",
+      "mode": "wall_patch",
+      "width": 44,
+      "colors": 20,
+      "erode": 3
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/dispatch_rack.jpg",
+      "out_prefix": "desktop/godot/assets/world/wall_depot_dispatch",
+      "mode": "wall_patch",
+      "width": 68,
+      "colors": 22,
+      "erode": 3
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/bay1_facade_ortho.jpg",
+      "out_prefix": "desktop/godot/assets/world/facade_west_depot_bay1",
+      "mode": "facade_skin",
+      "crop_box": [0.0, 0.0, 1.0, 0.76],
+      "width": 404,
+      "height": 126,
+      "colors": 24,
+      "max_sat": 0.54,
+      "cutouts": [
+        [0.175, 0.32, 0.402, 1.0, 52],
+        [0.597, 0.32, 0.824, 1.0, 52]
+      ]
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/bay1_facade_ortho.jpg",
+      "out_prefix": "desktop/godot/assets/world/facade_west_depot_dock",
+      "mode": "facade_skin",
+      "crop_box": [0.0, 0.76, 1.0, 1.0],
+      "width": 416,
+      "height": 36,
+      "colors": 20,
+      "max_sat": 0.54,
+      "cutouts": []
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/dispatch_facade_ortho.jpg",
+      "out_prefix": "desktop/godot/assets/world/facade_west_depot_dispatch",
+      "mode": "facade_skin",
+      "crop_box": [0.0, 0.0, 1.0, 1.0],
+      "width": 360,
+      "height": 182,
+      "colors": 24,
+      "max_sat": 0.54,
+      "cutouts": []
+    }
+  ]
+}

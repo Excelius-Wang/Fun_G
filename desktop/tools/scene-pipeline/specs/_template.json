@@ -1,0 +1,35 @@
+{
+  "_comment": "Copy to specs/<map_id>.json. Keep raw concept paths under ${OLDSHORE_RAW_ART_DIR} (never commit absolute local paths).",
+  "assets": [
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/my_building_facade.jpg",
+      "out_prefix": "desktop/godot/assets/world/facade_my_building",
+      "mode": "facade_skin",
+      "crop_box": [0.0, 0.0, 1.0, 1.0],
+      "width": 360,
+      "height": 160,
+      "colors": 24,
+      "max_sat": 0.54,
+      "cutouts": [
+        [0.18, 0.32, 0.40, 0.72, 52],
+        [0.60, 0.32, 0.82, 0.72, 52]
+      ]
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/my_wall_box.jpg",
+      "out_prefix": "desktop/godot/assets/world/wall_my_box",
+      "mode": "wall_patch",
+      "width": 48,
+      "colors": 20,
+      "erode": 3
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/my_hero_prop.jpg",
+      "out_prefix": "desktop/godot/assets/world/prop_my_hero",
+      "mode": "prop",
+      "width": 54,
+      "colors": 20,
+      "erode": 3
+    }
+  ]
+}
