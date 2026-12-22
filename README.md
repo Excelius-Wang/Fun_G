@@ -4,7 +4,7 @@
 
 [English names · 中英专名表](docs/names.md) · [项目进度](PROJECT.md) · [开发路线与验收](docs/roadmap.md) · [带标注海图](docs/world-map-labeled.png) · [矢量海图](docs/world-map.svg)
 
-《旧岸》是一款面向 PC 开发的原创科幻废土王道战车 RPG（传统指令回合制，兼有约 20% 有限载重与高危古遗迹见好就收策略层）。全作采用 [HD-2D 美术方向](docs/art-bible.md)（参考《Threads of Time》《歧路旅人》整景氛围），人物采用 2K 精绘像素精灵与高清半身立绘。两次文明崩溃后，人们正艰难复苏。荒野依然危险，玩家是这片废土上希望的星火。
+《旧岸》是一款面向 PC 开发的原创科幻废土王道战车 RPG（传统指令回合制，兼有约 20% 有限载重与高危古遗迹见好就收策略层）。全作采用 [HD-2D 美术方向](docs/art-bible.md)（主要参考《Threads of Time》，辅以《歧路旅人Ⅱ》《星之海》《勇者斗恶龙Ⅲ HD-2D》，见[画面参考](docs/studies/visual-references.md)），人物采用 2K 精绘像素精灵与高清半身立绘。两次文明崩溃后，人们正艰难复苏。荒野依然危险，玩家是这片废土上希望的星火。
 
 > [近处有人间烟火，远处有文明遗迹，天地之间留有想象](docs/design/presentation.md#美术方向与世界观)
 

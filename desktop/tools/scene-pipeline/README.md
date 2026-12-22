@@ -2,7 +2,7 @@
 
 与角色工厂 [char-pipeline](../char-pipeline/README.md) 对称，用于批量把原创 2D AI 概念图转化为符合 Oldshore 38° HD-2D 像素密度、零白边与 V2 光照标准的 2.5D 场景资产，并自动执行空间与翻译门禁。
 
-完整设计原则、适用边界与实测数据见 [场景工厂最佳实践 v1.2](../../../docs/art/scene-workflow.md)。
+完整设计原则、适用边界与实测数据见 [场景工厂最佳实践 v1.2](../../../docs/archives/scene-workflow-v1.2.md)。
 
 ## 四种资产模式与像素标准
 

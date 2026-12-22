@@ -16,19 +16,23 @@
 
 - 带回电机后的交付、水车改道、回合战斗和第一幕高潮。
 - 汉克、薇拉等新街坊和狗的对话，他们目前只是立牌。
-- 侧院帆布下的模型仍是一整辆车，要改成拆下的炮塔与护甲。
+- 侧院帆布下已改成盖严的炮塔与护甲，待 Mac 实机验收。留给侧院的空隙只有约 1.4 米宽，正常镜头下不显眼，是否拓宽待定。
+- 灰石镇远景与设定不符：干盐滩上还有几片蓝色水面，航标是红白条纹灯塔的样子。随下面的重做一起解决。
+- 用户对现有灰石镇画面很不满意，同意先重做一屏。[第一轮样板](desktop/studies/greystone-remake/README.md)只解决了光影，用户仍嫌丑，指出缺少场景布局。[第二轮布局样板](desktop/studies/greystone-stage/README.md)改成三层高度，**用户否决**，认为美观和精细度比最早的版本差很多。两轮样板都不往全镇铺，旧场景保留。用户随后确认**回到早期版本的画风**，先做修理铺一栋和周围场景，并把场景流程搭起来（2026-12-22）。[修理铺样板与制作流程](desktop/studies/greystone-garage/README.md)已在开发机跑通。**用户认可画风与精细度（2026-12-22）**，Mac 实机待验证。对照设定[改了三处](desktop/studies/greystone-garage/README.md#设计说明)：下水滑道移到屋后，水塔移走，侧院加了吊炮塔的吊杆。改后画面待用户验收，拖船与驾驶室的来历仍是提案。用户确认开局的车停在亮灯的开间、车头朝外，车型定为可改装的四座皮卡。[第二版外观](desktop/studies/greystone-garage/README.md#开局的车)已认可并摆进样板。侧院的门、牌子和帆布已改好，待验收。开局车确认为一门主炮加一挺机枪，换炮时整个炮塔头换在[通用炮座](docs/design/convoy.md#载具)上，车斗略微加长。换炮方式已认可。炮位确认为货斗装主炮、车头装机枪，两侧和车尾留空，已做进样板，[改后的画面](desktop/studies/greystone-garage/README.md#炮位)已认可。店铺招牌改用标志、不写字，[修理铺已换](docs/design/greystone.md#店铺招牌)并获认可。做法已整理成[场景工作流 v2.0](docs/art/scene-workflow.md)，公共部分拆成[场景工具](desktop/studies/scene-kit/README.md)，下一栋可以直接起步。
+- 画面参考已换成《Threads of Time》等[四款游戏](docs/studies/visual-references.md)，以《Threads of Time》为主（2026-12-22 用户确认）。
+- 主游戏里跑的还是旧半履带卡车，车模、碰撞长度和游戏内文字等皮卡搬进去时一起换。
 - 改动后的画面、帧率和手感还没在 Mac 上看过，Windows 也没有实机测过。
 
 ### 现行决定
 
-- **开局的车**是修理铺借给卡尔的改装半履带卡车，没有武装。帆布下是从这辆车拆下的炮塔与护甲，高潮时装回去。旧越野车作废。细节见[灰石镇设定](docs/design/greystone.md)与[第一幕切片](docs/design/act1-vertical-slice.md)。
+- **开局的车**是修理铺借给卡尔的改装四座皮卡，没有武装。帆布下是从这辆车拆下的炮塔与护甲，高潮时装回去。旧越野车作废。细节见[灰石镇设定](docs/design/greystone.md)与[第一幕切片](docs/design/act1-vertical-slice.md)。
 - **第一幕故事**已由用户确认（2026-12-22）。经过与落选想法见[圆桌记录](docs/studies/greystone-roundtable.md)。
 - **主角**卡尔是跑腿青年，不是修理工。
 - **世界**是多块大陆（方案 M1），灰石镇在西陆。
 - **玩法比重**约八成日式 RPG、两成轻度取舍。没有油耗。掉落按方案 L3。
 - **人物画法**是纯 2D 精绘像素加半身立绘（[角色工厂 v2.2](docs/art/character-workflow.md)），3D 素体烘焙已停用。
 - **灰石镇全镇参考图**见[设定档案](docs/design/greystone.md#全镇概念参考图2026-12-22)，图旁列了制作时要纠正的地方。
-- **场景画法**是真 3D 骨架加 2.5D 像素皮（[场景工厂 v1.2](docs/art/scene-workflow.md)）。
+- **场景画法**按[场景工作流 v2.0](docs/art/scene-workflow.md)：形体、材质和远景都用代码搭，不用 AI 贴图。主游戏旧场景重做前，仍用[场景工厂 v1.2](docs/archives/scene-workflow-v1.2.md)维护。
 - **探索镜头**是正向俯视、38° 正交，长焦透视已撤回。
 
 ### 下一步

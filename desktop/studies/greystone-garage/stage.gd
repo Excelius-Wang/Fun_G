@@ -1,0 +1,108 @@
+extends "../scene-kit/stage.gd"
+## The repair shop. Shared options are listed in scene-kit/stage.gd, these are its own:
+##   -- --shots=DIR --armed | --empty                    turret fitted, or the stall after the pickup has left
+##   -- --car[=mount|guns] --shots=DIR                    the car on its own, how a gun is fitted, three guns
+const Garage = preload("set/garage.gd")
+const Yard = preload("set/yard.gd")
+const Car = preload("set/car.gd")
+
+
+func _init() -> void:
+	spot = Vector2(-3.05, 1.7)
+	views = [["front", -0.6, 3.4], ["bay", 0.2, 1.4], ["gap", 1.9, 4.6], ["yard", -1.5, 2.8]]
+	routes = {
+		# From the road to the edge of the pan, then up to the canvas behind the gate and back
+		"film": [Vector2(-4.4, 5.2), [[-1.2, 5.6, true], [0.3, 4.9, false], [0.3, 2.45, false], [1.8, 2.35, false], [1.95, 0.7, false], [5.6, 0.6, true], [6.3, -0.4, false], [8.9, -0.6, true], [8.9, -4.6, false], [8.5, -6.4, false]]],
+		"peek": [Vector2(-3.05, 1.7), [[-3.4, 1.75, false], [-6.9, 1.85, false], [-9.0, 1.5, false], [-9.12, 0.4, false], [-9.55, -0.02, false], [-9.12, 0.5, false], [-9.0, 1.5, false]]],
+	}
+	blocks = [
+		[-1.1, -4.6, 6.3, 2.9, 0.157], [-5.9, -1.0, 2.15, 1.05, 0.157], [3.35, -1.95, 1.6, 0.85, 0.157], [0.5, -2.6, 2.6, 1.0, 0.157],
+		[-4.4, -6.1, 11.4, 0.75, 0.0], [12.2, -6.1, 2.5, 0.75, 0.0], [-11.9, 0.42, 1.75, 0.10, 0.07], [-8.42, 0.18, 0.45, 0.08, 0.0], [-9.70, 0.95, 0.30, 0.30, 0.0], [-10.8, -2.1, 2.6, 1.7, 0.0],
+		[-0.39, -0.75, 1.2, 2.92, 0.157], [1.75, -0.95, 0.65, 0.4, 0.35], [3.1, -1.35, 0.8, 0.4, 0.1], [4.4, -1.3, 0.65, 0.45, 0.0], [-2.15, 2.1, 0.22, 0.2, 0.0], [2.98, 1.65, 0.5, 0.42, 0.0], [-7.5, 0.95, 0.4, 0.35, 0.0],
+		[-6.0, 0.35, 0.95, 0.35, 0.1], [-7.05, 0.5, 0.4, 0.4, 0.0], [-3.2, 0.25, 0.4, 0.35, 0.0], [5.4, -3.4, 1.3, 0.55, 0.0], [4.95, -2.45, 0.5, 0.4, 0.0], [5.3, -4.9, 1.0, 0.5, 0.0], [-8.35, -0.75, 0.7, 0.65, 0.12],
+		[7.55, -3.5, 0.35, 0.3, 0.0], [8.0, -3.8, 0.3, 0.3, 0.0], [7.6, 5.4, 1.75, 0.5, 0.0], [11.3, 1.6, 0.25, 0.25, 0.0],
+	]
+
+
+func dress() -> void:
+	var garage := Garage.new()
+	garage.build(set_root, pixel, soft)
+	var yard := Yard.new()
+	yard.build(set_root, pixel, soft)
+	ground(0, Vector3(0, Yard.ROAD, 12.0), Vector2(60, 20.0), Yard.EDGE)
+	ground(1, Vector3(20.0 + Yard.QUAY_END, Yard.ROAD + 0.004, -2.0), Vector2(40, 9.0), Yard.EDGE)
+	for l in garage.lamps:
+		_lamp(Garage.HOUSE * (l[0] as Vector3), l)
+	for l in yard.lamps:
+		_lamp(l[0], l)
+	for s in garage.signs:
+		_sign(s, Garage.HOUSE)
+	if option("empty") == "":
+		Car.new().build(set_root, pixel, Garage.HOUSE * Garage.STALL, option("armed") != "", false, option("gun", "long"))
+
+
+func people() -> void:
+	cal = _person("cal", spot)
+	_person("mack", Vector2(-2.3, -0.35))
+	_smoke(Garage.HOUSE * Vector3(-5.5, 7.75, -2.8), Vector2(2.2, 3.4), 0.5)
+	_smoke(Vector3(-8.65, 3.55, 8.4), Vector2(1.8, 2.8), 0.6)
+
+
+func floor_at(p: Vector2) -> float:
+	if option("car") != "":
+		return 0.0
+	var e := Yard.EDGE
+	if p.x <= Yard.QUAY_END and p.y <= e:
+		if p.x > Yard.RAMP.x and p.x < Yard.RAMP.y and p.y > e - 0.5:
+			return -0.92 * (p.y - e + 0.5) / 3.0
+		return 0.0
+	if p.x > Yard.RAMP.x and p.x < Yard.RAMP.y and p.y < e + 2.5:
+		return -0.92 * (p.y - e + 0.5) / 3.0
+	if p.x > -4.05 and p.x < -2.05 and p.y < e + 1.44:
+		return Yard.ROAD * (p.y - e) / 1.44
+	if p.x < Yard.QUAY_END + 1.4 and p.y > -1.85 and p.y < 0.65 and p.x > Yard.QUAY_END:
+		return Yard.ROAD * (p.x - Yard.QUAY_END) / 1.4
+	if p.y < -5.0:
+		return maxf(Yard.PAN, Yard.ROAD + (p.y + 5.0) * 0.22)
+	return Yard.ROAD
+
+
+func inside(p: Vector2) -> bool:
+	return not (p.x < -12.8 or p.x > 11.6 or p.y > 6.4 or p.y < -9.0 or (p.y < -5.2 and (p.x < 7.3 or p.x > 9.4)))
+
+
+## The car by itself: with and without its turret, from the sides a player will see.
+func sheet() -> bool:
+	if option("car") == "":
+		return false
+	views = [["car", 0.0, 0.7]]
+	var m := MeshInstance3D.new()
+	var p := PlaneMesh.new()
+	p.size = Vector2(60, 60)
+	m.mesh = p
+	m.material_override = shader("kit/ground.gdshader")
+	(m.material_override as ShaderMaterial).set_shader_parameter("kerb_z", -40.0)
+	set_root.add_child(m)
+	var car := Car.new()
+	match option("car"):
+		"mount":
+			# Two plates, both seats open, turret on the hook, machine gun bolted on last
+			for v in [[-6.2, -3.6, false, "", 0.0], [6.2, -3.6, true, "", 0.0], [-6.2, 6.6, true, "long", 1.35], [6.2, 6.6, true, "long", 0.0]]:
+				car.bonnet_gun = v[4] == 0.0 and v[3] != ""
+				car.build(set_root, pixel, Transform3D(Kit.turn(-1.15), Vector3(v[0], 0, v[1])), v[2], false, v[3], v[4])
+		"guns":
+			for i in 3:
+				var gun: String = ["long", "howitzer", "twin"][i]
+				car.build(set_root, pixel, Transform3D(Kit.turn(-0.75), Vector3(-8.0 + i * 8.0, 0, -4.2)), true, false, gun)
+				car.build(set_root, pixel, Transform3D(Kit.turn(-PI / 2), Vector3(-7.8 + i * 8.0, 0, 5.4)), true, false, gun)
+		_:
+			for v in [[-7.6, -5.0, 0.60, false], [0.6, -5.4, -PI / 2, false], [8.2, -5.0, PI - 0.6, false], [-7.6, 5.2, 0.60, true], [0.6, 5.0, PI / 2, true], [8.2, 5.2, -0.60, false, true]]:
+				car.build(set_root, pixel, Transform3D(Kit.turn(v[2]), Vector3(v[0], 0, v[1])), v[3], v.size() > 4)
+	cal = _person("cal", Vector2(-3.6, -3.6) if option("car") == "yes" else Vector2(0.0, 0.4))
+	if option("car") == "yes":
+		_person("mack", Vector2(-3.6, 6.4))
+	if option("raw") == "":
+		_grade()
+	set_stage(int(option("stage", "3")))
+	_count()
+	return true

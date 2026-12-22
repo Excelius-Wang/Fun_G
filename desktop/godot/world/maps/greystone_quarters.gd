@@ -2,8 +2,8 @@ extends RefCounted
 ## Greystone v3 Spatial Quarters & Living Community (Scheme A Stage 1 Whitebox + Scene Factory v1.2).
 ## Realizes docs/design/greystone.md across Greystone's four quarters without breaking any
 ## street/junction test invariants:
-##   1. Center Old Toll Plaza: broken concrete toll-booth stumps, tarped armored HALF-TRACK
-##      (T-Oldshore front wheels + rear half-tracks, NOT a WWII tank), Clock Tower wind turbine.
+##   1. Center Old Toll Plaza: broken concrete toll-booth stumps, the garage side yard
+##      with a covered turret and armour on trestles, Clock Tower wind turbine.
 ##   2. West Highway Outskirts: Westgate Inn tavern porch & parked buggy, Auto Salvage tow-crane
 ##      fenced scrap yard, west highway roadblock with iron alarm bell.
 ##   3. East Pedestrian Quarter & Salt Lane: Water Station south-facing water tanker truck,
@@ -28,7 +28,7 @@ static func build(greystone_root: Node3D, built: Node3D) -> Dictionary:
 	g.exposed = true
 
 	_build_toll_booth_stumps(g, preset)
-	_build_tarped_halftrack_yard(g, preset)
+	_build_tarped_side_yard(g, preset)
 	_build_west_salvage_and_inn(g, preset)
 	_build_water_tanker_bay(g, preset)
 	_build_clinic_mail_and_salt_lane(g, preset)
@@ -117,48 +117,76 @@ static func _build_toll_booth_stumps(g: Parts, preset: Preset) -> void:
 		g.box(4.85 - i * 0.48, 0.88 - i * 0.04, 9.18, 0.22, 0.09, 0.05, preset.faded_cream)
 
 
-static func _build_tarped_halftrack_yard(g: Parts, preset: Preset) -> void:
-	# Mack's secret Second-Civilization armored HALF-TRACK (T-Oldshore silhouette) under olive tarp!
-	# Explicitly modeled with FRONT STEERED RUBBER WHEELS + REAR CRAWLER HALF-TRACKS + covered
-	# light defensive turret (strictly correcting the AI concept art's full-tracked WWII tank!).
-	# Seated on existing solid rect Rect2(-12.5, -4.7, 2.8, 2.52) right beside Greystone Garage.
+static func _build_tarped_side_yard(g: Parts, preset: Preset) -> void:
+	# Turret and armour taken off the garage's own half-track, hidden by Mack for ten years.
+	# The opening must not give this away: no wheels, tracks, hood or barrel may show.
+	# Fits the real slot between Auto Salvage and the garage, inside solid Rect2(-12.5, -4.7, 2.8, 2.52).
 	var prev := g.xform
-	g.xform = Transform3D(Basis(Vector3.UP, -0.46), Vector3(-11.35, 0.0, -2.85))
-	# Heavy armored half-track chassis & underside
-	g.chamfer_box(0.0, 0.56, 0.0, 3.65, 0.28, 1.48, Parts.coat(preset.iron, Finish.IRON), 0.025)
-	# FRONT STEERED WHEELS (left/right rubber tires + steel hubs at +X nose)
-	for side: float in [-0.78, 0.78]:
-		g.tube(1.22, 0.42, side, 0.41, 0.28, "24222c", Vector3.BACK, 14)
-		g.tube(1.22, 0.42, side, 0.21, 0.30, Parts.coat(preset.steel, Finish.IRON), Vector3.BACK, 10)
-	# REAR CRAWLER HALF-TRACK BOGIES (clearly half-track, spanning rear axle -1.45..-0.15)
-	for side: float in [-0.76, 0.76]:
-		g.chamfer_box(-0.78, 0.38, side, 1.46, 0.56, 0.32, "25232e", 0.06)
-		for wx: float in [-1.25, -0.78, -0.32]:
-			g.tube(wx, 0.34, side, 0.19, 0.35, Parts.coat(preset.steel, Finish.IRON), Vector3.BACK, 10)
-		g.box(-0.78, 0.68, side, 1.56, 0.09, 0.38, Parts.coat("435e61", Finish.IRON))
-	# Exposed armored engine hood & bumper peaking out from under front of tarp
-	g.chamfer_box(1.18, 0.94, 0.0, 1.15, 0.54, 1.24, Parts.coat("446064", Finish.IRON), 0.04)
-	g.box(1.76, 0.86, 0.0, 0.08, 0.36, 0.96, preset.iron)
-	g.chamfer_box(1.82, 0.56, 0.0, 0.18, 0.18, 1.54, Parts.coat(preset.oxide, Finish.IRON), 0.02)
-	# Draped weathered OLIVE CANVAS TARP over cab, rear cargo deck & covered light defensive turret!
-	var tarp := Parts.coat("6c6e4e", Finish.CANVAS)
-	var tarp_dark := Parts.coat("55583d", Finish.CANVAS)
-	g.chamfer_box(-0.28, 1.28, 0.0, 2.38, 0.86, 1.62, tarp, 0.14)
-	g.chamfer_box(-0.32, 1.62, 0.0, 1.45, 0.42, 1.32, tarp_dark, 0.12)
-	# Covered compact light autocannon/turret barrel poking slightly forward under canvas sleeve
-	g.chamfer_box(-0.42, 1.94, 0.0, 0.92, 0.38, 0.86, tarp, 0.10)
-	g.tube(0.55, 1.96, 0.0, 0.075, 1.18, Parts.coat(preset.iron, Finish.IRON), Vector3.RIGHT, 8)
-	g.tube(1.10, 1.96, 0.0, 0.095, 0.16, preset.oxide, Vector3.RIGHT, 8)
-	# Canvas tie-down ropes pegged to chassis
-	for rx: float in [-1.25, -0.35, 0.55]:
-		g.beam(Vector3(rx, 0.92, 0.78), Vector3(rx, 0.52, 0.82), 0.025, preset.timber)
-	# Chain-link pen posts framing the secret yard (open on the north seawall side)
+	g.xform = Transform3D(Basis(Vector3.UP, -0.12), Vector3(-11.55, 0.0, -3.42))
+	var iron := Parts.coat(preset.iron, Finish.IRON)
+	# Short iron trestles keep the load off the damp ground
+	for z: float in [-0.78, 0.78]:
+		g.box(0.0, 0.34, z, 1.36, 0.12, 0.16, iron)
+		for x: float in [-0.52, 0.52]:
+			g.box(x, 0.15, z, 0.16, 0.30, 0.20, Parts.coat(preset.oxide, Finish.IRON))
+			g.box(x, 0.03, z, 0.34, 0.06, 0.34, preset.timber)
+	# One canvas over both: stacked plates low in front, the turret as a hump behind.
+	# Each ring: height, half width, half depth, depth offset, fold size, corner squareness
+	var rings: Array[Array] = [
+		[0.30, 0.74, 1.12, 0.00, 0.045, 5.0],
+		[0.56, 0.72, 1.09, 0.00, 0.026, 6.0],
+		[0.90, 0.70, 1.05, 0.00, 0.010, 7.0],
+		[0.98, 0.63, 0.97, -0.03, 0.006, 6.0],
+		[1.03, 0.58, 0.55, -0.44, 0.010, 4.0],
+		[1.44, 0.54, 0.50, -0.46, 0.010, 4.0],
+		[1.60, 0.42, 0.38, -0.47, 0.004, 3.2],
+	]
+	var tarp := Parts.coat("77775a", Finish.CANVAS)
+	var fold := Parts.coat("5f6145", Finish.CANVAS)
+	for i in rings.size() - 1:
+		var low := _canvas_ring(rings[i])
+		var high := _canvas_ring(rings[i + 1])
+		for j in low.size():
+			var k := (j + 1) % low.size()
+			g.quad(low[j], low[k], high[k], high[j], fold if j % 4 == 0 and i < 2 else tarp)
+	var crown := _canvas_ring(rings[-1])
+	var peak := Vector3(0.0, 1.63, rings[-1][3])
+	for j in crown.size():
+		g.quad(peak, crown[j], crown[(j + 1) % crown.size()], peak, tarp)
+	# Ropes follow the canvas and tie off on the trestles
+	var rope := Parts.coat(preset.mortar, Finish.CANVAS)
+	for side: float in [-1.0, 1.0]:
+		var line: Array[Vector3] = [
+			Vector3(0.58 * side, 0.34, 1.12), Vector3(0.20 * side, 0.92, 1.05), Vector3(0.14 * side, 1.00, 0.92),
+			Vector3(-0.16 * side, 1.05, 0.12), Vector3(-0.24 * side, 1.46, 0.05), Vector3(-0.28 * side, 1.62, -0.10),
+			Vector3(-0.32 * side, 1.62, -0.80)
+		]
+		for i in line.size() - 1:
+			g.beam(line[i], line[i + 1], 0.024, rope)
+	g.beam(Vector3(-0.71, 0.70, 1.09), Vector3(0.71, 0.70, 1.09), 0.024, rope)
+	# A lighter square sewn over an old tear
+	g.box(0.34, 0.50, 1.115, 0.30, 0.24, 0.02, Parts.coat("8c8a68", Finish.CANVAS))
 	g.xform = prev
-	for pt: Vector2 in [Vector2(-13.4, -2.1), Vector2(-11.8, -2.0), Vector2(-10.4, -2.1), Vector2(-13.4, -4.8)]:
-		g.tube(pt.x, 1.02, pt.y, 0.05, 2.04, Parts.coat(preset.steel, Finish.IRON), Vector3.UP, 6)
-	g.beam(Vector3(-13.4, 1.88, -2.1), Vector3(-10.4, 1.88, -2.1), 0.04, preset.steel)
-	g.beam(Vector3(-13.4, 1.02, -2.1), Vector3(-10.4, 1.02, -2.1), 0.03, preset.oxide)
-	g.beam(Vector3(-13.4, 1.88, -4.8), Vector3(-13.4, 1.88, -2.1), 0.04, preset.steel)
+	# Low rail across the slot: keeps people out without hiding the shape
+	for x: float in [-12.18, -11.02]:
+		g.tube(x, 0.46, -2.14, 0.05, 0.92, Parts.coat(preset.steel, Finish.IRON), Vector3.UP, 6)
+	for y: float in [0.42, 0.80]:
+		g.beam(Vector3(-12.22, y, -2.14), Vector3(-10.98, y, -2.14), 0.04, preset.oxide)
+
+
+static func _canvas_ring(ring: Array) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	const COUNT := 32
+	for j in COUNT:
+		var angle := TAU * j / COUNT
+		var c := cos(angle)
+		var s := sin(angle)
+		var reach := pow(pow(absf(c), ring[5]) + pow(absf(s), ring[5]), -1.0 / ring[5])
+		var pleat: float = ring[4] * (1.0 if j % 2 == 0 else -1.0)
+		points.append(
+			Vector3(c * (reach * ring[1] + pleat), ring[0], -s * (reach * ring[2] + pleat) + ring[3])
+		)
+	return points
 
 
 static func _build_west_salvage_and_inn(g: Parts, preset: Preset) -> void:

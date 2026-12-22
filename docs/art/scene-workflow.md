@@ -1,60 +1,68 @@
-# Oldshore《旧岸》场景工厂最佳实践 v1.2
+# 场景工作流 v2.0
 
-[HD-2D 美术规范](../art-bible.md) · [工具链与模板](../../desktop/tools/scene-pipeline/README.md) · [建筑与街区](architecture.md) · [光影与材质](lighting.md) · [角色工厂 v2.2](character-workflow.md) · [项目进度](../../PROJECT.md)
+[美术规范](../art-bible.md) · [场景工具](../../desktop/studies/scene-kit/README.md) · [修理铺样板](../../desktop/studies/greystone-garage/README.md) · [画面参考](../studies/visual-references.md) · [角色工厂 v2.2](character-workflow.md)
 
-> **真 3D 骨架扛立体与阴影，2D AI → 2.5D 工具流扛废土细节与手绘质感，五道自动门禁守底线。**
+**2026-12-22 从修理铺样板总结。** 用户认可了修理铺的画风、精细度、车和标志招牌，要求把做法整理出来复用。以后新做或重做室外场景，都按这一份。
 
-本手册沉淀自 2026-12-21 至 12-22 在灰石镇与西岸货站完成的三轮实证：（1）水泵电机三路对照（原始 AI 3D GLB vs. 像素化 3D GLB vs. 路线 B 2.5D 法线像素片）；（2）`pack_prop_card.py` 零白边与内收 Sel-Out 升级；（3）西岸货站 `wall_patch` 墙面挂件与 **方案 3 整墙镂空蒙皮（`facade_skin`）** 同机位实测。目标是将单处新房间、城镇或遗迹的制作完全工业化，做到与角色工厂 v2.2 一样可复用、可复现、可控工时。
+它取代[场景工厂 v1.2](../archives/scene-workflow-v1.2.md)。v1.2 用 AI 出墙面图，再贴到立体骨架上，灰石镇旧街景和西岸货站就是这样做的，用户对那版灰石镇画面很不满意。新做法不用 AI 出图，全部形体、材质和远景都由代码生成。主游戏里的旧场景在重做之前，仍用 v1.2 的工具维护。
 
-## 核心结论：为什么采用「真 3D 骨架 + 2D AI → 2.5D 像素工厂」
+## 开工
 
-| 资产分层 | 制作方式 | 像素密度 | 引擎着色器 | 为什么这样分 |
-| --- | --- | ---: | --- | --- |
-| **建筑骨架、屋顶、碰撞、开放内景** | 代码参数化套件 [architecture_kit.gd](../../desktop/godot/world/kit/architecture_kit.gd) + `Parts` | 40 art px/m | `paint.gdshader` | 锁定 38° 正交镜头下保证真 3D 屋檐斜影、凹陷门窗阴影、人车遮挡挖空与毫米级碰撞 |
-| **80% 常规建筑／废墟／货棚整墙与月台** | AI 0° 平光正立面 → [pack_prop_card.py](../../desktop/tools/pack_prop_card.py) `--mode facade_skin` | **40 art px/m** | `hd2d_facade.gdshader` | 连通暗腔泛洪自动镂空门窗洞口，贴在真 3D 镂空盒体上；兼得真 3D 进深与手绘废土肌理，单栋仅 ~30–65 KB |
-| **建筑立面挂件（配电箱、告示架、徽记）** | AI 0° 平光正视图 → `pack_prop_card.py --mode wall_patch` | **52 art px/m** | `hd2d_facade.gdshader` | 柔和接触暗边 + 高浮雕平法线，紧贴 3D 墙体吃落日斜影与暮色暗部，无贴纸感 |
-| **≤ 1.8m 地面独立道具与拾取物** | AI 38° 俯视概念图 → `pack_prop_card.py --mode prop` | **52 art px/m** | `hd2d_prop.gdshader` | 前景加权缩图 + 内收 Sel-Out 轮廓 + 无悬崖圆柱法线，单件仅 ~6–8 KB，与角色完全同源 |
-| **远景不可绕行废墟剪影** | AI 概念图 → `pack_prop_card.py --mode ruin_backdrop` | 32～40 art px/m | `hd2d_facade.gdshader` | 低反差大气边缘，零 3D 建模成本 |
-| **> 2m 大型曲面异形残骸（按需）** | MIT 许可 3D 模型（如 `TRELLIS`）减面 + 像素贴图 + 统一 V2 着色器 | 40～48 art px/m | `hd2d_light.gdshaderinc` | 仅用于需要多朝向复用与真实 3D 阴影的超大残骸；严禁未改材质直出，严禁限区许可权重入正式库 |
+```sh
+desktop/studies/scene-kit/new.sh greystone-noodles          # 起一个能直接跑的毛坯
+desktop/studies/greystone-noodles/run.sh play               # 走动，按 1～4 切换制作步骤
+desktop/studies/greystone-noodles/run.sh check              # 无窗口检查路走不走得通
+desktop/studies/greystone-noodles/run.sh shots <目录>       # 出图，加 --stage=0～3 只看某一步
+```
 
-**保留边界**：核心开放式互动铺面（如灰石修理铺 2.48m 开放维修间、末班车面摊开放后厨，玩家直接看进屋里干活）保持 T-1 全 3D 开放内景，不用整墙贴皮覆盖内部。
+镜头、灯光、像素合成、走路、出图和录像都在工具里，不用重写。新场景只写三样：`set/` 里的建筑，`stage.gd` 里的站位和路线，需要时再画一套远景。
 
-## 复用工具链目录（与角色工厂对称）
+## 九步
 
-| 组件 | 路径 | 职责 |
+前一步不过关，就不做下一步。第 2 步最容易被跳过，第一轮样板就因为没排布局返工了。
+
+| 步骤 | 做什么 | 怎样算过关 |
 | --- | --- | --- |
-| 2.5D 场景资产打包器 | [pack_prop_card.py](../../desktop/tools/pack_prop_card.py) | 支持 `prop` / `wall_patch` / `facade_skin` / `ruin_backdrop` 四模式与 `--manifest` 批量打包；内置 3 道图片硬门禁（`white_halo_px == 0`、`orphan_spikes == 0`、`S_med <= max_sat`） |
-| 场景工厂手册与规格模板 | [desktop/tools/scene-pipeline/](../../desktop/tools/scene-pipeline/README.md) | 含标准提示词配方、像素换算公式、[`_template.json`](../../desktop/tools/scene-pipeline/specs/_template.json)、[`west_depot.json`](../../desktop/tools/scene-pipeline/specs/west_depot.json) 与一键验收脚本 [`verify_scene.sh`](../../desktop/tools/scene-pipeline/verify_scene.sh) |
-| 地区预设与建筑套件 | [region_preset.gd](../../desktop/godot/world/kit/region_preset.gd) · [architecture_kit.gd](../../desktop/godot/world/kit/architecture_kit.gd) · [prop_card_kit.gd](../../desktop/godot/world/kit/prop_card_kit.gd) | 提供 `oldshore_arid` 三档废土衰败预设（`0.40 / 0.60 / 0.90`）、5 件参数化建筑基元，以及 `place_prop` / `place_wall_patch` / `place_facade_skin` 挂载接口 |
-| 地图空间契约 | [world_map.gd](../../desktop/godot/world/world_map.gd) | 登记每张地图的 `yard`、`obstacles`、`water`、`vehicle_allowed`、`portals` 与 `containers`，供 `Travel`、`SaveStore v2` 与自动门禁共用 |
-| 空间与翻译硬门禁 | [scene_checks.gd](../../desktop/tools/scene_checks.gd) | 无窗口校验出生点通畅、出入口双向防软锁、容器唯一可达、中英翻译全覆盖与建造器零报错实例化 |
+| 1. 对设定 | 读[当地设定](../design/greystone.md)和游戏里已有的调查文字。写一句话：这地方以前是什么，现在谁在用 | 每件大东西都说得出谁放的、干什么用。说不出就不放 |
+| 2. 排布局 | 定高低层次、绕行的路、一个记得住的大剪影、近处压边的东西和中间的空地 | 对照[四款参考的搭法](../studies/visual-references.md#场景是怎么搭的)逐条看 |
+| 3. 灰模 | 用工具里的构件搭形体，每个部位一个函数。`--stage=0` | 只看灰色，也认得出是什么店 |
+| 4. 材质 | 给每块构件定颜色、材料和磨损。颜色从[调色板](../../desktop/studies/scene-kit/kit/tones.gd)取。`--stage=1` | 旧而不脏，主色只有一个 |
+| 5. 光影 | 落日由工具打好，自己只加门口、柜台这类小灯。`--stage=2` | 先看到的是店门和人，暗处仍看得清边界 |
+| 6. 远景 | 朝北望向盐滩的场景直接用修理铺那套，换方向就重画。`--stage=3` | 看得出在世界的哪个位置 |
+| 7. 走一遍 | 填好挡路的块和路线，跑 `run.sh check` | 路线走得完，不穿墙，不掉下去 |
+| 8. 并排比 | 按玩家看到的尺寸，和早期版本放在一起看 | **赢不了早期版本就不往下做** |
+| 9. 给用户看 | 给改前改后的图，直说弱点。定下来的写进设定文档和[项目进度](../../PROJECT.md) | 用户认可 |
 
-## 复用工作流：6 步做出一处新建筑或新地图
+## 踩过的坑
 
-1. **定空间契约（`world_map.gd` + `cargo_ledger.gd`）**
-   - 先敲定地图 `id`、边界、建筑碰撞盒（宽 × 高 × 深）、出入口（标明是否通车）和容器库存。
-2. **出平光 2D 概念原稿（存本地忽略目录 `${OLDSHORE_RAW_ART_DIR}`）**
-   - `facade_skin` 必须要求 **0° 纯正交平光立视图（无透视、无屋顶天空、无斜射强阴影）**，并在 3D 凹槽位置留深色矩形窗／门洞。
-   - `wall_patch` 必须要求 **0° 纯正交正面、平铺 `#E8E8E8` 纯灰底、零投射阴影**。
-   - `prop` 必须要求 **38° 俯视 3/4 视角、紧凑实体剪影无细碎悬线、平铺 `#E8E8E8` 纯灰底、零地面阴影**。
-3. **填规格清单（`desktop/tools/scene-pipeline/specs/<map>.json`）**
-   - 按统一公式填像素宽：`prop / wall_patch` 用 `米 × 52`，`facade_skin` 用 `米 × 40`；窗门镂空填 `cutouts: [[u0, v0, u1, v1, 52]]`（从中心连通泛洪挖空暗腔，自动保留过梁与破损卷帘）。
-4. **一键打包过像素门禁**
-   - 运行 `OLDSHORE_RAW_ART_DIR=... python3 desktop/tools/pack_prop_card.py --manifest desktop/tools/scene-pipeline/specs/<map>.json`。
-   - 打包器自动剥离棚拍白边、纯前景量化、内收 Sel-Out / 柔和暗边、外延补齐无悬崖法线，并在 `white_halo_px > 0`、`orphan_spikes > 0` 或 `S_med > 0.54` 时直接报错拦截。
-5. **在地图脚本组合真 3D 骨架 + 2.5D 皮肤与道具（`world/maps/<map>_stage.gd`）**
-   - 先用 `ArchKit` 搭好后退 `0.6～0.7m` 的 3D 镂空墙壳、凹陷窗内腔／斜木板和 3D 破损屋顶；
-   - 再调用 `PropKit.place_facade_skin`（贴在墙前 `+0.02m`）、`PropKit.place_wall_patch`（贴在立面皮前 `+0.04m`）和 `PropKit.place_prop`（地面道具与可拾取物品，绑定 `item_nodes` 随拾取显隐）。
-   - 补齐 `desktop/godot/i18n/{zh_CN,en}.po` 双语键。
-6. **一键验收与同机位视觉复核**
-   - 运行 `desktop/tools/scene-pipeline/verify_scene.sh --visual`（自动跑全量 `macos.sh test` 与 Lavapipe Mobile 实渲染），核对亮部中位饱和度落在 V2 目标带（约 `0.35～0.48`）、无白边、无文字溢出，最后交由 Mac 实机做 Metal 60fps 与手感终审。
+- **只调光影，不排布局。** 第一轮样板因此被退回。
+- **只排布局，丢了细节。** 第二轮层次有了，精细度却比早期版本差很多，也被否了。
+- **缩小看图，觉得还行。** 一定要按原尺寸裁一块看，缺点才藏不住。
+- **圆的东西看着扁。** 镜头俯视 38°，立着的圆要拉高到 1.27 倍，招牌上的车轮就是这样处理的。
+- **灯下的浅色会糊成一片。** 扳手口第一版和浅色轮圈混在一起。灯照着的地方，前后两层要一深一浅。
+- **小件太暗，等于没做。** 车头机枪第一版全是深灰，从远处看不见。
+- **两样东西在画面上连成一条线。** 机枪和主炮从侧面看像一根长炮。大件要从正面、侧面和后面各看一次。
+- **不小心像个人。** 机枪的浅色护板远看像站着个小人。
+- **检查全过，不等于检查有用。** 新写的检查要故意弄坏一次，看它会不会报错。
 
-## 实测复用数据（2026-12-21～22）
+## 店铺招牌
 
-| 地图 / 建筑 | 方式 | 场景脚本行数 | 资产体积 | 饱和度与门禁 |
-| --- | --- | ---: | ---: | --- |
-| 灰石镇北街与南街（`greystone`） | 早期逐项手写（8 个脚本） | ~1,800 行 | 基线 | 1,525 项既有检查全绿 |
-| 灰石修理铺内间（`garage_room`） | Scene Factory 套件 | **106 行** | 复用既有道具卡 | `LIT S_med=0.360`；全绿 |
-| 西岸货站车行货场（`west_depot`） | Scene Factory v1.2（3D 镂空骨架 + 2 栋 `facade_skin` + 2 件 `wall_patch` + 2 件英雄 `prop`） | **~150 行** | 全部新增无损图合计 **< 280 KB** | `LIT S_med=0.351`，`white_halo_px=0`，`orphan_spikes=0`；1,753 项检查全绿 |
+用标志，不写字。规矩见[灰石镇设定](../design/greystone.md#店铺招牌)。标志用 `Kit.cutout` 拼，要大、要鼓出来，缩到游戏里的尺寸还认得出。
 
-**待 Mac 实机复核项**：上述所有新空间与 2.5D 蒙皮资产均已在 Linux 开发机通过全部无窗口自动化门禁与 Lavapipe Mobile 实渲染验图，正式 Metal 着色细节、60fps 帧率与实际试玩手感待 Mac 实机拉取验收。
+## 固定的数
+
+| 项目 | 数值 |
+| --- | --- |
+| 镜头 | 正交，俯角 38°，水平 0° |
+| 像素格 | 1408×792，每单位 57 像素，画面宽 24.70 单位 |
+| 尺度 | 1 单位约 1 米，人高 2.35 单位（竖直方向放大 1.27 倍） |
+| 修理铺用量 | 约 8.5 万个三角形，26 个静态网格 |
+
+像素密度和人物图一致，人和房子才能落在同一张格子上。这几个数不要单独改。
+
+## 还没解决
+
+- **接入主游戏没做过。** 样板有自己的镜头和碰撞，搬进去要改接主游戏的地图、碰撞、存档和车。第一个搬的应该是修理铺，搬完再补这一步的做法。
+- **Mac 上没看过。** 画面、帧率和手感都未验证。
+- **只做过室外的黄昏。** 室内、白天、夜晚和雨天都没试。
+- **只做成过一栋。** 第二栋做完，再回来改这份流程。
