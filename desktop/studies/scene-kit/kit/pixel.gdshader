@@ -2,21 +2,42 @@ shader_type spatial;
 render_mode specular_disabled, ambient_light_disabled;
 // Hand-drawn rules for each material, evaluated on a pixel grid fixed to the face.
 #include "common.gdshaderinc"
-uniform float clock = 0.0;
-uniform float sway = 0.0;
 uniform vec4 cut = vec4(0.0, -99.0, 0.0, 0.0); // person behind a roof: x, y, z, on
 varying flat vec4 tag;
 varying vec2 size;
 varying vec3 wp;
 varying vec3 wn;
+varying float ripple;
+varying flat float thin;   // hung cloth lets the sun through
 
 void vertex() {
 	tag = CUSTOM0;
 	size = UV2;
-	if (sway > 0.0) {
-		float free = UV.y / max(UV2.y, 0.01);
-		VERTEX.z += sway * (1.0 - free) * sin(clock * 1.7 + VERTEX.x * 1.3 + tag.y);
-		VERTEX.y += sway * 0.3 * (1.0 - free) * sin(clock * 2.3 + VERTEX.x * 2.1);
+	ripple = 0.0;
+	thin = 0.0;
+	float how = floor(CUSTOM0.w);           // 1 hung cloth, 2 rooted plant, 3 slack line
+	if (how > 0.5) {
+		float give = CUSTOM0.w - how;       // metres this corner can be blown
+		vec3 at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		float g = wind(at.xz);
+		float along = dot(at.xz, WAY);
+		vec3 d;
+		if (how < 1.5) {
+			// Waves run down the wind and the loose edge lifts
+			ripple = g * sin(along * 5.0 + at.y * 2.6 - blown * 2.4);
+			d = vec3(WAY.x, 0.0, WAY.y) * (0.75 * g + 0.45 * ripple) + vec3(0.0, 0.45 * g + 0.40 * ripple, 0.0);
+			ripple *= smoothstep(0.0, 0.08, give);
+			thin = 1.0 - max(NORMAL.y, 0.0);
+		} else if (how < 2.5) {
+			d = vec3(WAY.x, 0.0, WAY.y) * (0.95 * g + 0.30 * g * sin(blown * 1.7 + at.x * 3.0 + at.z * 2.0));
+			vec2 off = at.xz - walker.xz;   // stalks part round whoever walks through
+			float near = (1.0 - smoothstep(0.15, 0.70, length(off))) * step(abs(at.y - walker.y), 1.2);
+			d.xz += normalize(off + vec2(0.001)) * near * 0.9;
+			d.y = -0.30 * g * g - 0.45 * near;
+		} else {
+			d = vec3(WAY.x, 0.35, WAY.y) * g * (0.5 + 0.5 * sin(clock * 2.1 + at.x * 0.18));
+		}
+		VERTEX += (vec4(d * give, 0.0) * MODEL_MATRIX).xyz;
 	}
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -63,14 +84,18 @@ void fragment() {
 	} else if (m == 4 || m == 14) { // painted or bronze plate
 		t = (floor(n1 * 4.0) / 4.0 - 0.4) * 0.30;
 		float drip = vnoise(vec2(q.x * 13.0, q.y * 0.9) + s * 4.0);
+		// Paint goes first along seams and edges. The middle of a big plate stays whole, so the eye has somewhere to rest
 		float edge = min(min(e.x, e.y), min(e.z, e.w));
-		float chip = fbm(q * 5.2 + s * 7.7) + 0.22 * exp(-edge * 0.35);
+		float broad = smoothstep(0.12, 0.60, min(size.x, size.y));
+		float calm = hash1(vec2(s, 3.3));
+		float seam = 0.34 * exp(-edge * px.x * 10.0) - 0.13 - 0.09 * calm;
+		float chip = fbm(q * mix(5.2, 3.9, broad) + s * 7.7) + mix(0.22 * exp(-edge * 0.35), seam, broad);
 		float bare = step(1.02 - 0.46 * wear, chip);
 		float halo = step(0.97 - 0.46 * wear, chip) - bare;
 		if (m == 4) {
 			c = mix(c, mix(vec3(0.42, 0.20, 0.15), vec3(0.66, 0.33, 0.18), step(0.5, n2)), bare);
 			t = mix(t, (n2 - 0.5) * 0.7, bare) + halo * 0.35;
-			c = mix(c, vec3(0.55, 0.29, 0.20), smoothstep(0.70, 0.84, drip) * step(0.35, wear) * 0.55 * (1.0 - bare));
+			c = mix(c, vec3(0.55, 0.29, 0.20), smoothstep(0.70, 0.84, drip) * step(0.35, wear) * mix(0.55, 0.42 * step(0.35, calm), broad) * (1.0 - bare));
 		} else {
 			t += (vnoise(q * vec2(3.0, 14.0) + s) - 0.4) * 0.5;
 			c = mix(c, vec3(0.34, 0.55, 0.50), bare * 0.7);
@@ -82,8 +107,10 @@ void fragment() {
 	} else if (m == 6) { // fluted iron
 		float sheet = (floor(vnoise(q * vec2(0.9, 0.6) + s * 2.0) * 4.0) / 4.0 - 0.4) * 0.28;
 		float run = vnoise(vec2(q.x * 7.5, q.y * 0.55) + s * 3.0);
-		float low = 1.0 - smoothstep(0.0, 0.9, q.y);
-		float rust = fbm(q * vec2(3.4, 1.5) + s * 6.0) + 0.24 * low + 0.20 * run;
+		// Rust climbs from the lower edge, where water sat, and creeps in from the laps
+		float low = 1.0 - smoothstep(0.0, 0.75, q.y);
+		float lap = exp(-min(e.x, e.y) * px.x * 12.0) + 0.7 * exp(-e.w * px.y * 9.0);
+		float rust = fbm(q * vec2(3.0, 1.3) + s * 6.0) + 0.34 * low * low + 0.15 * run + 0.10 * lap - 0.10;
 		float k = 0.99 - 0.44 * wear;
 		float bare = step(k, rust);
 		float halo = step(k - 0.045, rust) - bare;
@@ -99,7 +126,7 @@ void fragment() {
 		float fold = sin(q.x * 9.0 + 3.0 * vnoise(q * 1.6 + s) + s);
 		t = floor(fold * 2.0) / 2.0 * 0.16 + (n1 - 0.5) * 0.4;
 		float weave = mod(floor(UV.x / px.x) + floor(UV.y / px.y), 2.0);
-		t += (weave - 0.5) * 0.06;
+		t += (weave - 0.5) * 0.06 + ripple * 0.42;
 	} else if (m == 8) { // rubber
 		t = (n2 - 0.5) * 0.4;
 		c = mix(c, vec3(0.60, 0.48, 0.42), step(0.63, n1) * 0.35);
@@ -123,10 +150,10 @@ void fragment() {
 		// Things on the shelf behind the glass, a drawn blind on some panes
 		float item = step(q.y, size.y * (0.16 + 0.30 * hash1(vec2(floor(q.x * 7.0), s))));
 		t = -0.55 * item - 0.30 * step(0.66, vnoise(q * 2.2 + s));
-		glow = 0.72;
+		glow = 0.72 * mains;
 		line = 0.0;
 	} else if (m == 11) { // lamp
-		glow = 2.4;
+		glow = 2.4 * mains;
 		line = 0.0;
 	} else if (m == 12) { // salt
 		t = (floor(n1 * 4.0) / 4.0 - 0.3) * 0.5 + step(0.92, d0) * 0.4;
@@ -154,6 +181,12 @@ void fragment() {
 			dust = max(dust, (1.0 - smoothstep(0.0, 0.42, foot + 0.24 * (n1 - 0.5))) * 0.55);
 		}
 		c = mix(c, vec3(0.80, 0.60, 0.45), floor(dust * 4.0) / 4.0);
+	}
+	if (top && wp.y > -1.0 && wp.y < 0.14 && m != 7 && glow < 0.5) {
+		vec2 g = floor(wp.xz * vec2(DENSITY, DENSITY * 0.6157)) / vec2(DENSITY, DENSITY * 0.6157);
+		float run = floor(sand_run(g) * 2.0 + 0.6) / 2.0;
+		c = mix(c, vec3(0.95, 0.77, 0.60), run * 0.46);
+		t = mix(t, 0.25, run * 0.6);
 	}
 	if (top && m == 1 && wp.y > -0.2 && wp.y < 0.12) {
 		vec2 g = floor(wp.xz * vec2(DENSITY, DENSITY * 0.6157)) / vec2(DENSITY, DENSITY * 0.6157);
@@ -184,6 +217,8 @@ void light() {
 			float d = max(dot(NORMAL, LIGHT), 0.0) * ATTENUATION;
 			d = clamp(floor(d * 6.0 + 0.5 + dither) / 6.0, 0.0, 1.2);
 			DIFFUSE_LIGHT += to_linear(sun_col) * sun_gain * d;
+			float through = thin * max(-dot(NORMAL, LIGHT), 0.0);
+			DIFFUSE_LIGHT += to_linear(sun_col) * sun_gain * floor(through * 5.0 + 0.5 + dither) / 5.0 * 0.62;
 		} else {
 			float a = ATTENUATION * (0.30 + 0.70 * max(dot(NORMAL, LIGHT), 0.0));
 			float l = max(LIGHT_COLOR.r, 0.001);

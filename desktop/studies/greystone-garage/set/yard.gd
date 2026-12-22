@@ -10,22 +10,39 @@ const EDGE := 2.75     # front of the quay
 const QUAY_END := 6.6  # where the quay drops to the gap
 const WALL_Z := -6.1
 const GAP := Vector2(6.9, 9.75)
+const JIB := Vector3(-11.57, 9.9, -1.85)    # where the hoist rope leaves the derrick
+const HINGE := Vector3(-10.08, 0.06, 0.36)  # of the yard gate
 
 var lamps: Array = []
-var cloths: Array = []
+var dial: Dictionary   # needle of the weighbridge
 
 
-func build(root: Node3D, mat: Material, soft: Material) -> void:
-	for part in ["quay", "ramp", "sea_wall", "side_yard", "derrick", "last_load", "gap", "pole", "near", "growth"]:
+func build(root: Node3D, mat: Material, wind) -> void:
+	for part in ["quay", "ramp", "sea_wall", "side_yard", "derrick", "last_load", "gap", "pole", "near", "growth", "tarpaulin", "signals"]:
 		var k := Kit.new(hash(part) % 9973)
 		call(part, k)
 		k.bake(root, part, mat)
-	var k := Kit.new(3)
-	tarpaulin(k)
-	k.bake(root, "tarpaulin", mat)
-	k = Kit.new(4)
-	flags(k)
-	k.bake(root, "flags", soft)
+	moving(root, mat, wind)
+
+
+## What the wind can shift out here: the derrick's hook, the yard gate, its chain and lantern, the pennant. And the dial, which feels weight.
+func moving(root: Node3D, mat: Material, wind) -> void:
+	var on := func(p: Vector3, b := Basis.IDENTITY) -> Transform3D: return Transform3D(b, p)
+	wind.hang(wind.part(root, mat, "hook", on.call(JIB), hook), 6.4, 0.07, 0.12)
+	wind.hang(wind.part(root, mat, "gate", on.call(HINGE), gate), 5.0, -0.16, 0.5, Vector3.UP)
+	wind.hang(wind.part(root, mat, "gate_chain", on.call(Vector3(-8.99, 1.45, 0.31)), func(k: Kit) -> void:
+		for i in 9:
+			k.box(Vector3(0.02 if i % 2 else -0.02, -0.03 - i * 0.075, 0), Vector3(0.055, 0.075, 0.04), "c9b08a", Kit.STEEL, 0.2)
+		k.box(Vector3(0, -0.75, 0.01), Vector3(0.15, 0.14, 0.07), T.BRASS, Kit.BRONZE, 0.2)), 0.7, 0.30)
+	# Lantern on the gate post, so the hand can be seen after dark
+	var lantern: Node3D = wind.part(root, mat, "lantern", on.call(Vector3(-10.15, 2.20, 0.66)), func(k: Kit) -> void:
+		k.lathe(Vector3(0, -0.34, 0), [Vector2(0.10, 0), Vector2(0.10, 0.03), Vector2(0.08, 0.20), Vector2(0.13, 0.23), Vector2(0.03, 0.33)], "ffc070", Kit.GLOW, 0.0, Basis.IDENTITY, 10, [T.IRON, "e0a050", T.IRON, T.IRON]))
+	wind.hang(lantern, 0.5, 0.42)
+	lamps.append([Vector3(-10.75, 1.95, 1.45), "ffc684", 2.6, 2.9, false, lantern])
+	wind.fly(wind.part(root, mat, "pennant", on.call(Garage.HOUSE * Vector3(-3.62, 8.86, -2.8)), pennant), Vector3.BACK, 0.95)
+	var face := Transform3D(Kit.turn(-0.62, 0, 0.02), Vector3(-2.15, 0, 2.1)) * Transform3D(Basis.IDENTITY, Vector3(0, 1.92, 0.10))
+	dial = wind.needle(wind.part(root, mat, "needle", face, func(k: Kit) -> void:
+		k.box(Vector3(0, 0.10, 0), Vector3(0.045, 0.36, 0.02), "b4492d", Kit.PAINT, 0.0)), Vector3.BACK, -0.75)
 
 
 func quay(k: Kit) -> void:
@@ -79,7 +96,6 @@ func quay(k: Kit) -> void:
 	for i in 12:
 		var a := TAU * i / 12.0
 		k.box(Vector3(sin(a) * 0.31, 1.92 + cos(a) * 0.31, 0.09), Vector3(0.035, 0.075, 0.02), T.DARK, Kit.PAINT, 0.0, Kit.turn(0, 0, -a))
-	k.box(Vector3(0.09, 2.02, 0.10), Vector3(0.035, 0.32, 0.02), "b4492d", Kit.PAINT, 0.0, Kit.turn(0, 0, -0.75))
 	k.box(Vector3(0, 2.46, 0), Vector3(0.30, 0.10, 0.16), T.BRASS, Kit.BRONZE, 0.4)
 	k.pop()
 	# Steps down to the road by the office
@@ -196,20 +212,7 @@ func side_yard(k: Kit) -> void:
 			Walls.mesh_panel(k, a, b, 1.95)
 		k.rod(run[1], run[1] + Vector3(0, 2.1, 0), 0.07, "7e6a62", Kit.STEEL, 0.8, 7)
 	k.rod(Vector3(-8.90, 0, 0.22), Vector3(-8.90, 2.1, 0.22), 0.07, "7e6a62", Kit.STEEL, 0.8, 7)
-	var hinge := Vector3(-10.08, 0.06, 0.36)
-	var latch := hinge + Vector3(0.62, 0, 0.98)
-	Walls.mesh_panel(k, hinge, latch, 1.80)
-	k.rod(latch, latch + Vector3(0, 1.80, 0), 0.05, "a5877a", Kit.STEEL, 0.7, 7)
-	k.rod(hinge + Vector3(0, 0.12, 0), latch + Vector3(0, 0.12, 0), 0.035, "a5877a", Kit.STEEL, 0.7, 6)
-	k.rod(hinge + Vector3(0, 0.14, 0), latch + Vector3(0, 1.76, 0), 0.03, "a5877a", Kit.STEEL, 0.7, 6)
-	# Lantern on the gate post, so the hand can be seen after dark
 	k.beam(Vector3(-10.15, 2.08, 0.30), Vector3(-10.15, 2.20, 0.66), 0.045, 0.045, T.IRON, Kit.STEEL, 0.4)
-	k.lathe(Vector3(-10.15, 1.88, 0.66), [Vector2(0.10, 0), Vector2(0.10, 0.03), Vector2(0.08, 0.20), Vector2(0.13, 0.23), Vector2(0.03, 0.33)], "ffc070", Kit.GLOW, 0.0, Basis.IDENTITY, 10, [T.IRON, "e0a050", T.IRON, T.IRON])
-	lamps.append([Vector3(-10.75, 1.95, 1.45), "ffc684", 2.6, 2.9, false])
-	# Its chain hangs from the post, padlock open
-	for i in 9:
-		k.box(Vector3(-8.90 - 0.09 + (0.02 if i % 2 else -0.02), 1.42 - i * 0.075, 0.31), Vector3(0.055, 0.075, 0.04), "c9b08a", Kit.STEEL, 0.2)
-	k.box(Vector3(-8.99, 0.70, 0.32), Vector3(0.15, 0.14, 0.07), T.BRASS, Kit.BRONZE, 0.2)
 	# Mack's own sign on the lid of a crate
 	k.push(Transform3D(Kit.turn(0.07, 0, -0.05), Vector3(-11.55, 1.22, 0.47)))
 	k.box(Vector3.ZERO, Vector3(0.98, 1.02, 0.04), "f4e8c8", Kit.PAINT, 0.25)
@@ -235,6 +238,29 @@ func side_yard(k: Kit) -> void:
 	k.drum(Vector3(-7.5, 0, 0.95), "4c8a80", T.CREAM)
 
 
+func gate(k: Kit) -> void:
+	var latch := Vector3(0.62, 0, 0.98)
+	Walls.mesh_panel(k, Vector3.ZERO, latch, 1.80)
+	k.rod(latch, latch + Vector3(0, 1.80, 0), 0.05, "a5877a", Kit.STEEL, 0.7, 7)
+	k.rod(Vector3(0, 0.12, 0), latch + Vector3(0, 0.12, 0), 0.035, "a5877a", Kit.STEEL, 0.7, 6)
+	k.rod(Vector3(0, 0.14, 0), latch + Vector3(0, 1.76, 0), 0.03, "a5877a", Kit.STEEL, 0.7, 6)
+
+
+func hook(k: Kit) -> void:
+	# Two falls of rope, block and hook resting just above the canvas
+	var block := Vector3(0, 3.55 - JIB.y, 0)
+	for dx: float in [-0.07, 0.07]:
+		k.beam(Vector3(dx, 0, 0), block + Vector3(dx, 0.2, 0), 0.03, 0.03, "2c2430", Kit.RUBBER, 0.0)
+	k.box(block, Vector3(0.36, 0.48, 0.22), T.RUST, Kit.PAINT, 0.7)
+	k.box(block, Vector3(0.38, 0.13, 0.24), T.CREAM, Kit.PAINT, 0.6)
+	var last := block + Vector3(0, -0.24, 0)
+	for i in range(1, 9):
+		var a := i / 8.0 * 4.3
+		var p := block + Vector3(sin(a) * 0.17, -0.46 + cos(a) * 0.17, 0)
+		k.beam(last, p, 0.07, 0.07, "8a8088", Kit.STEEL, 0.4)
+		last = p
+
+
 func tarpaulin(k: Kit) -> void:
 	# Ten years under canvas. No barrel may show here: the opening must not give the turret away.
 	var c := Vector3(-10.80, 0.16, -1.95)
@@ -250,6 +276,13 @@ func tarpaulin(k: Kit) -> void:
 		var x := (u - 0.5) * 4.8
 		var z := (0.5 - v) * 3.0
 		return c + Vector3(x, maxf(h.call(x, z), 0.02), z)
+	# Fills between the lashings and lifts a little along the hem. It never lifts enough to show what is under it
+	var tied := [-1.86, -0.85, 0.12, 1.52]
+	k.flex = func(p: Vector3) -> float:
+		var near := 9.0
+		for x: float in tied:
+			near = minf(near, absf(p.x - c.x - x))
+		return Kit.HUNG + smoothstep(0.06, 0.42, near) * (0.21 + 0.12 * (1.0 - smoothstep(0.1, 0.7, p.y)))
 	k.skin(f, 72, 44, Vector2(4.8, 3.0), "a9824f", Kit.CLOTH, 0.3, func(u: float, v: float) -> Color:
 		if u > 0.40 and u < 0.50 and v > 0.20 and v < 0.36:
 			return Color("6f8a72")
@@ -259,6 +292,7 @@ func tarpaulin(k: Kit) -> void:
 		var high := smoothstep(0.55, 0.95, float(h.call(x, z)) / (0.95 if x > 0.62 else (1.40 if x < -1.35 else 2.0)))
 		var fold := 0.5 + 0.5 * sin(x * 17.0 + 1.4 * sin(z * 3.0))
 		return Color("9a7448").lerp(Color("b58d58"), fold).lerp(Color("ecd09a"), high * 0.85))
+	k.flex = Callable()
 	# Lashings: two round the turret, one at the muzzle, one along the stack
 	for l in [[-0.85, 0.0], [0.12, 0.0], [1.52, 0.0], [-1.86, 0.0]]:
 		var last := Vector3.ZERO
@@ -311,22 +345,11 @@ func derrick(k: Kit) -> void:
 		var s2 := 1.0 if i % 2 else -1.0
 		k.beam(p0 + side * s2 * wide.call(t0) + Vector3(0, 0, 0.12), p1 - side * s2 * wide.call(t1) + Vector3(0, 0, 0.12), 0.05, 0.04, band, Kit.PAINT, 0.3)
 	k.lathe(tip + Vector3(-0.02, 0.0, -0.08), [Vector2(0, 0), Vector2(0.24, 0), Vector2(0.18, 0.08), Vector2(0.24, 0.16), Vector2(0, 0.16)], T.IRON, Kit.STEEL, 0.5, Kit.turn(0, PI / 2), 16)
-	# Topping lift, hoist rope, block and hook resting just above the canvas
+	# Topping lift and hoist rope. What hangs from the tip swings, see hook()
 	for dz: float in [-0.10, 0.10]:
 		k.cable(top + Vector3(0, 0.36, dz), tip + Vector3(0.1, 0.1, dz), 0.10, 0.035, "2c2430", 8)
 	k.cable(top + Vector3(0.05, 0.3, 0), o + Vector3(0.36, 1.35, 0.15), 0.0, 0.035, "2c2430", 4)
 	k.cable(top + Vector3(0, 0.2, 0), Vector3(-7.4, 1.9, -6.0), 0.12, 0.04, "2c2430", 8)
-	var block := Vector3(tip.x - 0.22, 3.55, tip.z)
-	for dx: float in [-0.07, 0.07]:
-		k.beam(Vector3(tip.x - 0.22 + dx, tip.y, tip.z), block + Vector3(dx, 0.2, 0), 0.03, 0.03, "2c2430", Kit.RUBBER, 0.0)
-	k.box(block, Vector3(0.36, 0.48, 0.22), T.RUST, Kit.PAINT, 0.7)
-	k.box(block + Vector3(0, 0.0, 0.0), Vector3(0.38, 0.13, 0.24), T.CREAM, Kit.PAINT, 0.6)
-	var last := block + Vector3(0, -0.24, 0)
-	for i in range(1, 9):
-		var a := i / 8.0 * 4.3
-		var p := block + Vector3(sin(a) * 0.17, -0.46 + cos(a) * 0.17, 0)
-		k.beam(last, p, 0.07, 0.07, "8a8088", Kit.STEEL, 0.4)
-		last = p
 	# Hand winch on the post
 	k.lathe(o + Vector3(0.10, 1.35, 0.20), [Vector2(0, 0), Vector2(0.24, 0), Vector2(0.24, 0.05), Vector2(0.14, 0.06), Vector2(0.14, 0.40), Vector2(0.24, 0.41), Vector2(0.24, 0.46), Vector2(0, 0.46)], "a06a48", Kit.STEEL, 0.7, Kit.turn(0, 0, -PI / 2), 14)
 	k.lathe(o + Vector3(0.60, 1.35, 0.20), [Vector2(0, 0), Vector2(0.36, 0), Vector2(0.36, 0.06), Vector2(0, 0.06)], T.TEAL, Kit.PAINT, 0.7, Kit.turn(0, 0, -PI / 2), 18)
@@ -381,13 +404,14 @@ func pole(k: Kit) -> void:
 	for i in 4:
 		k.box(Vector3(x - 0.02, 4.62 + i * 0.18, 2.10), Vector3(0.50, 0.05, 0.05), "56626c", Kit.PAINT, 0.5)
 	var mast := Garage.HOUSE * Vector3(-2.80, 8.05, -2.8)
-	k.cable(Vector3(x - 0.9, 7.68, 1.62), mast, 0.95, 0.035, "2c2430", 26)
-	k.cable(Vector3(x - 0.4, 7.70, 1.62), mast + Vector3(-0.3, -0.25, 0), 1.25, 0.035, "2c2430", 26)
-	k.cable(Vector3(x - 0.9, 6.85, 1.62), Garage.HOUSE * Vector3(4.6, 6.0, -0.1), 0.55, 0.03, "2c2430", 14)
+	k.cable(Vector3(x - 0.9, 7.68, 1.62), mast, 0.95, 0.035, "2c2430", 26, Kit.RUBBER, 0.16)
+	k.cable(Vector3(x - 0.4, 7.70, 1.62), mast + Vector3(-0.3, -0.25, 0), 1.25, 0.035, "2c2430", 26, Kit.RUBBER, 0.20)
+	k.cable(Vector3(x - 0.9, 6.85, 1.62), Garage.HOUSE * Vector3(4.6, 6.0, -0.1), 0.55, 0.03, "2c2430", 14, Kit.RUBBER, 0.12)
 	for dx: float in [-0.9, -0.4, 0.7, 1.15]:
-		k.cable(Vector3(x + dx, 7.7, 1.62), Vector3(x + dx + 9.0, 7.9, 2.0), 1.3, 0.035, "2c2430", 12)
-	k.cable(mast, Vector3(-16.0, 9.6, -3.5), 0.8, 0.035, "2c2430", 20)
-	# Posters gone pale
+		k.cable(Vector3(x + dx, 7.7, 1.62), Vector3(x + dx + 9.0, 7.9, 2.0), 1.3, 0.035, "2c2430", 12, Kit.RUBBER, 0.14)
+	k.cable(mast, Vector3(-16.0, 9.6, -3.5), 0.8, 0.035, "2c2430", 20, Kit.RUBBER, 0.16)
+	# Posters gone pale, one corner loose
+	k.flex = func(p: Vector3) -> float: return Kit.HUNG + clampf((1.5 - p.y) * 0.16, 0.0, 0.1)
 	k.box(Vector3(x - 0.02, 1.35, 1.74), Vector3(0.30, 0.42, 0.02), "e6d5ae", Kit.CLOTH, 0.4, Kit.turn(0, 0, 0.05))
 	k.box(Vector3(x + 0.03, 0.95, 1.74), Vector3(0.26, 0.32, 0.02), "b86a4a", Kit.CLOTH, 0.4, Kit.turn(0, 0, -0.04))
 
@@ -446,6 +470,8 @@ func growth(k: Kit) -> void:
 		if p.z < 1.0 and p.x > 7.6 and p.x < 9.7:
 			continue
 		var big := k.r(0.5, 1.0)
+		var root := p.y
+		k.flex = func(q: Vector3) -> float: return Kit.ROOTED + clampf((q.y - root) * 0.75, 0.0, 0.8)
 		var kind := k.rng.randi() % 5
 		var tones: Array = [["c8a660", "e0c07a", "a98850"], ["8f9a6a", "a9b27a", "727f5c"], ["c8a660", "d8b46a", "9a7f50"], ["8a5a68", "a56f72", "6f4a5c"], ["9aa07a", "b6b184", "7b8564"]][kind]
 		for i in 9 + int(big * 7.0):
@@ -459,9 +485,31 @@ func growth(k: Kit) -> void:
 			k.quad(b - side, b + side, tip + side * 0.6, tip - side * 0.6, c, Kit.CLOTH, 0.0)
 
 
-func flags(k: Kit) -> void:
-	# A torn signal pennant on the wheelhouse mast
-	var o := Garage.HOUSE * Vector3(-3.62, 8.86, -2.8)
+func pennant(k: Kit) -> void:
+	# A torn signal pennant on the wheelhouse mast. Drawn standing out, let down by the wind when it drops
 	var f := func(u: float, v: float) -> Vector3:
-		return o + Vector3(u * 1.5, (v - 0.5) * 0.62 * (1.0 - 0.55 * u) - 0.16 * u * u + 0.07 * sin(u * 8.0), 0.10 * sin(u * 7.0))
-	k.skin(f, 14, 4, Vector2(1.5, 0.6), "c4502f", Kit.CLOTH, 0.3, func(u: float, _v: float) -> Color: return Color("efdcb0") if u > 0.36 and u < 0.62 else Color("c4502f"))
+		u = 1.0 - u
+		return Vector3(-u * 1.5, (v - 0.5) * 0.62 * (1.0 - 0.55 * u) - 0.10 * u * u + 0.05 * sin(u * 8.0), 0.08 * sin(u * 7.0))
+	k.flex = func(p: Vector3) -> float: return Kit.HUNG + 0.20 * clampf(-p.x / 1.5, 0.0, 1.0)
+	k.skin(f, 14, 4, Vector2(1.5, 0.6), "c4502f", Kit.CLOTH, 0.3, func(u: float, _v: float) -> Color: return Color("efdcb0") if u > 0.38 and u < 0.64 else Color("c4502f"))
+
+
+func signals(k: Kit) -> void:
+	# The tug's signal flags, strung from the derrick to the mast. A gust can be seen running along them
+	var a := Vector3(-8.25, 8.02, -0.78)
+	var b := Garage.HOUSE * Vector3(-3.65, 7.95, -2.83)
+	var line := func(t: float) -> Vector3: return a.lerp(b, t) - Vector3(0, 4.0 * 0.32 * t * (1.0 - t), 0)
+	var tall := 0.50
+	k.flex = func(p: Vector3) -> float:
+		var t := clampf((p.x - a.x) / (b.x - a.x), 0.0, 1.0)
+		return Kit.HUNG + 0.16 * t * (1.0 - t) + clampf((line.call(t).y - p.y) * 0.62, 0.0, 0.4)
+	k.cable(a, b, 0.32, 0.03, "2c2430", 20)
+	var inks := [["c4502f", "efdcb0"], ["35767a", "efdcb0"], ["e0b050", "2f4a5c"], ["efdcb0", "c4502f"], ["2f4a5c", "efdcb0"], ["c4502f", "e0b050"], ["35767a", "e0b050"]]
+	for i in 7:
+		var t0 := 0.08 + i * 0.123
+		var t1 := t0 + 0.092
+		var kind := i % 4
+		var f := func(u: float, v: float) -> Vector3: return line.call(lerpf(t0, t1, u)) - Vector3(0, (1.0 - v) * tall + 0.02, 0)
+		k.skin(f, 8, 8, Vector2(0.45, tall), "ffffff", Kit.CLOTH, 0.2, func(u: float, v: float) -> Color:
+			var on: bool = [absf(u - 0.5) < 0.17, absf(u - 0.5) + absf(v - 0.5) < 0.36, v < 0.5, maxf(absf(u - 0.5), absf(v - 0.5)) < 0.22][kind]
+			return Color(inks[i][1 if on else 0]))

@@ -5,7 +5,6 @@ render_mode unshaded, fog_disabled, cull_disabled, depth_draw_never, depth_test_
 uniform sampler2D scene : hint_screen_texture, repeat_disable, filter_nearest;
 uniform sampler2D depths : hint_depth_texture, repeat_disable, filter_nearest;
 uniform vec2 look = vec2(-0.6, 3.4);
-uniform float clock = 0.0;
 
 void vertex() { POSITION = vec4(VERTEX.xy, 1.0, 1.0); }
 
@@ -65,10 +64,23 @@ void fragment() {
 		float k = plane.x + 0.95 * plane.y + 0.25 * sin(clock * 0.21);
 		float shaft = 0.75 * band(k, -5.6, 1.25) + 0.40 * band(k, -2.9, 0.45) + 0.60 * band(k, 9.9, 1.5) + 0.50 * band(k, 12.8, 0.8) + 0.30 * band(k, 4.6, 0.6);
 		shaft *= 0.80 + 0.20 * sin(k * 9.0 + clock * 0.3);
+		// Dust turning over inside the beams, and cloud passing in front of the sun
+		float dust = fbm(vec2(plane.x * 0.75 + blown * 0.16, plane.y * 1.05 + clock * 0.06));
+		shaft *= mix(0.30, 2.10, smoothstep(0.34, 0.70, dust)) * (1.0 + 0.28 * sin(clock * 0.37));
 		float air = open_air ? 0.35 : smoothstep(-3.0, 6.0, plane.y);
 		ink += vec3(0.085, 0.048, 0.022) * shaft * air;
 		float glow = exp(-length((uv - vec2(0.13, 0.12)) * vec2(1.5, 1.1)) * 3.2);
 		ink += vec3(0.17, 0.085, 0.035) * glow;
+		// Dust the gust picks up: a thin sheet along the ground, torn by the wind
+		if (!open_air) {
+			// Worked out on the picture, not on each surface, so it lies over things as one sheet
+			vec2 foot = vec2(plane.x, -plane.y / 0.6157);
+			float g = wind(foot);
+			float along = -plane.x * 0.971 - plane.y * 0.238;
+			float torn = fbm(vec2((along - blown * 0.80) * 0.30, (plane.y * 0.971 - plane.x * 0.238) * 1.15));
+			float sheet = smoothstep(0.42, 0.80, torn + 0.10 * g) * smoothstep(0.20, 0.80, g) * (1.0 - smoothstep(0.4, 3.0, w.y)) * smoothstep(-7.5, -5.0, w.z);
+			ink = mix(ink, vec3(0.66, 0.37, 0.22), sheet * 0.24);
+		}
 		// Near things fall into evening
 		float close = smoothstep(4.3, 7.6, w.z);
 		ink *= mix(vec3(1.0), vec3(0.46, 0.43, 0.62), close);

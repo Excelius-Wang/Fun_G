@@ -12,7 +12,11 @@ var tag := PackedFloat32Array()
 var idx := PackedInt32Array()
 var at := Transform3D.IDENTITY
 var rng := RandomNumberGenerator.new()
+var flex := Callable()   # what the wind may move: takes a point, gives HUNG, ROOTED or LINE plus metres (under 1)
 var _stack: Array[Transform3D] = []
+const HUNG := 1.0
+const ROOTED := 2.0
+const LINE := 3.0
 
 
 func _init(seed_value := 7) -> void:
@@ -46,7 +50,7 @@ func vert(p: Vector3, n: Vector3, c: Color, q: Vector2, size: Vector2, m: int, w
 	col.append(c)
 	uv.append(q)
 	uv2.append(size)
-	tag.append_array([float(m), s, wear, 0.0])
+	tag.append_array([float(m), s, wear, float(flex.call(p)) if flex.is_valid() else 0.0])
 
 
 ## a → b runs along U, a → d runs up V.
@@ -119,12 +123,18 @@ func rod(a: Vector3, b: Vector3, rad: float, tint, m: int, wear := 0.4, n := 8) 
 	lathe(a, [Vector2(0, 0), Vector2(rad, 0), Vector2(rad, len), Vector2(0, len)], tint, m, wear, Basis(x, y, x.cross(y)), n)
 
 
-func cable(a: Vector3, b: Vector3, sag: float, w: float, tint, n := 14, m := RUBBER) -> PackedVector3Array:
+func cable(a: Vector3, b: Vector3, sag: float, w: float, tint, n := 14, m := RUBBER, give := 0.0) -> PackedVector3Array:
 	var out := PackedVector3Array([a])
+	var was := flex
+	if give > 0.0:
+		flex = func(p: Vector3) -> float:
+			var t := clampf((p - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)
+			return LINE + give * 4.0 * t * (1.0 - t)
 	for i in range(1, n + 1):
 		var t := float(i) / n
 		out.append(a.lerp(b, t) - Vector3(0, 4.0 * sag * t * (1.0 - t), 0))
 		beam(out[i - 1], out[i], w, w, tint, m, 0.0)
+	flex = was
 	return out
 
 

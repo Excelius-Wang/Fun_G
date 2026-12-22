@@ -13,7 +13,7 @@ func _init() -> void:
 
 func dress() -> void:
 	var building := Building.new()
-	building.build(set_root, pixel, soft)
+	building.build(set_root, pixel)
 	ground(0, Vector3(0, 0, 4.0), Vector2(60, 20.0), -40.0)
 	for l in building.lamps:
 		_lamp(l[0], l)

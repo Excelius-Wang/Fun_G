@@ -21,7 +21,7 @@
 | 明暗、材质、阴影和特效 | [光影与材质](art/lighting.md) | 人、车、棚布和地面是否在同一束光里 |
 | 待机、行走、跑步、交互和战斗 | [动画](art/animation.md) | 正常速度下能否读出用力、接触、方向和结果 |
 | 新角色全链路工业化量产、光影与 5 门禁 | [角色工厂最佳实践 v2.2](art/character-workflow.md) | 按三档分级、3 套材质预设、全员统一修长头身比与方案 I-1 一键打包试镜 |
-| 新做或重做室外场景 | [场景工作流 v2.0](art/scene-workflow.md) | 用[场景工具](../desktop/studies/scene-kit/README.md)起毛坯，按九步做完，和早期版本并排能赢 |
+| 新做或重做室外场景 | [场景工作流 v2.0](art/scene-workflow.md) | 用[场景工具](../desktop/studies/scene-kit/README.md)起毛坯，按十步做完，和《Threads of Time》并排逐项比 |
 
 ## 已确认的全作方向
 

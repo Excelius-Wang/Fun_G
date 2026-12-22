@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage: run.sh <scene folder> play | check | shots <dir> [options] | steps <dir> | film <file.mp4> | compare <file.png> [reference.png] [--early x,y] [--here x,y]
+# Usage: run.sh <scene folder> play | check | shots <dir> [options] | steps <dir> | film <file.mp4> | live <file.mp4> [view] [seconds] | compare <out.png> <benchmark.png> [--here x,y] [--ref x,y]
 # On the Mac set FUN_G_BUILTIN_ONLY=1 so the window opens on the laptop screen only.
 set -euo pipefail
 kit="$(cd "$(dirname "$0")" && pwd)"; desk="$(cd "$kit/../.." && pwd)"
@@ -18,6 +18,10 @@ case "${1:-play}" in
     film)
         tmp="$(mktemp -d)"
         for p in 0 1 2 3; do go 1408x792 "--frames=$tmp" "--part=$p"; done
+        ffmpeg -loglevel error -y -framerate 20 -i "$tmp/%04d.png" -c:v libx264 -crf 16 -pix_fmt yuv420p "$2" ;;
+    live)   # the camera stands still, everything else goes on
+        tmp="$(mktemp -d)"
+        for p in 0 1 2 3; do go 1408x792 "--frames=$tmp" "--part=$p" "--hold=${3:-front}" "--secs=${4:-16}" --at=0.6; done
         ffmpeg -loglevel error -y -framerate 20 -i "$tmp/%04d.png" -c:v libx264 -crf 16 -pix_fmt yuv420p "$2" ;;
     compare)
         tmp="$(mktemp -d)"; go 1920x1080 "--shots=$tmp" --only=front

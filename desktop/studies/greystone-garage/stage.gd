@@ -7,7 +7,11 @@ const Yard = preload("set/yard.gd")
 const Car = preload("set/car.gd")
 
 
+var yard := Yard.new()
+
+
 func _init() -> void:
+	beacon = Vector2(0.55, 9.43)
 	spot = Vector2(-3.05, 1.7)
 	views = [["front", -0.6, 3.4], ["bay", 0.2, 1.4], ["gap", 1.9, 4.6], ["yard", -1.5, 2.8]]
 	routes = {
@@ -26,9 +30,8 @@ func _init() -> void:
 
 func dress() -> void:
 	var garage := Garage.new()
-	garage.build(set_root, pixel, soft)
-	var yard := Yard.new()
-	yard.build(set_root, pixel, soft)
+	garage.build(set_root, pixel, wind)
+	yard.build(set_root, pixel, wind)
 	ground(0, Vector3(0, Yard.ROAD, 12.0), Vector2(60, 20.0), Yard.EDGE)
 	ground(1, Vector3(20.0 + Yard.QUAY_END, Yard.ROAD + 0.004, -2.0), Vector2(40, 9.0), Yard.EDGE)
 	for l in garage.lamps:
@@ -44,8 +47,33 @@ func dress() -> void:
 func people() -> void:
 	cal = _person("cal", spot)
 	_person("mack", Vector2(-2.3, -0.35))
-	_smoke(Garage.HOUSE * Vector3(-5.5, 7.75, -2.8), Vector2(2.2, 3.4), 0.5)
-	_smoke(Vector3(-8.65, 3.55, 8.4), Vector2(1.8, 2.8), 0.6)
+	# Day's end. Burt rakes up spilt salt, Clara brings the washing home along the quay, Garrick prices the pickup,
+	# Toby and Rusty have been told not to touch what is behind the hand
+	var out := [["walk", 5.2, 0.9], ["walk", 2.2, 1.0], ["walk", 1.95, 2.3], ["walk", 0.2, 2.45], ["walk", -1.45, 2.55], ["do", "stand", 5.0], ["walk", -3.0, 2.6], ["walk", -4.4, 2.0]]
+	var home := [["walk", -3.0, 2.6], ["walk", 0.2, 2.45], ["walk", 1.95, 2.3], ["walk", 2.2, 1.0], ["walk", 5.2, 0.9]]
+	_folk("burt", Vector2(10.05, -2.3), [["do", "rake", 7.5], ["do", "stand", 3.5]])
+	_folk("garrick", Vector2(3.85, 1.9), [["do", "tap", 8.0, "left"], ["do", "stand", 3.0]])
+	_folk("toby", Vector2(-11.95, 1.5), [["do", "stand", 1.7], ["do", "jump", 1.78], ["do", "stand", 2.9], ["do", "jump", 0.89]])
+	_folk("rusty", Vector2(-10.75, 1.5), [["do", "stand", 1.5, "left"], ["do", "wag", 2.4], ["do", "beg", 1.7], ["do", "wag", 1.2]])
+	_folk("clara", Vector2(6.1, -0.3), out + [["walk", -13.8, 2.1], ["do", "stand", 6.0], ["walk", -4.4, 2.0]] + home + [["walk", 6.2, -0.6], ["walk", 8.3, -0.6], ["walk", 13.5, 0.2], ["do", "stand", 6.0], ["walk", 8.3, -0.6], ["walk", 6.2, -0.6]])
+	_smoke(Garage.HOUSE * Vector3(-5.5, 7.6, -2.8), Vector2(3.0, 3.4), -0.5)
+	_smoke(Vector3(-8.65, 3.55, 8.4), Vector2(2.4, 2.8), -0.6)
+	# The spare generator behind the bay, while the wind on the clock tower is kept for the pump
+	_smoke(Garage.HOUSE * Vector3(3.92, 6.86, -1.43), Vector2(2.6, 2.6), -0.55, 2.0, Color("d8b4a8"))
+	_flecks(Vector3(-0.6, -0.5, 0.5), 260)
+	for p in [Garage.HOUSE * Vector3(-0.95, 6.22, 1.25), Garage.HOUSE * Vector3(2.05, 6.26, 1.25), Vector3(-10.15, 1.95, 0.72)]:
+		_flecks(p, 5, 1)
+	var perches := [Vector3(-8.25, 8.12, -0.70), Vector3(3.2, 2.12, -5.7), Vector3(9.95, 2.12, -5.7)]
+	for p in [Vector3(0.45, 6.60, -2.7), Vector3(1.0, 6.60, -2.7), Vector3(2.9, 6.60, -2.7), Vector3(1.9, 5.98, 0.8), Vector3(-2.9, 8.18, -2.75), Vector3(5.0, 7.36, 0.1)]:
+		perches.append(Garage.HOUSE * p)
+	_birds(perches, 6)
+
+
+func stir(_dt: float) -> void:
+	# The dial reads the pickup, and Cal too when he stands on the plate
+	if yard.dial and cal:
+		var on := absf(cal.position.x - 0.2) < 1.8 and cal.position.z > 0.3 and cal.position.z < 2.3
+		yard.dial.aim = (-0.1 if option("empty") != "" else -0.75) - (0.42 if on else 0.0)
 
 
 func floor_at(p: Vector2) -> float:

@@ -12,21 +12,55 @@ const STALL := Transform3D(Basis.IDENTITY, Vector3(0.55, 0.03, 1.25))   # where 
 const EAVE := Vector3(0, 4.80, 0.55)
 const RIDGE := Vector3(0, 6.42, -2.75)
 const DECK := 3.95
+const HOOK := Vector3(2.62, HEAD - 0.42, 1.35)   # chain hoist on the beam
+const LOOSE := 3.246                             # the roof sheet that lost its nails
 
 var lamps: Array = []
 var signs: Array = []
 
 
-func build(root: Node3D, mat: Material, soft: Material) -> void:
-	for part in ["fallen_wing", "weigh_house", "wheelhouse", "bay", "bench", "roof", "ruin", "front"]:
+func build(root: Node3D, mat: Material, wind) -> void:
+	for part in ["fallen_wing", "weigh_house", "wheelhouse", "bay", "bench", "roof", "ruin", "front", "hangings"]:
 		var k := Kit.new(hash(part) % 9973)
 		k.at = HOUSE
 		call(part, k)
 		k.bake(root, part, mat)
-	var k := Kit.new(5)
-	k.at = HOUSE
-	hangings(k)
-	k.bake(root, "hangings", soft)
+	moving(root, mat, wind)
+
+
+## What the wind can shift: the boat's screw, one loose roof sheet, the chain hoist, the lamps in the bay, the wind cups on the mast.
+func moving(root: Node3D, mat: Material, wind) -> void:
+	var on := func(p: Vector3, b := Basis.IDENTITY) -> Transform3D: return HOUSE * Transform3D(b, p)
+	wind.spin(wind.part(root, mat, "screw", on.call(Vector3(-2.15, 4.95, 0.95)), func(k: Kit) -> void: propeller(k, Vector3.ZERO, 0.72, 0.3)), Kit.turn(0, PI / 2 - 0.05).y, 3.4, 0.55)
+	var v := RIDGE - EAVE
+	var n := Vector3(0, -v.z, v.y).normalized()
+	var sheet: Node3D = wind.part(root, mat, "loose_sheet", on.call(EAVE + Vector3(LOOSE, 0, 0) + v * 0.50 + n * 0.06, Basis(Vector3.RIGHT, v.normalized(), n)), func(k: Kit) -> void:
+		k.fluted(Vector3(0, -0.53 * v.length(), 0), Vector3(0.81, 0, 0), Vector3(0, 0.53 * v.length(), 0), "a43f2b", 0.5, 0.05))
+	wind.flap(sheet, Vector3.LEFT, 0.30)
+	wind.hang(wind.part(root, mat, "hoist", on.call(HOOK), func(k: Kit) -> void:
+		for i in 11:
+			k.box(Vector3(0.03 if i % 2 else -0.03, -0.36 - i * 0.085, 0), Vector3(0.05, 0.075, 0.05), "b99768", Kit.STEEL, 0.2)
+		engine(k, Vector3(0, -1.86, 0), 0.35)), 2.2, 0.05)
+	wind.hang(wind.part(root, mat, "hand_chain", on.call(HOOK + Vector3(0.26, -0.06, 0.1)), func(k: Kit) -> void:
+		for i in 14:
+			k.box(Vector3(0.02 if i % 2 else 0.0, -0.06 - i * 0.12, 0), Vector3(0.03, 0.07, 0.03), "a88659", Kit.STEEL, 0.1)), 1.4, 0.32)
+	for p in [[Vector3(-0.55, 3.05, -0.75), Vector3(-0.45, 2.45, -0.55), "ffb765", 5.2, 5.0, true], [Vector3(1.75, 3.15, -1.55), Vector3(1.7, 2.4, -1.3), "ffab58", 3.4, 4.0, false]]:
+		var drop: float = HEAD - p[0].y
+		var lamp: Node3D = wind.part(root, mat, "pendant", on.call(Vector3(p[0].x, HEAD, p[0].z)), func(k: Kit) -> void:
+			# Green enamel
+			var o := Vector3(0, -drop, 0)
+			k.beam(o + Vector3(0, 0.3, 0), Vector3.ZERO, 0.025, 0.025, T.DARK, Kit.RUBBER)
+			k.lathe(o, [Vector2(0.36, 0), Vector2(0.30, 0.10), Vector2(0.12, 0.22), Vector2(0.06, 0.34), Vector2(0, 0.34)], "3f8f6e", Kit.PAINT, 0.35, Basis.IDENTITY, 16)
+			k.lathe(o + Vector3(0, -0.05, 0), [Vector2(0, -0.05), Vector2(0.10, 0.0), Vector2(0.08, 0.08)], "ffe6a8", Kit.GLOW, 0, Basis.IDENTITY, 10))
+		wind.hang(lamp, drop, 0.13)
+		lamps.append([p[1], p[2], p[3], p[4], p[5], lamp])
+	wind.spin(wind.part(root, mat, "wind_cups", on.call(Vector3(-3.73, 9.12, -2.82)), func(k: Kit) -> void:
+		k.rod(Vector3(0, -0.10, 0), Vector3(0, 0.16, 0), 0.03, T.IRON, Kit.STEEL)
+		for i in 3:
+			var a := TAU * i / 3.0
+			var end := Vector3(sin(a), 0, cos(a)) * 0.24 + Vector3(0, 0.12, 0)
+			k.beam(Vector3(0, 0.12, 0), end, 0.03, 0.03, T.IRON, Kit.STEEL)
+			k.lathe(end, [Vector2(0, -0.05), Vector2(0.055, -0.03), Vector2(0.07, 0.04)], "8a7f86", Kit.STEEL, 0.1, Kit.turn(a, 0, PI / 2), 8)), Vector3.UP, 16.0, 0.7)
 
 
 func weigh_house(k: Kit) -> void:
@@ -193,10 +227,12 @@ func wheelhouse(k: Kit) -> void:
 	# Planter tubs on the deck
 	for p in [Vector3(-5.55, DECK + 0.05, 0.1), Vector3(-2.75, DECK + 0.05, 0.05)]:
 		k.lathe(p, [Vector2(0.15, 0), Vector2(0.21, 0.30), Vector2(0.18, 0.30), Vector2(0, 0.27)], T.RUST, Kit.PAINT, 0.7, Basis.IDENTITY, 12)
+		k.flex = func(q: Vector3) -> float: return Kit.ROOTED + clampf((q.y - DECK - 0.35) * 0.5, 0.0, 0.3)
 		for i in 9:
 			var a := k.r(0, TAU)
 			var tip := Vector3(sin(a) * 0.16, k.r(0.35, 0.62), cos(a) * 0.12)
 			k.beam(p + Vector3(sin(a) * 0.05, 0.25, 0), p + Vector3(0, 0.25, 0) + tip, 0.035, 0.02, k.pick(["7d9a5a", "94ad62", "5f8055"]), Kit.CLOTH, 0.0)
+		k.flex = Callable()
 
 
 func bay(k: Kit) -> void:
@@ -249,26 +285,13 @@ func bay(k: Kit) -> void:
 	k.box(Vector3(2.62, HEAD - 0.22, 0.0), Vector3(0.10, 0.26, 5.4), T.RUST, Kit.PAINT, 0.7)
 	for y: float in [-0.10, -0.34]:
 		k.box(Vector3(2.62, HEAD + y, 0.0), Vector3(0.30, 0.05, 5.4), T.RUST, Kit.PAINT, 0.7)
-	var hook := Vector3(2.62, HEAD - 0.42, 1.35)
-	k.box(hook + Vector3(0, 0.02, 0), Vector3(0.34, 0.20, 0.36), T.OCHRE, Kit.PAINT, 0.6)
-	k.lathe(hook + Vector3(-0.14, -0.22, 0), [Vector2(0.17, 0), Vector2(0.19, 0.05), Vector2(0.19, 0.23), Vector2(0.17, 0.28)], T.OCHRE, Kit.PAINT, 0.6, Kit.turn(0, 0, -PI / 2), 14)
-	for i in 11:
-		k.box(hook + Vector3(0.03 if i % 2 else -0.03, -0.36 - i * 0.085, 0), Vector3(0.05, 0.075, 0.05), "b99768", Kit.STEEL, 0.2)
-	for i in 14:
-		k.box(hook + Vector3(0.26 + (0.02 if i % 2 else 0.0), -0.12 - i * 0.12, 0.1), Vector3(0.03, 0.07, 0.03), "a88659", Kit.STEEL, 0.1)
-	engine(k, hook + Vector3(0, -1.86, 0), 0.35)
+	k.box(HOOK + Vector3(0, 0.02, 0), Vector3(0.34, 0.20, 0.36), T.OCHRE, Kit.PAINT, 0.6)
+	k.lathe(HOOK + Vector3(-0.14, -0.22, 0), [Vector2(0.17, 0), Vector2(0.19, 0.05), Vector2(0.19, 0.23), Vector2(0.17, 0.28)], T.OCHRE, Kit.PAINT, 0.6, Kit.turn(0, 0, -PI / 2), 14)
 	k.tyre(Vector3(2.62, 0.14, 0.62), 0.46, 0.26, Kit.turn(0, 0.0), "2b2833", "b4492d")
 	k.tyre(Vector3(2.66, 0.40, 0.60), 0.46, 0.26, Kit.turn(0.4, 0.03), "302c38", "d5c49c")
 	# Creeper board and pan
 	k.box(Vector3(-1.30, 0.12, -0.75), Vector3(0.9, 0.06, 0.42), T.PALE_OAK, Kit.WOOD, 0.4, Kit.turn(-0.3))
 	k.lathe(Vector3(-1.05, 0.02, 0.35), [Vector2(0.24, 0), Vector2(0.30, 0.10), Vector2(0.26, 0.08), Vector2(0, 0.05)], T.IRON, Kit.STEEL, 0.3, Basis.IDENTITY, 14, [T.IRON, T.IRON, "1c1a22"])
-	# Pendant lamps, green enamel
-	for p in [Vector3(-0.55, 3.05, -0.75), Vector3(1.75, 3.15, -1.55)]:
-		k.beam(p + Vector3(0, 0.3, 0), Vector3(p.x, HEAD, p.z), 0.025, 0.025, T.DARK, Kit.RUBBER)
-		k.lathe(p, [Vector2(0.36, 0), Vector2(0.30, 0.10), Vector2(0.12, 0.22), Vector2(0.06, 0.34), Vector2(0, 0.34)], "3f8f6e", Kit.PAINT, 0.35, Basis.IDENTITY, 16)
-		k.lathe(p + Vector3(0, -0.05, 0), [Vector2(0, -0.05), Vector2(0.10, 0.0), Vector2(0.08, 0.08)], "ffe6a8", Kit.GLOW, 0, Basis.IDENTITY, 10)
-	lamps.append([Vector3(-0.45, 2.45, -0.55), "ffb765", 5.2, 5.0, true])
-	lamps.append([Vector3(1.7, 2.4, -1.3), "ffab58", 3.4, 4.0, false])
 	# Caged bulb over the slip door reaches the drums and the last load of stone
 	k.beam(Vector3(5.55, 4.02, 0.50), Vector3(5.55, 4.10, 1.02), 0.05, 0.05, T.IRON, Kit.STEEL, 0.4)
 	k.lathe(Vector3(5.55, 3.78, 1.02), [Vector2(0.24, 0.02), Vector2(0.20, 0.10), Vector2(0.08, 0.20), Vector2(0.04, 0.30)], "3f8f6e", Kit.PAINT, 0.35, Basis.IDENTITY, 14)
@@ -386,8 +409,10 @@ func roof(k: Kit) -> void:
 			t0 += k.r(-0.012, 0.012)
 			var lift := 0.0
 			var bend := 0.0
-			if row == 1 and i in [3, 8]:
+			if row == 1 and i == 3:
 				bend = 0.20
+			if row == 1 and i == 8:   # hung on its own hinge, see moving()
+				continue
 			if row == 0 and i == 6:
 				lift = 0.07
 			var skew := k.r(-0.018, 0.018)
@@ -492,8 +517,6 @@ func front(k: Kit) -> void:
 	k.pop()
 	lamps.append([Vector3(-0.95, 5.75, 1.45), "ffc277", 1.9, 2.2, false])
 	lamps.append([Vector3(2.05, 5.78, 1.45), "ffc277", 1.9, 2.2, false])
-	# The boat's own screw hangs over the bay post
-	propeller(k, Vector3(-2.15, 4.95, 0.95), 0.72, 0.3)
 	# Bench, stool, tea things by the door
 	k.push(Transform3D(Kit.turn(0.03), Vector3(-5.0, 0, 1.18)))
 	k.box(Vector3(0, 0.50, 0), Vector3(1.55, 0.08, 0.40), T.PALE_OAK, Kit.WOOD, 0.8)
@@ -504,10 +527,12 @@ func front(k: Kit) -> void:
 	k.pop()
 	# Scallions in a tyre
 	k.tyre(Vector3(-6.0, 0.14, 1.35), 0.42, 0.28)
+	k.flex = func(q: Vector3) -> float: return Kit.ROOTED + clampf((q.y - 0.25) * 0.6, 0.0, 0.4)
 	for i in 16:
 		var a := k.r(0, TAU)
 		var p := Vector3(-6.0 + sin(a) * k.r(0, 0.22), 0.2, 1.35 + cos(a) * k.r(0, 0.2))
 		k.beam(p, p + Vector3(k.r(-0.12, 0.12), k.r(0.35, 0.65), 0.04), 0.032, 0.02, k.pick(["7fa45c", "9cba66", "5d8656"]), Kit.CLOTH, 0.0)
+	k.flex = Callable()
 	# Meter box, conduit, and a slate with today's jobs
 	k.box(Vector3(-2.42, 2.3, 0.72), Vector3(0.40, 0.56, 0.20), "6e8f86", Kit.PAINT, 0.7)
 	k.box(Vector3(-2.42, 2.34, 0.83), Vector3(0.22, 0.20, 0.02), "20262e", Kit.STEEL, 0.1)
@@ -580,6 +605,8 @@ func hangings(k: Kit) -> void:
 		if u > 0.60 and u < 0.74 and v > 0.30 and v < 0.62:
 			c = Color("4c8a80")
 		return c
+	# Laced to its frame front and back, so the belly fills. The scallops hang free
+	k.flex = func(p: Vector3) -> float: return Kit.HUNG + 0.17 * sin(clampf((p.z - 0.66) / 0.74, 0.0, 1.0) * PI)
 	for i in 44:
 		var u0 := i / 44.0
 		var u1 := (i + 1) / 44.0
@@ -589,10 +616,12 @@ func hangings(k: Kit) -> void:
 			var sag := 0.10 * sin(t * PI) + 0.035 * sin(x * 7.0) * t
 			return Vector3(x, 3.62 - 0.52 * t - sag * 0.6, 0.66 + 0.74 * t)
 		k.skin(f, 1, 7, Vector2(0.075, 1.3), "ffffff", Kit.CLOTH, 0.3, func(u: float, v: float) -> Color: return stripes.call(lerpf(u0, u1, 0.5), v))
+	k.flex = func(p: Vector3) -> float: return Kit.HUNG + clampf((3.10 - p.y) * 1.5, 0.0, 0.3)
 	for i in 11:
 		var x := lerpf(-5.85, -2.65, (i + 0.5) / 11.0)
 		var c: Color = stripes.call((i + 0.5) / 11.0, 0.0)
 		k.quad(Vector3(x - 0.14, 2.90, 1.42), Vector3(x + 0.14, 2.90, 1.42), Vector3(x + 0.145, 3.10, 1.405), Vector3(x - 0.145, 3.10, 1.405), c.darkened(0.08), Kit.CLOTH, 0.2)
+	k.flex = Callable()
 	for x: float in [-5.80, -2.70]:
 		k.rod(Vector3(x, 1.95, 0.64), Vector3(x, 3.10, 1.38), 0.035, T.IRON, Kit.STEEL, 0.4, 6)
 	lamps.append([Vector3(-4.6, 2.0, 1.35), "ffb868", 3.0, 3.2, false])
@@ -600,6 +629,7 @@ func hangings(k: Kit) -> void:
 	var line := [Vector3(-2.2, DECK + 1.7, 0.35), Vector3(-3.6, DECK + 1.62, 0.35)]
 	k.beam(line[0], line[1], 0.02, 0.02, T.DARK, Kit.RUBBER)
 	k.rod(Vector3(-2.18, DECK, 0.35), Vector3(-2.18, DECK + 1.75, 0.35), 0.03, T.OAK, Kit.WOOD, 0.3, 6)
+	k.flex = func(p: Vector3) -> float: return Kit.HUNG + clampf((DECK + 1.64 - p.y) * 0.62, 0.0, 0.5)
 	for g in [[-2.55, 0.46, 0.66, "4a6f8a"], [-3.08, 0.40, 0.50, "d8c69c"]]:
 		var gx: float = g[0]
 		var f := func(u: float, v: float) -> Vector3:

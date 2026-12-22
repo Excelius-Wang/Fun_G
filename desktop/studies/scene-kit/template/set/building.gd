@@ -13,14 +13,11 @@ const PANE := Rect2(3.0, 1.1, 1.3, 1.1)
 var lamps: Array = []   # where, colour, strength, reach, casts shadows
 
 
-func build(root: Node3D, mat: Material, soft: Material) -> void:
-	for part in ["shell", "roof", "front"]:
+func build(root: Node3D, mat: Material) -> void:
+	for part in ["shell", "roof", "front", "hangings"]:
 		var k := Kit.new(hash(part) % 9973)
 		call(part, k)
 		k.bake(root, part, mat)
-	var k := Kit.new(5)
-	hangings(k)
-	k.bake(root, "hangings", soft)   # cloth goes here, this material sways
 
 
 func shell(k: Kit) -> void:
@@ -52,4 +49,6 @@ func front(k: Kit) -> void:
 
 
 func hangings(k: Kit) -> void:
+	# The wind moves whatever flex gives a reach in metres: none where it is nailed up, most at the loose edge
+	k.flex = func(p: Vector3) -> float: return Kit.HUNG + clampf((2.55 - p.y) * 0.4, 0.0, 0.3)
 	k.quad(Vector3(0.35, 2.05, 0.75), Vector3(2.05, 2.05, 0.75), Vector3(2.05, 2.55, 0.05), Vector3(0.35, 2.55, 0.05), T.RUST, Kit.CLOTH, 0.3)

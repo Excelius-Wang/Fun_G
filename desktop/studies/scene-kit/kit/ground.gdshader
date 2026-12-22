@@ -67,6 +67,9 @@ void fragment() {
 		c = mix(pan, vec3(0.80, 0.60, 0.50), smoothstep(0.58, 0.8, n) * 0.6);
 		t = -step(k.x, 0.045) * 0.55 + step(0.045, k.x) * step(k.x, 0.10) * 0.45 + (d0 - 0.5) * 0.10;
 	}
+	float run = floor(sand_run(p) * 2.0 + 0.6) / 2.0;
+	c = mix(c, vec3(0.97, 0.79, 0.61), run * 0.50);
+	t = mix(t, 0.25, run * 0.6);
 	if (stage == 0 || stage == 2) {
 		c = vec3(0.60);
 		t = 0.0;

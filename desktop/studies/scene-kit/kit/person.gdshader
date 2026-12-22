@@ -7,6 +7,7 @@ uniform sampler2D normal_tex : hint_normal, filter_nearest, repeat_disable;
 uniform vec4 uv_rect = vec4(0.0, 0.0, 1.0, 1.0);
 uniform bool flip = false;
 uniform bool stall_lamp = false;
+uniform float edge = 1.0;   // how strongly the low sun draws the outline
 varying float rim;
 
 float ink_at(vec2 q) {
@@ -27,7 +28,7 @@ void fragment() {
 
 void light() {
 	if (LIGHT_IS_DIRECTIONAL) {
-		DIFFUSE_LIGHT += (vec3(0.62, 0.44, 0.22) + rim * vec3(1.9, 1.25, 0.62)) * ATTENUATION;
+		DIFFUSE_LIGHT += (vec3(0.62, 0.44, 0.22) + rim * edge * vec3(1.9, 1.25, 0.62)) * ATTENUATION;
 	} else {
 		DIFFUSE_LIGHT += LIGHT_COLOR / PI * ATTENUATION * 0.5;
 	}

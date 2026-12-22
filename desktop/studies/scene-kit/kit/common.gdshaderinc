@@ -8,6 +8,15 @@ uniform vec3 bounce_col : source_color = vec3(0.70, 0.50, 0.42);
 uniform float sun_gain = 2.35;
 uniform float fill_gain = 0.76;
 
+// Set every frame by stage.gd. kit/wind.gd works out the gusts.
+const vec2 WAY = vec2(-0.929, 0.371);  // where the wind blows to, on the plan
+const float PACE = 8.0;
+uniform float clock = 0.0;
+uniform float blown = 0.0;             // metres of air gone by
+uniform vec4 gusts[3];                 // start, strength, hold
+uniform float mains = 1.0;             // what the generator gives the lamps
+uniform vec3 walker = vec3(0.0, -99.0, 0.0);
+
 float hash1(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
 	q += dot(q, q.yzx + 33.33);
@@ -45,4 +54,25 @@ vec3 fill_light(vec3 n) {
 	a = mix(a, to_linear(sky_col), max(n.y, 0.0));
 	a = mix(a, to_linear(bounce_col), max(-n.y, 0.0));
 	return a * fill_gain * 2.2;
+}
+
+// 0.1 is a breath, 1 the strongest gust. A gust crosses the set at PACE, so near and far stir in turn.
+float wind(vec2 at) {
+	float k = clock - dot(at, WAY) / PACE;
+	float w = 0.12 + 0.04 * sin(clock * 0.7 + at.x * 0.4);
+	for (int i = 0; i < 3; i++) {
+		float f = k - gusts[i].x;
+		if (f > 0.0) w = max(w, gusts[i].y * smoothstep(0.0, 0.9, f) * exp(-max(f - gusts[i].z, 0.0) * 0.9));
+	}
+	return w;
+}
+
+// Sand on the move: long low streaks that run down the wind and thin out when it drops.
+float sand_run(vec2 p) {
+	float g = wind(p);
+	float a = dot(p, WAY);
+	float b = dot(p, vec2(-WAY.y, WAY.x));
+	b += 0.22 * sin(a * 0.9 + 1.5 * sin(a * 0.31));
+	float n = 0.55 * vnoise(vec2((a - blown * 0.95) * 0.42, b * 3.0)) + 0.45 * vnoise(vec2((a - blown * 1.35) * 0.8, b * 9.5));
+	return smoothstep(0.86 - 0.38 * g, 0.98 - 0.38 * g, n) * smoothstep(0.12, 0.45, g);
 }

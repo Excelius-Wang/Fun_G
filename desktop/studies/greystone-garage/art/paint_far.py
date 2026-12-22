@@ -1,5 +1,5 @@
 """Paints the far side of the scene pixel by pixel: sky, ridge, rail bridge, beacons, tug, dry salt pan.
-No generated pictures. Usage: python3 art/paint_far.py   (writes art/sky.png, art/far.png, art/pan.png)
+No generated pictures. Usage: python3 art/paint_far.py   (writes art/sky.png, art/cloud.png, art/far.png, art/pan.png)
 Picture units: 57 pixels = 1 metre of the set. Column 0 is x = X0, row 0 is u = TOP."""
 import os
 import numpy as np
@@ -63,21 +63,28 @@ r = np.hypot((x - SUN[0]) * 0.62, (u - SUN[1]) * 1.25)
 glow = np.exp(-r * 0.42)
 v = np.clip(t ** 1.35 * 0.86 + glow * 0.34, 0, 1)
 sky = bands(v, ["466a86", "6f879a", "a99a9f", "dfa287", "f8b071", "ffc777", "ffe09a"], 26)
-# Long flat cloud, lit from beneath by a sun that is nearly down
-for lay, (scale, cut, tone) in enumerate([(0.16, 0.56, 0), (0.24, 0.60, 1)]):
-    warp = fbm(x * 0.5, u * 1.4, 31 + lay) * 1.6
-    f = lambda dy: fbm(x * scale + warp * 0.3 + lay * 9, (u + dy) * (1.35 + lay * 0.5) + warp, 3 + lay * 5, 5)
-    d = f(0) - 0.05 * np.abs(u - (11.2 - lay * 1.5))
-    under = f(-0.14) - 0.05 * np.abs(u - 0.14 - (11.2 - lay * 1.5))
-    over = f(0.12) - 0.05 * np.abs(u + 0.12 - (11.2 - lay * 1.5))
-    body = d > cut
-    warm = np.clip(0.25 + glow * 1.3 + (HOR + 2.2 - u) * 0.10, 0, 1)
-    dark = bands(np.clip(warm, 0, 1), ["6d6c86", "8f7384", "b67f7b", "dd9a72"], 12)
-    lit = bands(np.clip(warm + 0.2, 0, 1), ["d69a86", "f0a877", "ffc27a", "ffe0a0"], 12)
+# Long flat cloud. It drifts, so only its shape is painted here: red says lit edge, body or core, green the
+# height it was taken at. backdrop.gdshader gives it the light of the place it has drifted to.
+SPAN = X1 - X0
+join = np.clip((x - (X1 - 11.0)) / 10.0, 0, 1)
+join = join * join * (3 - 2 * join)
+def round_the_sky(f):                                     # the right end runs into the left one
+    return f(x) * (1 - join) + f(x - SPAN) * join
+cloud = np.zeros((H, W, 3))
+cover = np.zeros((H, W))
+for lay, (scale, cut) in enumerate([(0.16, 0.56), (0.24, 0.60)]):
+    def deep(du):
+        def one(q):
+            warp = fbm(q * 0.5, u * 1.4, 31 + lay) * 1.6
+            return fbm(q * scale + warp * 0.3 + lay * 9, (u + du) * (1.35 + lay * 0.5) + warp, 3 + lay * 5, 5)
+        return round_the_sky(one) - 0.05 * np.abs(u + du - (11.2 - lay * 1.5))
+    d, under, over = deep(0), deep(-0.14), deep(0.12)
     core = np.clip((d - cut) * 9, 0, 1)
-    c = np.where((under <= cut)[..., None], lit, np.where((over <= cut)[..., None], dark * 1.09, dark * (1 - 0.06 * core[..., None])))
+    tone = np.where(under <= cut, 255.0, np.where(over <= cut, 120.0, 90.0 - 60.0 * core))
     edge = (d > cut + 0.035) | ((d > cut) & (B4[yy % 4, xx % 4] > -0.1))
-    sky[body & edge] = c[body & edge]
+    m = (d > cut) & edge
+    cloud[m, 0], cover[m] = tone[m], 255.0
+save("cloud.png", cloud, cover)
 disc = np.hypot(x - SUN[0], u - SUN[1])
 sky[disc < 0.66] = hexa("ffd98c")
 sky[disc < 0.56] = hexa("ffeeb4")
@@ -85,10 +92,6 @@ sky[disc < 0.50] = hexa("fffbe0")
 for i, (dy, half) in enumerate([(-0.18, 0.75), (-0.30, 0.52), (0.13, 0.42)]):
     s = (np.abs(u - SUN[1] - dy) < 0.022) & (np.abs(x - SUN[0] - 0.12 * i) < half)
     sky[s] = hexa("f6b272")
-for bx, bu in [(-6.2, 9.75), (-5.8, 9.9), (-5.35, 9.72), (4.4, 9.55), (4.75, 9.66)]:  # birds
-    cx, cy = int((bx - X0) * P), int((TOP - bu) * P)
-    for k in range(-4, 5):
-        sky[cy - (2 - abs(abs(k) - 2)), cx + k] = hexa("6b5568")
 save("sky.png", sky)
 
 # ---------------------------------------------------------------- ridge, bridge, beacons, tug

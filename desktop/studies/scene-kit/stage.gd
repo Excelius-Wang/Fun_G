@@ -4,8 +4,13 @@ extends SceneTree
 ##   (no option)          play: WASD, Shift walks slowly, 1-4 grey model, colour, light, finished, Esc quits
 ##   -- --shots=DIR [--only=a,b] [--stage=0..3] [--raw]   stills at native pixels
 ##   -- --frames=DIR --part=N                             quarter N of the film route
+##   -- --frames=DIR --part=N --hold=VIEW [--secs=14]    the same for a camera that stands still
+##   -- --at=SECONDS                                      what the clock says in a still, 3 unless given
 ##   -- --walk                                            walks every route without a window, exits 1 if one is blocked
 const Kit = preload("kit/mesh.gd")
+const Wind = preload("kit/wind.gd")
+const Folk = preload("kit/folk.gd")
+const Birds = preload("kit/birds.gd")
 const Actor = preload("res://actors/hd2d_actor.gd")
 const W := 1408
 const H := 792
@@ -20,12 +25,16 @@ var buffer := SubViewport.new()
 var set_root := Node3D.new()
 var cam := Camera3D.new()
 var pixel := ShaderMaterial.new()
-var soft := ShaderMaterial.new()
 var post := ShaderMaterial.new()
 var final := ShaderMaterial.new()
 var sky := ShaderMaterial.new()
 var surfaces: Array[ShaderMaterial] = []
 var age := 0.0
+var wind := Wind.new()
+var lights: Array = []        # [light, strength]
+var extras: Array[Actor] = []
+var folk: Array[Folk] = []
+var birds: Birds
 var cal: Actor
 var look := Vector2.ZERO
 var live := false
@@ -37,6 +46,8 @@ var views := [["front", 0.0, 3.4]]   # name, x and height of the picture's middl
 var blocks: Array = []               # centre x, centre z, half width, half depth, turn
 var routes := {}                     # name: [start, [[x, z, run], ...]]; "film" is the one that is filmed
 var most := 236                      # steps a route may take
+var beacon := Vector2.ZERO          # a lamp in far.png that still blinks
+var uneven := 1.0                    # how badly the generator runs, 0 for a steady one
 var pan_x := Vector2(-1.5, 1.9)      # how far the camera follows
 var pan_u := Vector2(2.7, 4.7)
 
@@ -126,8 +137,6 @@ func _build() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 90.0
 	pixel = shader("kit/pixel.gdshader")
-	soft = shader("kit/pixel.gdshader")
-	soft.set_shader_parameter("sway", 0.035)
 	TranslationServer.set_locale(option("lang", "zh_CN"))
 	if sheet():
 		return
@@ -160,7 +169,8 @@ func ground(zone: int, at: Vector3, size: Vector2, kerb_z: float) -> void:
 	set_root.add_child(m)
 
 
-func _lamp(at: Vector3, l: Array) -> void:
+## Where, colour, strength, reach, casts shadows, and the swinging part it hangs from if there is one.
+func _lamp(at: Vector3, l: Array) -> OmniLight3D:
 	var o := OmniLight3D.new()
 	o.position = at
 	o.light_color = Color(l[1])
@@ -169,7 +179,20 @@ func _lamp(at: Vector3, l: Array) -> void:
 	o.omni_attenuation = 1.1
 	o.shadow_enabled = l[4]
 	o.shadow_bias = 0.06
-	set_root.add_child(o)
+	if l.size() > 5:
+		o.position = (l[5] as Node3D).transform.affine_inverse() * at
+		(l[5] as Node3D).add_child(o)
+	else:
+		set_root.add_child(o)
+	lights.append([o, float(l[2])])
+	return o
+
+
+## Lamplight at this moment: a slow unevenness, and now and then the engine stumbles.
+func mains() -> float:
+	var f := fmod(age, 11.3) - 8.2
+	var dip := 0.42 * exp(-pow((f - 0.25) / 0.13, 2.0)) + 0.24 * exp(-pow((f - 0.72) / 0.10, 2.0))
+	return 1.0 - uneven * (0.03 + 0.03 * sin(age * 12.566) + 0.03 * sin(age * 1.9) + dip)
 
 
 ## Letters or numbers painted on something. Shop signs are pictures, so this is for road signs and bay numbers.
@@ -200,8 +223,9 @@ func _sign(s: Dictionary, frame := Transform3D.IDENTITY) -> void:
 
 func _backdrop() -> void:
 	sky = shader("kit/backdrop.gdshader")
-	for f in ["sky", "far", "pan"]:
+	for f in ["sky", "cloud", "far", "pan"]:
 		sky.set_shader_parameter(f, picture(art + "/%s.png" % f))
+	sky.set_shader_parameter("beacon", beacon)
 	var m := MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = Vector2(W / DENSITY * 1.02, H / DENSITY * 1.02)
@@ -230,6 +254,8 @@ func _person(id: String, at: Vector2) -> Actor:
 	set_root.add_child(p)
 	p.actor_mat.shader = load(home.path_join("kit/person.gdshader"))
 	p.position = Vector3(at.x, floor_at(at), at.y)
+	if id != "cal":
+		extras.append(p)
 	# A flat sprite is edge-on to this sun, so a second card turned to the light throws the shadow
 	var c := MeshInstance3D.new()
 	c.mesh = p.mesh_node.mesh
@@ -242,17 +268,62 @@ func _person(id: String, at: Vector2) -> Actor:
 	return p
 
 
-func _smoke(at: Vector3, size: Vector2, lean: float) -> void:
+## puffs is for an engine: how many a second.
+func _smoke(at: Vector3, size: Vector2, lean: float, puffs := 0.0, tint := Color("edc2ad")) -> void:
 	var m := MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = size
 	m.mesh = q
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	m.material_override = shader("kit/smoke.gdshader")
-	(m.material_override as ShaderMaterial).set_shader_parameter("lean", lean)
+	var s := shader("kit/smoke.gdshader")
+	s.set_shader_parameter("lean", lean)
+	s.set_shader_parameter("puffs", puffs)
+	s.set_shader_parameter("tint", tint)
+	m.material_override = s
 	m.rotation.x = -PITCH
-	m.position = at + m.basis.y * size.y * 0.5
+	m.position = at + m.basis.y * size.y * 0.5 + m.basis.x * size.x * 0.2 * signf(lean)
 	set_root.add_child(m)
+
+
+## A townsperson from folk/ with a routine, see kit/folk.gd.
+func _folk(id: String, at: Vector2, routine: Array) -> Folk:
+	var f := Folk.new(id, home, load(home.path_join("kit/person.gdshader")), load("res://shaders/hd2d_contact_shadow.gdshader"))
+	set_root.add_child(f)
+	f.position = Vector3(at.x, floor_at(at), at.y)
+	f.ground = floor_at
+	f.routine = routine
+	f.tick(0.01)
+	folk.append(f)
+	if not routine.any(func(s: Array) -> bool: return s[0] == "walk"):
+		blocks.append([at.x, at.y, 0.22, 0.16, 0.0])
+	return f
+
+
+func _birds(perches: Array, count: int) -> void:
+	birds = Birds.new(perches, count, load(home.path_join("kit/person.gdshader")))
+	set_root.add_child(birds)
+	wind.bang.connect(func(where: Vector3) -> void: birds.startle(where, 4.0))
+
+
+## Dust in the air over the whole set, or moths round one lamp.
+func _flecks(at: Vector3, count: int, kind := 0) -> void:
+	var m := MultiMesh.new()
+	m.transform_format = MultiMesh.TRANSFORM_3D
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE
+	m.mesh = q
+	m.instance_count = count
+	for i in count:
+		m.set_instance_transform(i, Transform3D.IDENTITY)
+	var n := MultiMeshInstance3D.new()
+	n.multimesh = m
+	n.custom_aabb = AABB(Vector3(-20, -3, -12), Vector3(40, 14, 24))
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var s := shader("kit/flecks.gdshader")
+	s.set_shader_parameter("kind", kind)
+	n.material_override = s
+	n.position = at
+	set_root.add_child(n)
 
 
 func place_camera() -> void:
@@ -299,9 +370,27 @@ func follow(dt: float) -> void:
 
 
 func tick(dt: float) -> void:
-	age += dt
+	wind.step(dt)
+	age = wind.age
+	var power := mains()
+	var now := {"clock": age, "blown": wind.blown, "gusts": wind.gusts, "mains": power, "walker": cal.position if cal else Vector3(0, -99, 0)}
 	for m in surfaces:
-		m.set_shader_parameter("clock", age)
+		for key: String in now:
+			m.set_shader_parameter(key, now[key])
+	for l in lights:
+		l[0].light_energy = l[1] * power
+	for p in extras:
+		p.tick(Vector2.ZERO, dt, false)
+	for f in folk:
+		f.tick(dt)
+	if birds:
+		birds.tick(dt, wind, now.walker)
+	stir(dt)
+
+
+## Anything else of the scene's own that moves.
+func stir(_dt: float) -> void:
+	pass
 
 
 ## Lamp glow and focus happen at window size, over the finished pixels.
@@ -344,7 +433,8 @@ func _run() -> void:
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	look = Vector2(views[0][1], views[0][2])
 	place_camera()
-	tick(3.0)
+	for i in roundi(float(option("at", "3.0")) / DT):
+		tick(DT)
 	if option("shots") != "":
 		await _shots(option("shots"))
 		quit()
@@ -400,8 +490,30 @@ func _step(route: Array) -> void:
 	tick(DT)
 
 
+## Nobody may walk through things. Walks every leg of a routine against the same blocks the player meets.
+func _folk_run() -> int:
+	var bad := 0
+	for f in folk:
+		var from := Vector2(f.position.x, f.position.z)
+		for s: Array in f.routine:
+			if s[0] != "walk":
+				continue
+			var to := Vector2(s[1], s[2])
+			for i in 41:
+				var p := from.lerp(to, i / 40.0)
+				for b in blocks:
+					var d := (p - Vector2(b[0], b[1])).rotated(float(b[4]))
+					if absf(d.x) < float(b[2]) + 0.12 and absf(d.y) < float(b[3]) + 0.10:
+						print("FOLK walks through the block at %.2f, %.2f on the way to %.2f, %.2f" % [b[0], b[1], to.x, to.y])
+						bad = 1
+						break
+			from = to
+	print("FOLK ", folk.size(), " BLOCKED" if bad else " ok")
+	return bad
+
+
 func _dry_run() -> int:
-	var stuck := 0
+	var stuck := _folk_run()
 	for name: String in routes:
 		var route: Array = routes[name][1].duplicate()
 		spot = routes[name][0]
@@ -414,15 +526,28 @@ func _dry_run() -> int:
 
 func _film(out: String, part: int) -> void:
 	DirAccess.make_dir_recursive_absolute(out)
-	var route: Array = routes["film"][1].duplicate()
-	spot = routes["film"][0]
-	follow(0.0)
-	for n in most:
-		_step(route)
-		if n * 4 / most == part and not FileAccess.file_exists(out.path_join("%04d.png" % n)):
-			for i in 2:
-				await process_frame
-			await RenderingServer.frame_post_draw
+	var hold := option("hold")
+	var total := roundi(float(option("secs", "14")) / DT) if hold != "" else most
+	var fresh := true
+	var route: Array = [] if hold != "" else routes["film"][1].duplicate()
+	if hold == "":
+		spot = routes["film"][0]
+		follow(0.0)
+	for v in views:
+		if v[0] == hold:
+			look = Vector2(v[1], v[2])
+			place_camera()
+	for n in total:
+		if hold != "":
+			cal.tick(Vector2.ZERO, DT, false)
+			tick(DT)
+		else:
+			_step(route)
+		if n % int(option("every", "1")) == 0 and n * int(option("of", "4")) / total == part and not FileAccess.file_exists(out.path_join("%04d.png" % n)):
+			# Glow and focus lag the picture by a frame or two, so only the first one has to wait for them
+			for i in (3 if fresh else 1):
+				await RenderingServer.frame_post_draw
+			fresh = false
 			root.get_texture().get_image().save_png(out.path_join("%04d.png" % n))
 	print("FRAMES ", part, " left ", route.size(), " at ", spot)
 
