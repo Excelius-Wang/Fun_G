@@ -1,6 +1,6 @@
 # Oldshore · 《旧岸》中英专名表
 
-**Oldshore《旧岸》** 是游戏名，也是第一块大陆的俗称。游戏名已确认。主线名和车城名见下方的故事与地标。
+**Oldshore《旧岸》** 是游戏名，也是起点大陆（西陆）的俗称。游戏名已确认。主线名和车城名见下方的故事与地标。
 
 [设计纲要](game-design.md) · [王道主线总纲](design/story.md#王道主线总纲) · [世界与多大陆海图](design/world.md) · [世界史背景参考](world-history.md) · [第一文明参考](first-civilization.md)
 
@@ -60,10 +60,9 @@
 | English | 简体中文 | English | 简体中文 |
 | --- | --- | --- | --- |
 | Greystone Garage | 灰石修理铺 | Last Bus Noodles | 末班车面摊 |
-| Water Station | 配水站 | Twin Swallows Garage | 双燕修理铺 |
+| Water Station | 配水站 | Saltworks | 制盐工坊 |
 | Westgate Inn | 西口客栈 | South Clinic | 南街诊所 |
-| Auto Salvage | 拆车行 | East Freight | 东货栈 |
-| Old Mail Post | 旧邮站 | Saltworks | 制盐工坊 |
+| Auto Salvage | 拆车行 | Old Mail Post | 旧邮站 |
 | South Street | 南街 | Salt Lane | 盐工巷 |
 | West Junction | 西街口 | East Junction | 东街口 |
 | Depot Road | 货站路 | Old Toll Plaza | 旧收费广场 |
@@ -73,7 +72,7 @@
 
 | English | 简体中文 | 用途 |
 | --- | --- | --- |
-| Two Bowls | 两只碗 | 灰石镇 v0.6 开篇可玩短篇 |
+| Two Bowls | 两只碗 | 灰石镇开篇可玩短篇 |
 | Oldshore Journal | 旧岸手记 | 旅途手记 |
 
 ## History · 历史称谓
@@ -90,6 +89,7 @@
 
 以下专名属于 2026-12-20 前已废弃的《追山》《万家灯火》与旧修理工出身草稿，仅留作检索历史提交与旧截图时核对，新对白与新设定不得复用其旧关系：
 - 人物：`Owen Mercer`（欧文·默瑟，原设定卡尔哥哥）、`Gideon Vale`（吉迪恩·维尔，筑路者）、`Amos Reed`（阿莫斯·里德，老猎人）。
+- 地点：`Twin Swallows Garage`（双燕修理铺，旧修理工兄弟的铺子）、`East Freight`（东货栈，原址现为老灯塔看守人废屋）。
 - 故事与旧构想：`Chasing the Mountain`《追山》、`A Thousand Lights`《万家灯火》、`White Mountain`（白山）、`Mountain Mover`（移山号）、`The Inland Sea Project`（内海复航计划）、`Hitchhiker`（搭车客／母兽）。
 
 **使用约定。** 角色首见可列全名，日常相处优先用名字、称谓或绰号。先查本表再新增同名人物或地点。正式对白与路牌仍由[翻译目录](../desktop/godot/i18n/)提供。已有翻译键、地图和存档标识不随显示名称改动。旧截图与早期独立样片保留原貌。

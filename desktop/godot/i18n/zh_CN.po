@@ -529,7 +529,7 @@ msgid "place.tarped_halftrack"
 msgstr "帆布下的铁壳轮廓"
 
 msgid "notice.tarped_halftrack"
-msgstr "老麦克在侧院帆布下偷偷翻修了十年的重型工程半履带车。前轮加后履带，上面似乎盖着防卫炮塔。"
+msgstr "刚捏住一个布角，院子那头就传来麦克师傅的咳嗽声。"
 
 msgid "place.bounty_board"
 msgstr "赏金公告栏"

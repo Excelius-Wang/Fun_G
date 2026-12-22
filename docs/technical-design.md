@@ -2,14 +2,14 @@
 
 [开发路线](roadmap.md) · [运行与复现](../desktop/README.md#复现) · [HD-2D 美术规范](art-bible.md)
 
-## v0.6 目前怎么运行
+## 现在怎么运行
 
 [项目配置](../desktop/godot/project.godot)使用 Godot 4.8，GDScript，Mobile 渲染器，Mac 使用 Metal。这里的 Mobile 是渲染器名称。开发与无头自测在 Linux 开发机完成，3D 资产模型在独立任务机上运行，图形验证与试玩在 Mac 实机完成，发行优先兼顾 Windows PC。当前为本地单机。
 
 | 职责 | 代码入口 | 已有边界 |
 | --- | --- | --- |
 | 运行与输入 | [yard.tscn](../desktop/godot/yard.tscn)、[yard.gd](../desktop/godot/yard.gd) | 连接键盘、菜单、对话、手记、行囊/货舱面板（`B` 键）、出入口切换、人车与画面。测试时切换到专用存档目录或关闭保存。 |
-| 地图契约与人车 | [world_map.gd](../desktop/godot/world/world_map.gd)、[travel.gd](../desktop/godot/actors/travel.gd)、[streets.gd](../desktop/godot/world/streets.gd) | `WorldMap` 统一登记 `greystone`、`garage_room`、`west_depot` 的边界、障碍、水洼、出入口（区分徒步门户与车辆门户）与容器。`Travel` 分开记录 `person_map` 与 `car_map`，徒步进室内时车留原处。 |
+| 地图契约与人车 | [world_map.gd](../desktop/godot/world/world_map.gd)、[travel.gd](../desktop/godot/actors/travel.gd)、[streets.gd](../desktop/godot/world/streets.gd) | `WorldMap` 统一登记 `greystone`、`garage_room`、`bunkhouse`、`keeper_ruin`、`west_depot` 的边界、障碍、水洼、出入口（区分徒步门户与车辆门户）与容器。`Travel` 分开记录 `person_map` 与 `car_map`，徒步进室内时车留原处。 |
 | 委托与货舱 | [pump_order.gd](../desktop/godot/gameplay/pump_order.gd)、[cargo_ledger.gd](../desktop/godot/gameplay/cargo_ledger.gd) | `PumpOrder` 保存委托进度；`CargoLedger` 统一管理容器、随身背包与车厢货舱的原子转运（容量为试验输入，任务道具零占格零负重，失败原子回滚、总量守恒）。 |
 | 世界与场景工厂 | [stage.gd](../desktop/godot/world/stage.gd)、[locals.gd](../desktop/godot/world/locals.gd)、[world/kit/](../desktop/godot/world/kit/architecture_kit.gd)、[world/maps/](../desktop/godot/world/maps/west_depot_stage.gd) | 正交 38° 镜头、像素人物与多地图根节点切换；新空间统一使用[场景工厂 v1.0](art/scene-workflow.md)参数化套件与 2.5D 英雄道具卡，实景拾取物显隐随 `CargoLedger` 同步。 |
 | 界面与语言 | [fieldbook.gd](../desktop/godot/interface/fieldbook.gd)、[翻译目录](../desktop/godot/i18n/) | 文本键、占位符、选项动作、货舱转运提示与任务标识分开。中文与英文可随时切换。偏好独立保存在设置中。 |
@@ -17,21 +17,21 @@
 
 **一个例子。** 玩家选送面时，对话界面把动作交给委托规则。规则根据当前进度决定是否接受，镇民和手记读取进度更新表现，存档写入任务标识。读回后可以重新生成灯、碗和饭盒。无需保存对话控件、当前动画帧或显示语言。
 
-**当前限制。** `Travel` 直接引用灰石镇的道路、边界与障碍，存档也用这组几何校验落点。只在界面里加一个地图名会导致异地坐标被拒绝或被当成镇内位置。镇内的饭盒是剧情表现，尚无通用背包、容器、货舱、跨图或战斗数据。
+**当前限制。** 地图清单写在 `WorldMap` 里，新增地图要同时登记边界、障碍、出入口和容器。带回电机后还不能交付，委托到交还拓印为止。汉克、薇拉等新街坊只是立牌，不能对话。游戏里还没有战斗代码。
 
-## 当前先验证灰石镇整景
+## 画面改动怎样接入
 
-保留 v0.6 作对照。试作沿用现有道路、碰撞、存档与镜头方向，把绘制改动同玩法变化分开。按[统一路线](art-bible.md#建议的试玩检查项)记录整段移动、实际操作、性能和用户判断。未验收的独立样片不接入正式包。
+试作沿用现有道路、碰撞、存档与镜头方向，把绘制改动同玩法变化分开。按[统一路线](art-bible.md#建议的试玩检查项)记录整段移动、实际操作、性能和用户判断。未验收的独立样片不接入正式包。
 
 | 主工程现状 | 接入画面前核对什么 |
 | --- | --- |
-| [世界视口](../desktop/godot/yard.gd)为 960 × 540 或 640 × 360。窗口另行缩放。 | 分别记录源图、世界视口、窗口和投影尺寸。保留原型两档，较高精度仅作受控对照。 |
+| [世界视口](../desktop/godot/yard.gd)为 2560 × 1440，低档 1280 × 720。窗口另行缩放。 | 分别记录源图、世界视口、窗口和投影尺寸。两档都要在 Mac 实机测帧。 |
 | [探索人物](../desktop/godot/actors/traveller.gd)使用朝向相机的平面、最近邻采样，关闭常规受光，左右翻转。 | [人物](art/characters.md)的左右标志、[道具受光](art/lighting.md)和[动作](art/animation.md)要在正式镜头复查。单向独立回放不能证明任意方向可控。 |
 | [场景](../desktop/godot/world/stage.gd)跟随连续模拟位置，镜头对齐投影像素。 | 分别查人车锚点、接触影、轮迹、遮挡和实际通行。对齐画面时保留连续的模拟坐标，不凭画稿改碰撞。 |
 
-## 画面验证后的物品原型
+## 物品与往返的规则依据
 
-目标是[从柜子搬到车上再回来](roadmap.md#画面验证后建议先做的第一步)。以下是实现建议，代码尚未接入。第一件物品先在无窗口检查中完成整个转移，再接画面。
+目标是[从柜子搬到车上再回来](roadmap.md#画面验证后建议先做的第一步)。v0.7 已按下表接入 `CargoLedger`、`WorldMap` 与 SaveStore v2，由 [v07_checks.gd](../desktop/tools/v07_checks.gd) 检查。以后新增物品和地图时继续对照。
 
 | 遇到的风险 | 建议做法 | 必须能重现的情况 |
 | --- | --- | --- |

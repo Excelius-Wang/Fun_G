@@ -526,10 +526,10 @@ msgid "place.keeper_ruin"
 msgstr "Old Keeper's Ruin"
 
 msgid "place.tarped_halftrack"
-msgstr "Tarped Armored Silhouette"
+msgstr "Something Under the Tarp"
 
 msgid "notice.tarped_halftrack"
-msgstr "Mack's ten-year secret under olive canvas: a heavy Second-Civilization armored half-track with front wheels and rear crawlers."
+msgstr "You've barely pinched a corner of the canvas when Mack coughs from across the yard."
 
 msgid "place.bounty_board"
 msgstr "Bounty Noticeboard"

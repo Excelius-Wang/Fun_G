@@ -1,6 +1,8 @@
 # Oldshore《旧岸》HD-2D 制作中哪些成果值得复用
 
-**研究提案，已做局部试验。** 对照[现行美术规范](../art-bible.md)与[工程现状](../technical-design.md)。已在独立的 Last Bus Noodles 末班车面摊样片中试用 Kenney 图块、Pixelorama 分层导出及两段开源着色器。[看街景对照](../../desktop/previews/reuse-street/index.html)或[查制作记录与来源](../../desktop/studies/reuse-street/README.md)。随后另做了 [LPC 角色同帧对照](../../desktop/previews/cast-call/index.html)。主角定稿、跨地点复用和节省工时仍待验证。
+> **历史记录，不作为现行依据。** 现行文档见[归档说明](README.md)。
+
+**研究提案，已做局部试验。** 对照[现行美术规范](../art-bible.md)与[工程现状](../technical-design.md)。已在独立的 Last Bus Noodles 末班车面摊样片中试用 Kenney 图块、Pixelorama 分层导出及两段开源着色器。看街景对照（文件已不在库中）或[查制作记录与来源](../../desktop/studies/reuse-street/README.md)。随后另做了 LPC 角色同帧对照（文件已不在库中）。主角定稿、跨地点复用和节省工时仍待验证。
 
 [二维角色素材候选](character-sources.md)另列 LPC 试镜后筛选的免费与付费素材、作者动图、改造范围和购买建议。
 
@@ -10,7 +12,7 @@
 
 - **已有复用。** [离屏测试引擎](../../desktop/studies/greystone-dusk/engine/build.sh)基于 Godot 上游源码打补丁。早期还在[已结束的三维路线](art-history.md#已结束的三维试验)中使用过现成的人体与动作。两类经验都值得保留，不重启建模。
 - **最值得改变的环节。** [桌面原型资源说明](../../desktop/README.md#资源及边界)列明街景、人物、车辆、地表及材质主要由项目代码构建。[人物稿](../../desktop/godot/actors/scavenger.gd)用脚本生成姿势，[路面](../../desktop/godot/shaders/basin.gdshader#L22-L60)在同一段逻辑里处理街道位置、磨损、标线与砂石。这样易于复现，但改一块补丁的形状或一条衣褶也常要改代码。建议让可编辑的画稿和分层图块承担造型，让代码控制状态、接触、遮挡和光照。
-- **已做好的部分继续用。** [人车移动、道路与存档](../technical-design.md#v06-目前怎么运行)互有依赖。整套换成另一个 RPG 模板，要重新验证车宽、过弯、上下车与回档位置。先保留这些行为，单独换一个视觉部件，便于判断收益。
+- **已做好的部分继续用。** [人车移动、道路与存档](../technical-design.md#现在怎么运行)互有依赖。整套换成另一个 RPG 模板，要重新验证车宽、过弯、上下车与回档位置。先保留这些行为，单独换一个视觉部件，便于判断收益。
 
 ## 能直接改什么
 
@@ -26,7 +28,7 @@
 
 ## 两个能直接读源码的 Godot 项目
 
-对照 [Godot 4.8 Mobile 的现状](../technical-design.md#当前先验证灰石镇整景)。以下是逐文件阅读后的判断。尚未在本机载入上游工程或验证性能。
+对照 [Godot 4.8 Mobile 的现状](../technical-design.md#画面改动怎样接入)。以下是逐文件阅读后的判断。尚未在本机载入上游工程或验证性能。
 
 ### 第一优先，试一段可以手工控制分布的路面
 

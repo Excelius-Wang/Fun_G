@@ -4,11 +4,11 @@
 
 | 想读什么 | 从这里开始 |
 | --- | --- |
-| 创作愿景与故事主题 | [创作宣言](game-design.md#创作宣言) · [故事主题](game-design.md#故事主题) · [主题推演参考](story-theme.md) |
+| 创作愿景与故事主题 | [创作宣言](game-design.md#创作宣言) · [故事主题](game-design.md#故事主题) · [主题推演参考](archives/story-theme.md) |
 | 现行王道主线与三代文明史（方案 H1） | [王道主线总纲](design/story.md#王道主线总纲) · [世界与多大陆海图](design/world.md) |
 | 多大陆地图（方案 M1 · 布局 A） | [带标注概念海图](world-map-labeled.png) · [无字原图](world-map-concept.png) · [矢量海图](world-map.svg) |
-| 背景补充参考（不覆盖新总纲） | [第一文明背景参考](first-civilization.md) · [世界史背景参考](world-history.md) · [怪物与对手参考](monsters-and-adversaries.md) · [作品研究笔记](main-story-references.md) |
-| 现在进游戏能看到的文字（v0.6） | [简体中文](../desktop/godot/i18n/zh_CN.po) · [英文](../desktop/godot/i18n/en.po) · [对话分支](../desktop/godot/gameplay/pump_order.gd) · [中英专名表](names.md) |
+| 背景补充参考（不覆盖新总纲） | [第一文明背景参考](first-civilization.md) · [世界史背景参考](world-history.md) · [怪物与对手参考](monsters-and-adversaries.md) · [作品研究笔记](studies/main-story-references.md) |
+| 现在进游戏能看到的文字 | [简体中文](../desktop/godot/i18n/zh_CN.po) · [英文](../desktop/godot/i18n/en.po) · [对话分支](../desktop/godot/gameplay/pump_order.gd) · [中英专名表](names.md) |
 
 ## 现行世界观与主线速览（2026-12-20 确认）
 
@@ -18,7 +18,7 @@
 
 > 2026-12-20 前已废弃的旧主线稿（《追山 · 万家灯火》、吉迪恩与老猎人、《铁棺里的人》、方案 E 及旧修理工兄弟故事）已从活跃文档库中清除，仅保留在 Git 历史提交中供追溯。
 
-## v0.6 可玩短篇 Two Bowls《两只碗》文案检索
+## 可玩短篇 Two Bowls《两只碗》文案检索
 
 在中英文翻译文件里搜同一个 `msgid`，紧随其后的 `msgstr` 就是实机显示文字。键沿用早期标识，按下表即可定位对应人物与界面：
 
