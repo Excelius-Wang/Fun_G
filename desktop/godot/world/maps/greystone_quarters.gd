@@ -40,9 +40,25 @@ static func build(greystone_root: Node3D, built: Node3D) -> Dictionary:
 	# Clock Tower salvaged wind-vane turbine (animated rotor returned for Stage.sync)
 	var turbine := _build_clock_tower_turbine(built, preset)
 
+	# Scene Factory v1.2 (Stage 2): Mount all 6 40 art px/m AI-to-pixel weathered facade skins
+	# directly onto their 3D structural wall shells inside `built` (inherits elevation scale & sight cutaway!)
+	PropKit.place_facade_skin(built, "BunkhouseFacadeSkin", "facade_greystone_bunkhouse", Vector3(33.1, 2.72, 14.74), Vector2(7.80, 4.95), 0.56)
+	PropKit.place_facade_skin(built, "ClinicFacadeSkin", "facade_greystone_clinic", Vector3(-15.3, 1.515, 15.76), Vector2(11.17, 3.03), 0.54)
+	PropKit.place_facade_skin(built, "MailFacadeSkin", "facade_greystone_mail", Vector3(17.6, 1.48, 15.77), Vector2(8.65, 2.96), 0.54)
+	PropKit.place_facade_skin(built, "WestgateFacadeSkin", "facade_greystone_westgate", Vector3(-34.0, 1.75, -0.49), Vector2(10.40, 3.50), 0.54)
+	PropKit.place_facade_skin(built, "SalvageFacadeSkin", "facade_greystone_salvage", Vector3(-16.85, 1.53, -0.99), Vector2(9.15, 3.06), 0.54)
+	PropKit.place_facade_skin(built, "SaltLaneFacadeSkin", "facade_greystone_salt_lane", Vector3(1.9, 1.56, 15.88), Vector2(11.83, 3.12), 0.54)
+
+	# Scene Factory v1.2 (Stage 2): Mount 52 art px/m hero courtyard props (Bounty Board & Hand-Pump Well)
+	var props := Node3D.new()
+	props.name = "GreystoneV3Props"
+	greystone_root.add_child(props)
+	PropKit.place_prop(props, "MailBountyBoard", "prop_bounty_board", Vector3(13.85, 0.02, 16.28), Vector2(1.86, 1.88), true, true)
+	PropKit.place_prop(props, "BunkhouseHandPumpWell", "prop_hand_pump_well", Vector3(30.25, 0.02, 16.52), Vector2(1.42, 1.40), true, true)
+
 	# Localized weathered signs for the new quarters (i18n-driven, zero garbled AI text)
 	ArchKit.weathered_sign(
-		greystone_root, preset, Vector3(33.1, 3.85, 14.95), 3.1, 0.72, "place.bunkhouse", "enamel", 0.0
+		greystone_root, preset, Vector3(33.1, 3.08, 14.92), 3.1, 0.68, "place.bunkhouse", "enamel", 0.0
 	)
 	ArchKit.weathered_sign(
 		greystone_root, preset, Vector3(34.0, 2.75, -0.42), 2.8, 0.62, "place.keeper_ruin", "timber", 0.0
@@ -66,11 +82,12 @@ static func build(greystone_root: Node3D, built: Node3D) -> Dictionary:
 	preset.add_warm_light(greystone_root, "ClinicDoorLight", Vector3(-15.3, 2.15, 16.7), Color("ffe4be"), 1.35, 5.4, 1.50)
 	preset.add_warm_light(greystone_root, "MailPostLight", Vector3(17.6, 2.15, 16.7), Color("ffd08c"), 1.35, 5.5, 1.48)
 
-	# Ambient villagers & Rusty the grey wasteland dog are reserved for Stage 2's 2K HD-2D pixel sprite pack
-	# (Character Factory v2.2 / Route B) so every human and animal matches Cal/Mina's pixel visual lock!
+	# 2K HD-2D Pixel Villagers + Rusty the Grey Wasteland Dog (Route-B normal-mapped pixel sprites!)
+	var ambient := _build_pixel_villagers(greystone_root)
+
 	return {
 		"turbine": turbine,
-		"ambient": [],
+		"ambient": ambient,
 	}
 
 
@@ -145,17 +162,14 @@ static func _build_tarped_halftrack_yard(g: Parts, preset: Preset) -> void:
 
 
 static func _build_west_salvage_and_inn(g: Parts, preset: Preset) -> void:
-	# 1. Westgate Inn & Taproom ground-floor highway tavern porch + dusty parked buggy (x = -34)
+	# 1. Westgate Inn & Taproom ground-floor highway tavern porch (raised cleanly to frame warm saloon windows & Hank!)
 	g.chamfer_box(-34.0, 0.14, 0.36, 9.8, 0.28, 1.62, Parts.coat(preset.dark_wood, Finish.TIMBER), 0.025)
-	g.chamfer_box(-34.0, 2.48, 0.36, 9.9, 0.14, 1.65, Parts.coat(preset.timber, Finish.TIMBER), 0.02, Basis(Vector3.RIGHT, 0.14))
+	g.chamfer_box(-34.0, 3.22, 0.36, 9.9, 0.14, 1.55, Parts.coat(preset.timber, Finish.TIMBER), 0.02, Basis(Vector3.RIGHT, 0.12))
 	for px: float in [-38.5, -35.6, -32.4, -29.5]:
-		g.box(px, 1.32, 1.05, 0.14, 2.28, 0.14, Parts.coat(preset.dark_wood, Finish.TIMBER))
+		g.box(px, 1.68, 1.05, 0.14, 2.96, 0.14, Parts.coat(preset.dark_wood, Finish.TIMBER))
 	# Old license plates nailed across the tavern porch fascia
 	for i in 7:
-		g.box(-37.2 + i * 1.06, 2.38, 1.18, 0.44, 0.22, 0.03, [preset.oxide, preset.teal_paint, preset.faded_cream, preset.steel][i % 4])
-	# Warm tavern windows + upstairs boarding curtain windows
-	for wx: float in [-36.6, -31.8]:
-		ArchKit.recessed_opening(g, preset, wx, 1.02, -0.52, 1.75, 1.05, 0.24, true, false)
+		g.box(-37.2 + i * 1.06, 3.12, 1.15, 0.44, 0.22, 0.03, [preset.oxide, preset.teal_paint, preset.faded_cream, preset.steel][i % 4])
 
 	# 2. Auto Salvage fenced tow-crane & scrap yard on West Lot (Rect2(-38, 9, 8.7, 5.78))
 	var x0 := -37.8
@@ -215,29 +229,10 @@ static func _build_water_tanker_bay(g: Parts, preset: Preset) -> void:
 
 
 static func _build_clinic_mail_and_salt_lane(g: Parts, preset: Preset) -> void:
-	# 1. South Clinic (x = -15.3, z = 15.72): faded red-cross plaque, clean entry mat, white drying gauze
-	g.chamfer_box(-17.8, 2.38, 15.86, 1.32, 0.92, 0.08, Parts.coat("d8ccb6", Finish.STONE), 0.02)
-	g.box(-17.8, 2.38, 15.92, 0.58, 0.18, 0.03, "a83e32")
-	g.box(-17.8, 2.38, 15.92, 0.18, 0.58, 0.03, "a83e32")
-	# Crisp white washed gauze drying along clinic window line ("clean inside, weathered outside")
-	g.beam(Vector3(-19.5, 1.62, 16.02), Vector3(-16.2, 1.58, 16.02), 0.02, preset.iron)
-	for i in 4:
-		g.box(-18.9 + i * 0.72, 1.34, 16.04, 0.42, 0.50, 0.02, "e6dfd1", Basis(Vector3.BACK, (i % 2 - 0.5) * 0.06))
-	g.chamfer_box(-10.9, 0.05, 16.15, 1.45, 0.10, 0.65, Parts.coat("c7ba9f", Finish.STONE), 0.015)
+	# 1. South Clinic (x = -15.3, z = 15.72): clean stone entry threshold (facade_greystone_clinic carries red cross, gauze & frosted windows!)
+	g.chamfer_box(-11.2, 0.05, 16.12, 1.55, 0.10, 0.65, Parts.coat("c7ba9f", Finish.STONE), 0.015)
 
-	# 2. Old Mail Post & Supply (x = 17.6, z = 15.73): exterior wooden Bounty Noticeboard + old brass postbox
-	var bx := 13.65
-	var bz := 16.22
-	for px: float in [bx - 0.76, bx + 0.76]:
-		g.box(px, 1.08, bz, 0.11, 2.16, 0.11, Parts.coat(preset.dark_wood, Finish.TIMBER))
-	g.chamfer_box(bx, 1.48, bz, 1.68, 1.06, 0.09, Parts.coat(preset.timber, Finish.TIMBER), 0.02)
-	g.chamfer_box(bx, 2.12, bz + 0.06, 1.88, 0.12, 0.48, Parts.coat(preset.oxide, Finish.IRON), 0.02, Basis(Vector3.RIGHT, 0.25))
-	# Pinned wanted bounty posters & missing-person notices
-	for i in 5:
-		var px := bx - 0.56 + (i % 3) * 0.52
-		var py := 1.68 if i < 3 else 1.24
-		g.box(px, py, bz + 0.06, 0.34, 0.38, 0.015, ["e8d4ad", "d9b482", "e2c99e", "d49b6c", "e5d8bc"][i], Basis(Vector3.BACK, (i - 2) * 0.04))
-	# Old weathered brass pillar postbox right beside Martha's doorway
+	# 2. Old Mail Post & Supply (x = 17.6, z = 15.73): old weathered brass pillar postbox (Bounty Noticeboard uses 52 px/m Route-B prop_bounty_board!)
 	g.tube(15.35, 0.62, 16.18, 0.24, 1.24, Parts.coat("b58241", Finish.IRON), Vector3.UP, 10)
 	g.tube(15.35, 1.26, 16.18, 0.28, 0.12, preset.oxide, Vector3.UP, 10)
 	g.box(15.35, 1.02, 16.41, 0.22, 0.06, 0.04, preset.iron)
@@ -288,36 +283,17 @@ static func _build_bunkhouse_and_courtyard(g: Parts, preset: Preset) -> void:
 	# Open wooden front doorway + sturdy stone threshold (honest visual contract for enterable door!)
 	g.box(cx, 1.18, front_z + 0.04, 1.56, 2.24, 0.10, "261d1c")
 	g.chamfer_box(cx, 2.36, front_z + 0.12, 1.92, 0.18, 0.32, Parts.coat(preset.shale, Finish.STONE), 0.02)
-	# Swung-open heavy timber door panel resting ajar beside doorway
-	g.chamfer_box(cx + 0.98, 1.16, front_z + 0.36, 0.14, 2.18, 0.84, Parts.coat(preset.timber, Finish.TIMBER), 0.02, Basis(Vector3.UP, -0.45))
+	# Swung-open heavy timber door panel resting ajar beside doorway (facade_greystone_bunkhouse cutout reveals dark interior behind!)
+	g.chamfer_box(cx + 0.96, 1.16, front_z + 0.36, 0.14, 2.18, 0.84, Parts.coat(preset.timber, Finish.TIMBER), 0.02, Basis(Vector3.UP, -0.45))
 	g.chamfer_box(cx, 0.08, front_z + 0.42, 1.85, 0.14, 0.76, Parts.coat("ba986c", Finish.STONE), 0.02)
-
-	# Ground-floor & second-floor warm windows flanked by heavy rusted IRON STORM SHUTTERS!
-	for row_y: float in [0.98, 3.32]:
-		for wx: float in [cx - 2.35, cx + 2.35]:
-			ArchKit.recessed_opening(g, preset, wx, row_y, front_z, 1.32, 1.02, 0.24, true, false)
-			# Iron storm shutters hinged open on left/right of each window
-			for side: float in [-1.0, 1.0]:
-				g.chamfer_box(wx + side * 0.86, row_y + 0.51, front_z + 0.12, 0.38, 1.04, 0.06, Parts.coat("56666b", Finish.IRON), 0.015)
-				g.box(wx + side * 0.86, row_y + 0.51, front_z + 0.16, 0.34, 0.07, 0.02, preset.oxide)
 
 	# Exterior rusted steel side stairs climbing to 2nd floor on the east side
 	for st in 8:
 		g.box(cx + w * 0.5 + 0.38, 0.35 + st * 0.32, front_z - 0.4 - st * 0.36, 0.72, 0.08, 0.32, preset.iron)
 	g.beam(Vector3(cx + w * 0.5 + 0.74, 0.5, front_z - 0.3), Vector3(cx + w * 0.5 + 0.74, 3.0, front_z - 3.0), 0.05, preset.oxide)
 
-	# Communal Courtyard right outside Bunkhouse (z = 15.6..17.8, clear of doorway x = 33.1 and South Road z = 20!)
-	# 1. Shared iron hand-pump water well + stone splash basin + tin washbasins (west courtyard)
-	var well_x := 30.35
-	var well_z := 16.45
-	g.chamfer_box(well_x, 0.09, well_z, 1.38, 0.18, 1.18, Parts.coat(preset.concrete, Finish.STONE), 0.02)
-	g.box(well_x, 0.185, well_z, 1.06, 0.03, 0.88, "4a6973")
-	g.tube(well_x, 0.58, well_z - 0.18, 0.11, 0.88, Parts.coat(preset.iron, Finish.IRON), Vector3.UP, 8)
-	g.beam(Vector3(well_x, 0.88, well_z - 0.18), Vector3(well_x + 0.46, 1.04, well_z - 0.18), 0.04, preset.oxide)
-	g.tube(well_x + 0.58, 0.24, well_z + 0.24, 0.28, 0.22, Parts.coat(preset.steel, Finish.IRON), Vector3.UP, 10)
-	g.tube(well_x + 0.22, 0.22, well_z + 0.48, 0.24, 0.18, Parts.coat("7c888c", Finish.IRON), Vector3.UP, 10)
-
-	# 2. Elders' weathered wooden bench + warm glowing charcoal brazier (east courtyard)
+	# Communal Courtyard right outside Bunkhouse (Hand-Pump Well uses 52 px/m Route-B prop_hand_pump_well!)
+	# 1. Elders' weathered wooden bench + warm glowing charcoal brazier (east courtyard)
 	g.chamfer_box(35.4, 0.46, 15.85, 1.72, 0.10, 0.48, Parts.coat(preset.timber, Finish.TIMBER), 0.02)
 	g.chamfer_box(35.4, 0.78, 15.65, 1.72, 0.34, 0.08, Parts.coat(preset.dark_wood, Finish.TIMBER), 0.015)
 	for lx: float in [34.68, 36.12]:
@@ -399,6 +375,42 @@ static func _build_clock_tower_turbine(built: Node3D, preset: Preset) -> Node3D:
 	return rotor
 
 
-static func tick_ambient(_entries: Array, turbine: Node3D, elapsed: float) -> void:
+static func _build_pixel_villagers(parent: Node3D) -> Array[Dictionary]:
+	# 2K HD-2D Route-B normal-mapped pixel villagers + Rusty the grey wasteland dog!
+	# Exact human scale matching Cal/Mina/Mack/Nora/Finn (~4.6 head ratio, zero white halo, soft shadows).
+	var cast_root := Node3D.new()
+	cast_root.name = "GreystonePixelCast"
+	parent.add_child(cast_root)
+	var specs := [
+		# [title, prefix, pos, size_m, phase, is_dog]
+		["NpcHank", "npc_hank", Vector3(-33.35, 0.26, 0.92), Vector2(0.81, 1.84), 0.2, false],
+		["NpcGarrick", "npc_garrick", Vector3(-15.85, 0.02, 0.24), Vector2(1.17, 1.90), 1.1, false],
+		["NpcDrVera", "npc_vera", Vector3(-12.55, 0.02, 16.45), Vector2(0.72, 1.78), 0.7, false],
+		["NpcGrandmaMartha", "npc_martha", Vector3(16.35, 0.02, 17.05), Vector2(0.63, 1.68), 1.5, false],
+		["NpcOldBurt", "npc_burt", Vector3(3.35, 0.02, 16.52), Vector2(0.93, 1.82), 2.4, false],
+		["NpcClara", "npc_clara", Vector3(31.42, 0.02, 16.56), Vector2(0.83, 1.76), 0.4, false],
+		["NpcToby", "npc_toby", Vector3(34.72, 0.02, 17.24), Vector2(0.80, 1.22), 1.9, false],
+		["NpcRustyDog", "npc_rusty", Vector3(33.82, 0.02, 17.34), Vector2(0.81, 0.86), 0.8, true],
+	]
+	var entries: Array[Dictionary] = []
+	for s in specs:
+		var node := PropKit.place_prop(cast_root, String(s[0]), String(s[1]), s[2], s[3], true, true)
+		entries.append({
+			"node": node,
+			"base_y": (s[2] as Vector3).y,
+			"phase": float(s[4]),
+			"dog": bool(s[5]),
+		})
+	return entries
+
+
+static func tick_ambient(entries: Array, turbine: Node3D, elapsed: float) -> void:
 	if turbine != null:
 		turbine.rotation.z = -elapsed * 1.45
+	for entry in entries:
+		var n: Node3D = entry.node
+		var ph: float = float(entry.phase)
+		if bool(entry.dog):
+			n.position.y = float(entry.base_y) + absf(sin(elapsed * 4.4 + ph)) * 0.032
+		else:
+			n.position.y = float(entry.base_y) + sin(elapsed * 2.1 + ph) * 0.010

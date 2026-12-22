@@ -169,5 +169,11 @@ func _run():
 	yard.stage.cam.size = 26.5
 	await _capture("12_west_inn_and_salvage.png", 4)
 
+	yard.sim.person = Vector2(-14.2, 17.5)
+	yard.stage.reset(yard.sim)
+	yard.stage.view = Vector2(-14.5, 14.8)
+	yard.stage.cam.size = 23.5
+	await _capture("13_south_clinic_and_vera.png", 4)
+
 	print("V07 VISUAL TOUR PASS")
 	quit(0)

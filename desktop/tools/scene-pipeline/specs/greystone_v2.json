@@ -1,0 +1,153 @@
+{
+  "_comment": "Production Scene Factory v1.2 manifest for Greystone Stage 2 (6 architectural facade skins + 8 HD-2D pixel residents/Rusty dog + 2 courtyard hero props). Run with OLDSHORE_RAW_ART_DIR pointing to your local ignored raw concept folder.",
+  "assets": [
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/facade_bunkhouse.jpg",
+      "out_prefix": "desktop/godot/assets/world/facade_greystone_bunkhouse",
+      "mode": "facade_skin",
+      "crop_box": [0.0, 0.0, 1.0, 1.0],
+      "width": 312,
+      "height": 198,
+      "colors": 24,
+      "max_sat": 0.54,
+      "cutouts": [
+        [0.425, 0.615, 0.575, 1.0, 48]
+      ]
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/facade_clinic.jpg",
+      "out_prefix": "desktop/godot/assets/world/facade_greystone_clinic",
+      "mode": "facade_skin",
+      "crop_box": [0.0, 0.12, 1.0, 1.0],
+      "width": 446,
+      "height": 122,
+      "colors": 24,
+      "max_sat": 0.54,
+      "cutouts": []
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/facade_mail.jpg",
+      "out_prefix": "desktop/godot/assets/world/facade_greystone_mail",
+      "mode": "facade_skin",
+      "crop_box": [0.0, 0.08, 1.0, 1.0],
+      "width": 346,
+      "height": 118,
+      "colors": 24,
+      "max_sat": 0.54,
+      "cutouts": []
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/facade_westgate.jpg",
+      "out_prefix": "desktop/godot/assets/world/facade_greystone_westgate",
+      "mode": "facade_skin",
+      "crop_box": [0.0, 0.10, 1.0, 1.0],
+      "width": 416,
+      "height": 140,
+      "colors": 24,
+      "max_sat": 0.54,
+      "cutouts": []
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/facade_salvage.jpg",
+      "out_prefix": "desktop/godot/assets/world/facade_greystone_salvage",
+      "mode": "facade_skin",
+      "crop_box": [0.0, 0.08, 1.0, 1.0],
+      "width": 366,
+      "height": 122,
+      "colors": 24,
+      "max_sat": 0.54,
+      "cutouts": []
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/facade_salt_lane.jpg",
+      "out_prefix": "desktop/godot/assets/world/facade_greystone_salt_lane",
+      "mode": "facade_skin",
+      "crop_box": [0.0, 0.48, 1.0, 1.0],
+      "width": 474,
+      "height": 125,
+      "colors": 24,
+      "max_sat": 0.54,
+      "cutouts": []
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/npc_martha.jpg",
+      "out_prefix": "desktop/godot/assets/world/npc_martha",
+      "mode": "prop",
+      "width": 44,
+      "colors": 24,
+      "erode": 3
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/npc_vera.jpg",
+      "out_prefix": "desktop/godot/assets/world/npc_vera",
+      "mode": "prop",
+      "width": 52,
+      "colors": 24,
+      "erode": 3
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/npc_hank.jpg",
+      "out_prefix": "desktop/godot/assets/world/npc_hank",
+      "mode": "prop",
+      "width": 48,
+      "colors": 24,
+      "erode": 3
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/npc_garrick.jpg",
+      "out_prefix": "desktop/godot/assets/world/npc_garrick",
+      "mode": "prop",
+      "width": 72,
+      "colors": 24,
+      "erode": 3
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/npc_burt.jpg",
+      "out_prefix": "desktop/godot/assets/world/npc_burt",
+      "mode": "prop",
+      "width": 62,
+      "colors": 24,
+      "erode": 3
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/npc_clara.jpg",
+      "out_prefix": "desktop/godot/assets/world/npc_clara",
+      "mode": "prop",
+      "width": 56,
+      "colors": 24,
+      "erode": 3
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/npc_toby.jpg",
+      "out_prefix": "desktop/godot/assets/world/npc_toby",
+      "mode": "prop",
+      "width": 50,
+      "colors": 24,
+      "erode": 3
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/npc_rusty.jpg",
+      "out_prefix": "desktop/godot/assets/world/npc_rusty",
+      "mode": "prop",
+      "width": 52,
+      "colors": 22,
+      "erode": 3
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/prop_bounty_board.jpg",
+      "out_prefix": "desktop/godot/assets/world/prop_bounty_board",
+      "mode": "prop",
+      "width": 92,
+      "colors": 24,
+      "erode": 3
+    },
+    {
+      "src": "${OLDSHORE_RAW_ART_DIR}/prop_hand_pump_well.jpg",
+      "out_prefix": "desktop/godot/assets/world/prop_hand_pump_well",
+      "mode": "prop",
+      "width": 72,
+      "colors": 22,
+      "erode": 3
+    }
+  ]
+}

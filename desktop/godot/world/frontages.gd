@@ -298,11 +298,12 @@ func house(root: Node3D, g, h: Array):
 			g.box(x + side * (e - .10), y * .5, z - recess * .5, .20, y, recess, h[5])
 	else:
 		g.box(x, y * .5, z - d * .5, w, y, d, h[5])
-		g.box(x, .56, z + .05, w, .56, .19, DARK)
-		g.box(x, 1.01, z + .10, w, .061, .12, BRASS)
-		for i in [-1., 1.]:
-			g.box(x + i * (e - .1), y / 2., z + .13, .21, y, .22, DARK)
-			g.box(x + i * (e - .1), .41, z + .13, .29, .81, .29, "ac8865")
+		if not id in ["west", "market", "clinic", "mill", "mail"]:
+			g.box(x, .56, z + .05, w, .56, .19, DARK)
+			g.box(x, 1.01, z + .10, w, .061, .12, BRASS)
+			for i in [-1., 1.]:
+				g.box(x + i * (e - .1), y / 2., z + .13, .21, y, .22, DARK)
+				g.box(x + i * (e - .1), .41, z + .13, .29, .81, .29, "ac8865")
 	if id == "tea":
 		g.box(x, y + .062, z - d * .5, w, .149, d + .622, Parts.coat("6c5044", Finish.IRON))
 	elif id != "water":
@@ -342,6 +343,40 @@ func house(root: Node3D, g, h: Array):
 			g.tube(cx, y + 2.15, z - 3., .85, .17, STEEL)
 		_water_drums(g)
 		_station_sign(root, g)
+		return
+	if id in ["west", "market", "clinic", "mill", "mail"]:
+		# Stage 2 Scene Factory v1.2: 40 art px/m AI pixel facade_skin replaces procedural flat front boxes;
+		# keep the 3D shell, roof, awnings, upper dormers & localized shop signboards intact!
+		if id == "west":
+			g.box(x, y + 1.28, z - d * .5 - .67, w - 1.65, 2., d - 1.42, DARK)
+			for j in 6:
+				g.box(
+					x - 2.53 + j, y + 1.12, z - 1.31, .57, 1.02, .14, LIGHT if j in [2, 3, 5] else INK
+				)
+			g.box(x, y + 2.37, z - d * .5 - .61, w - .78, .25, d - .65, RUST)
+			plate(root, g, Vector3(x, y + .41, z + .5), 4.35, h[7], DARKER)
+		elif id == "clinic" or id == "mail":
+			for j in 12:
+				g.box(
+					x - e + .4 + (w - .76) * j / 11.,
+					y - .06,
+					z + .52,
+					.66,
+					.095,
+					1.21,
+					WHITE if j % 2 else h[6],
+					Basis(Vector3.RIGHT, .22)
+				)
+			plate(root, g, Vector3(x, y + .53, z + .4), 4.18, h[7], DARKER)
+		else:
+			var mount := Vector3(x - .7, y + .22, z + .55)
+			if id == "market":
+				mount = Vector3(x - 1.04, y + .72, z + .89)
+			plate(root, g, mount, 4.46, h[7], DARKER)
+			for j in 3:
+				var r: float = x + e - 1.19 - j * 1.1
+				g.tube(r, y + .57, z - d + .66, .33, .85, DARK)
+				g.tube(r, y + 1., z - d + .66, .451, .163, STEEL)
 		return
 	g.box(entry, 1.21, z + .12, 1.34, 2.42, .2, INK)
 	g.box(entry, 1.13, z + .18, 1.12, 2.24, .18, "514045")
