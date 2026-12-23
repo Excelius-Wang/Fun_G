@@ -19,7 +19,7 @@ desktop/studies/greystone-garage/run.sh live <输出.mp4>       # 镜头不动�
 desktop/studies/greystone-garage/run.sh compare <输出.png> <标杆截图>    # 和《Threads of Time》并排，需要 Python、NumPy 与 Pillow
 ```
 
-Mac 上在命令前加 `FUN_G_BUILTIN_ONLY=1`，只在笔记本内屏开窗。
+Mac 上在命令前加 `FUN_G_BUILTIN_ONLY=1`，只在笔记本内屏开窗，这时内屏不能是主屏。`play` 会先重新导入素材，并且有声音，其他命令在内屏开窗时静音。
 
 可以从公路沿坡道走到铺子门口，经右侧台阶下到海堤缺口，再踩着木板下到盐滩边。
 

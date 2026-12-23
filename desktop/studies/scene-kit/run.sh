@@ -17,7 +17,9 @@ movie() {
     ffmpeg -loglevel error -y -framerate "$fps" -i "$tmp/%04d.png" -i "$tmp/sound.avi" -map 0:v -map 1:a -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest "$out"
 }
 case "${1:-play}" in
-    play) go 1920x1080 ;;
+    play)   # Pictures changed by a pull show only after an import
+        "$godot" --headless --path "$desk/godot" --import >/dev/null 2>&1 || echo '素材导入没有成功，看到的可能是旧图。' >&2
+        FUN_G_SOUND=1 go 1920x1080 ;;
     check)
         "$godot" --headless --path "$desk/godot" --script "$scene/stage.gd" -- --walk
         [ ! -f "$scene/check.gd" ] || "$godot" --headless --path "$desk/godot" --script "$scene/check.gd" ;;
