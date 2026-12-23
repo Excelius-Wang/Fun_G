@@ -2,8 +2,10 @@ extends Node3D
 const Travel = preload("res://actors/travel.gd")
 const Garage = preload("res://world/garage.gd")
 const Meadow = preload("res://world/meadow.gd")
-const Rig = preload("res://actors/hauler.gd")
+const Pickup = preload("res://actors/pickup/pickup.gd")
+const PIXEL = preload("res://world/scenic/pixel.gdshader")
 const Hd2dActor = preload("res://actors/hd2d_actor.gd")
+const Companion = preload("res://actors/companion.gd")
 const ROAD = preload("res://shaders/basin.gdshader")
 const POST_SHADER = preload("res://shaders/hd2d_post.gdshader")
 const DUST_SHADER = preload("res://shaders/hd2d_dust.gdshader")
@@ -25,14 +27,24 @@ var map_roots := {}
 var map_roads := {}
 var item_nodes := {}
 var cam := Camera3D.new()
-var truck := Rig.new()
+var truck: Pickup
 var walker := Hd2dActor.new("cal")
 var partner := Hd2dActor.new("mina")
 var show_partner := true
-var partner_pos := Vector2(1.36, 0.16)
-var partner_moving := false
-var partner_running := false
-var trail: Array[Vector2] = []
+var mate := Companion.new()
+var partner_pos: Vector2:
+	get:
+		return mate.pos
+	set(p):
+		mate.pos = p
+var partner_running: bool:
+	get:
+		return mate.running
+var trail: Array[Vector2]:
+	get:
+		return mate.trail
+	set(t):
+		mate.trail = t
 var post_mat: ShaderMaterial
 var boot_puffs: Array[Dictionary] = []
 var road := ShaderMaterial.new()
@@ -147,7 +159,14 @@ func _ready():
 			if surface is ShaderMaterial and (surface.shader == Parts.PAINT or surface.shader == facade_shader):
 				cover.append(surface)
 	plants = Meadow.plant(greystone_root, Travel.WATER, Travel.RADII)
-	truck.scale = Vector3.ONE * Travel.BODY_SCALE
+	var paint := ShaderMaterial.new()
+	paint.shader = PIXEL
+	# This street is graded much darker than the redone places, so the paint gets more and warmer light here
+	paint.set_shader_parameter("fill_gain", 1.75)
+	paint.set_shader_parameter("sun_gain", 2.9)
+	paint.set_shader_parameter("side_col", Color(0.62, 0.56, 0.58))
+	paint.set_shader_parameter("sky_col", Color(0.60, 0.60, 0.66))
+	truck = Pickup.new(paint)
 	add_child(truck)
 	walker.can_run = true
 	walker.l3_trigger_at = 4.6
@@ -240,16 +259,7 @@ func reset(m: Travel):
 	previous = m.car
 	walker.reset_state()
 	partner.reset_state()
-	partner_pos = m.person + Vector2(1.36, 0.14)
-	if not m.safe_on_foot(partner_pos):
-		partner_pos = m.person + Vector2(-1.36, 0.14)
-	if not m.safe_on_foot(partner_pos):
-		partner_pos = m.person + Vector2(0.0, 0.9)
-	trail.clear()
-	trail.append(partner_pos)
-	trail.append(m.person)
-	partner_moving = false
-	partner_running = false
+	mate.reset(m)
 	wakes.fill(Vector4.ZERO)
 	marks.fill(Vector4.ZERO)
 	for p in dust:
@@ -303,19 +313,6 @@ func _update_boot_puffs(dt: float):
 		bp["life"] = life
 		alive.append(bp)
 	boot_puffs = alive
-
-
-func _sample_trail_behind(dist_back: float, fallback: Vector2) -> Vector2:
-	if trail.is_empty():
-		return fallback
-	var acc := 0.0
-	for i in range(trail.size() - 1, 0, -1):
-		var seg_len := trail[i].distance_to(trail[i - 1])
-		if acc + seg_len >= dist_back:
-			var t := (dist_back - acc) / maxf(0.001, seg_len)
-			return trail[i].lerp(trail[i - 1], t)
-		acc += seg_len
-	return trail[0]
 
 
 func emit(p: Vector2, water: bool):
@@ -377,43 +374,7 @@ func tracks(m: Travel, dt: float):
 
 
 func step_partner_follow(m: Travel, dt: float) -> Vector2:
-	# Smooth hysteresis breadcrumb follow for companion Mina (speed matched 1:1 with Cal, zero jitter!)
-	if not m.aboard:
-		if trail.is_empty() or trail[trail.size() - 1].distance_to(m.person) >= 0.06:
-			trail.append(m.person)
-			if trail.size() > 160:
-				trail.pop_front()
-	var partner_vel := Vector2.ZERO
-	if show_partner and not m.aboard:
-		var target_pt := _sample_trail_behind(1.32, m.person + Vector2(1.32, 0.14))
-		var to_t := target_pt - partner_pos
-		var dist := to_t.length()
-		if partner_moving:
-			if dist < 0.07:
-				partner_moving = false
-		elif dist > 0.20:
-			partner_moving = true
-
-		var cal_moving := m.walking.length_squared() > 0.04
-		if partner_moving:
-			if m.running and cal_moving:
-				partner_running = true
-			elif dist > 1.25:
-				partner_running = true
-			elif (not m.running or not cal_moving) and dist < 0.50:
-				partner_running = false
-			var base_spd := Travel.RUN_SPEED if partner_running else Travel.FOOT_SPEED
-			var catchup := clampf((dist - 0.30) * 2.0, 0.0, 1.35) if partner_running else clampf((dist - 0.25) * 1.4, 0.0, 0.65)
-			var step_v := to_t.normalized() * minf(dist, (base_spd + catchup) * dt)
-			partner_pos += step_v
-			partner_vel = step_v / maxf(dt, 0.001)
-		else:
-			partner_running = false
-	else:
-		partner_pos = m.car + Vector2(-1.2, 0.2)
-		partner_moving = false
-		partner_running = false
-	return partner_vel
+	return mate.follow(m, dt, show_partner)
 
 
 func sync(m: Travel, dt: float, px: float):
@@ -425,10 +386,9 @@ func sync(m: Travel, dt: float, px: float):
 		GreystoneQuarters.tick_ambient(ambient_cast, turbine_rotor, elapsed)
 	var car_here := m.car_map == m.person_map
 	truck.visible = car_here
-	truck.position = Vector3(m.car.x, 0, m.car.y)
-	truck.rotation.y = m.angle
 	if car_here:
-		truck.roll(m.speed * dt / Travel.BODY_SCALE, elapsed, m.speed)
+		truck.stand(m.car, m.angle)
+		truck.roll(m.speed * dt, elapsed, m.speed)
 	# Folded 38-deg billboard feet pin directly to the street (no camera-Z pull needed!).
 	walker.position = Vector3(m.person.x, 0.015, m.person.y)
 	walker.visible = not m.aboard

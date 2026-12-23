@@ -79,6 +79,11 @@ func decode(data: Dictionary) -> Dictionary:
 	travel.angle = motion.angle
 	travel.aboard = motion.aboard
 	var car_world: WorldMap = WorldMap.for_id(c_map)
+	if not travel.person.is_finite() or not travel.car.is_finite():
+		return {}
+	travel.car = nudge(travel.car, func(p: Vector2) -> bool: return travel.fits_on(car_world, p, travel.angle), 2.2)
+	if not travel.aboard:
+		travel.person = nudge(travel.person, travel.safe_on_foot, .6)
 	if (
 		not travel.person.is_finite()
 		or not travel.car.is_finite()
@@ -97,6 +102,21 @@ func decode(data: Dictionary) -> Dictionary:
 		if not raw_cargo is Dictionary or not cargo.restore(raw_cargo):
 			return {}
 	return {"travel": travel, "order": order, "cargo": cargo}
+
+
+## The pickup is longer than the car it replaced, so what an older save left close to a wall may need a little room.
+## The nearest good spot within reach, or INF.
+func nudge(at: Vector2, good: Callable, within: float) -> Vector2:
+	if good.call(at):
+		return at
+	for reach: float in [.1, .2, .3, .45, .6, .8, 1., 1.4, 1.8, 2.2]:
+		if reach > within:
+			break
+		for i in 16:
+			var p := at + Vector2.from_angle(i * TAU / 16.) * reach
+			if good.call(p):
+				return p
+	return Vector2.INF
 
 
 func valid_motion(motion: Dictionary) -> bool:

@@ -1,12 +1,15 @@
 """Cuts the approved single pictures of the townsfolk into a few pieces and moves the pieces, so they can work and walk.
-No new drawing: every pixel comes from godot/assets/world/npc_*.png. Usage: python3 cut_folk.py   (writes *.png and folk.json here)"""
+No new drawing: every pixel comes from godot/assets/world/npc_*.png. Usage: python3 cut_folk.py [folder]
+Writes *.png and folk.json into the game, or into the folder given."""
 import json
 import os
+import sys
 import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "../../../godot/assets/world")
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "../../../godot/world/scenic/folk")
 SCALE = 0.85          # 57 screen pixels to a metre, the same height as Cal and Mack
 PAD = 14
 book = {}
@@ -86,7 +89,7 @@ def save(name, frames, anims, foot):
         rgb = np.array(im.convert("RGB").quantize(palette=pal, dither=Image.Dither.NONE).convert("RGB"))
         alpha = (np.array(im)[..., 3] > 118) * 255
         out.paste(Image.fromarray(np.dstack([rgb, alpha]).astype(np.uint8), "RGBA"), (W * i, 0))
-    out.save(os.path.join(HERE, name + ".png"), optimize=True)
+    out.save(os.path.join(OUT, name + ".png"), optimize=True)
     book[name] = {"w": W, "h": H, "n": len(frames), "foot": round((foot + PAD) * SCALE, 1), "anims": anims}
 
 
@@ -142,5 +145,5 @@ wag = [over(turn(tail, d, 10, 24), rest) for d in (0, 16, 30, 16, 0, -14)]
 head = lambda f: over(without(f, (29, 0, 54, 24)), move(piece(f, (29, 0, 54, 24)), 0, 1))
 save("rusty", wag + [head(wag[0]), head(wag[2])], {"stand": [0, 0, 6, 6], "wag": [0, 1, 2, 3, 4, 5], "beg": [6, 1, 7, 3, 6, 5]}, 54)
 
-json.dump(book, open(os.path.join(HERE, "folk.json"), "w"), indent=1)
+json.dump(book, open(os.path.join(OUT, "folk.json"), "w"), indent=1)
 print({k: (v["w"], v["h"], v["n"]) for k, v in book.items()})

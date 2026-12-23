@@ -6,7 +6,7 @@ kit="$(cd "$(dirname "$0")" && pwd)"; name="${1:?folder name, for example greyst
 to="$kit/../$name"
 [ ! -e "$to" ] || { echo "$name is already there" >&2; exit 1; }
 cp -r "$kit/template" "$to"
-sed -i.bak "s/NAME/$name/" "$to/stage.gd" "$to/set/building.gd" && rm "$to/stage.gd.bak" "$to/set/building.gd.bak"
+for f in "$to"/stage.gd "$to"/place/*.gd; do sed -i.bak "s/NAME/$name/" "$f" && rm "$f.bak"; done
 printf '#!/bin/bash\nhere="$(cd "$(dirname "$0")" && pwd)"\nexec "$here/../scene-kit/run.sh" "$here" "$@"\n' > "$to/run.sh"
 chmod +x "$to/run.sh"
 echo "Made desktop/studies/$name. Try: desktop/studies/$name/run.sh check"

@@ -19,6 +19,7 @@ func _initialize():
 
 func start():
 	yard = Yard.new()
+	yard.start_map = "greystone"
 	yard.save_folder = ""
 	root.add_child(yard)
 	yard.show_hud = false

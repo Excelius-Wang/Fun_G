@@ -8,9 +8,9 @@
 
 ## 从修理铺开始
 
-在 Apple 芯片 Mac 打开本地构建 `desktop/build/people/Oldshore.app`。新游戏从[修理铺门前](previews/people/start.png)开始。往左上方走，靠近麦克师傅按空格。开车到店门前要先停稳，按 E 下车。想先逛镇子也可以，稍后再回来接活。
+在 Apple 芯片 Mac 打开本地构建 `desktop/build/people/Oldshore.app`。新游戏从[修理铺门前](studies/greystone-garage/previews/front.jpg)开始。麦克师傅在皮卡旁边，走到他跟前按空格。想先逛镇子也可以，稍后再回来接活。
 
-往右沿街走，过了面摊就是配水站。取到拓印后，回去找麦克师傅就能交差。司机晚点的事可以顺路告诉诺拉婶，也可以交差以后再办。想看两条路，在和诺拉婶说话前按 K 手动保存。试过一条后按 L 读回来，看看[面摊上的灯](previews/people/lamp.png)、[配水站的饭盒](previews/people/tins.png)和[手记](previews/people/journal.png)有什么不同。
+下台阶到公路上，往右走到头，按回车进旧街。沿旧街往右，过了面摊就是配水站。取到拓印后，走到旧街上的修理铺按回车，回门前找麦克师傅交差。想开车，就上车开下坡道，从同一头进旧街。司机晚点的事可以顺路告诉诺拉婶，也可以交差以后再办。想看两条路，在和诺拉婶说话前按 K 手动保存。试过一条后按 L 读回来，看看[面摊上的灯](previews/people/lamp.png)、[配水站的饭盒](previews/people/tins.png)和[手记](previews/people/journal.png)有什么不同。
 
 | 按键 | 用途 |
 | --- | --- |
@@ -25,11 +25,11 @@
 | Esc | 离开对话或关闭手记。在街上打开菜单，可重新开始或保存退出 |
 | K、L | 手动存档、读取手动存档。也可用 F5、F9 |
 | I | 随时切换简体中文和英文，包括[对话中途](previews/people/english.png) |
-| R | 人和车回到起点，保留任务进度 |
+| R | 人和车回到修理铺门前，保留任务进度。旧存档会停在旧街，按它就能到新场景 |
 | H、F、Tab | 隐藏提示、切换全屏、切换世界画面精度（2560 × 1440 与 1280 × 720） |
-| T、2 或 F2 | T 预览远景水位，默认是干盐滩。街上按 2 或 F2 到南墙试车 |
+| T、2 或 F2 | T 只在旧地图里预览远景水位，默认是干盐滩。按 2 或 F2 到旧街南墙试车 |
 
-**本次范围。** 麦克师傅、诺拉婶和芬恩会在店前干活，搭话时停下来。人车可沿两条横街和三个路口活动，修理铺内间、公共宿舍和看守人废屋可以进去。从西街口开车能到西岸货站，翻找容器，把东西装车带回来。开局委托到查明电机型号为止。交付电机、战斗、新街坊的对话和音效尚未开放。
+**本次范围。** 麦克师傅在修理铺门前，诺拉婶和芬恩在旧街店前干活，搭话时停下来。人车可沿修理铺门前的公路、旧街两条横街和三个路口活动，修理铺内间、公共宿舍和看守人废屋可以进去。从西街口开车能到西岸货站，翻找容器，把东西装车带回来。开局委托到查明电机型号为止。交付电机、战斗和新街坊的对话尚未开放。环境声只有修理铺门前有。
 
 **本地文件。** `desktop/build/people/` 下有 `Oldshore-macOS.zip`、许可文本和无声试玩录像 `GreyStone-people.mp4`。录像用固定时间步。旧版在 `desktop/build/brine/`。构建产物和个人存档不提交 Git。应用使用本地签名，尚未做 Apple 公证或 Windows 实机验证。
 
@@ -61,7 +61,7 @@
 
 > 本节的截图与远景描述来自 v0.4～v0.5，驾驶操作仍适用。
 
-**先看湖面。** 在修理铺前按 H 隐藏提示，按 T 在[回潮](previews/brine/fine.png)和[退水](previews/brine/dry.png)之间切换。注意右侧旧厂房的门洞、盐痕和倒影。按 E 上车，沿北街往左看[搁浅货轮和拆车行](previews/brine/west.png)，再向右开到[盐工巷口](previews/brine/overlook.png)，观察双塔脚下的堤顶，继续往前是[配水站](previews/brine/east.png)。北街镜头多留了一些空间给远景，进入南街会恢复原来的取景。
+**先看湖面。** 按 2 到旧街，再开到旧街的修理铺前，按 H 隐藏提示，按 T 在[回潮](previews/brine/fine.png)和[退水](previews/brine/dry.png)之间切换。注意右侧旧厂房的门洞、盐痕和倒影。按 E 上车，沿北街往左看[搁浅货轮和拆车行](previews/brine/west.png)，再向右开到[盐工巷口](previews/brine/overlook.png)，观察双塔脚下的堤顶，继续往前是[配水站](previews/brine/east.png)。北街镜头多留了一些空间给远景，进入南街会恢复原来的取景。
 
 **试作范围。** 水位切换是画面对照。默认是干盐滩，按 T 才看到回潮。它不改变碰撞、道路、角色或车辆的状态。湖床旧堤尚不可驶入。世界设定和待验证的路况机制见[北岸回潮](../docs/design/exploration.md#北岸的一天)。
 
@@ -110,13 +110,13 @@ FUN_G_BUILTIN_ONLY=1 desktop/tools/macos.sh proof
 FUN_G_BUILTIN_ONLY=1 desktop/tools/macos.sh all
 ```
 
-- `test` 无窗口执行移动、场地、路口、剧情、存档和翻译检查。`proof` 再用图形设备跑[自动回放](godot/check/replay.gd)，导出街角、转向、上下车和不同精度下的画面，检查拐角按键、天空和屋顶遮挡。
+- `test` 无窗口执行移动、场地、路口、剧情、存档和翻译检查，再用按键走一遍委托。`proof` 再用图形设备跑[自动回放](godot/check/replay.gd)，导出街角、转向、上下车和不同精度下的画面，检查拐角按键、天空和屋顶遮挡。
 - `all` 继续构建、校验签名、打包、运行成品和测帧。也可用 `build` 仅构建并检查成品，`bench` 复测已有应用。可用 `OUTPUT_SIZE` 改变测试窗口大小。
 - 给程序传入 `-- --tour` 播放 1,364 帧脚本路线。按每秒 60 帧录制时，约第 6 秒演示倒行，第 11 秒演示掉头，第 17～19 秒演示顶墙转出。录像采用固定时间步，不能用来判断运行速度。
 - [角色检查脚本](tools/sprite_review.gd)接受一个绝对输出目录。用 Godot 的 `--headless --path desktop/godot --script` 加脚本绝对路径，再传入 `--` 和该目录，可导出动作帧。
 
 ## 资源及边界
 
-[街道布局](godot/world/streets.gd)、[分层远景](godot/world/horizon.gd)、[远景动画](godot/world/harbor_air.gd)、[湖床与潮池](godot/world/salt_basin.gd)、[半淹厂区](godot/world/pump_yard.gd)、[水面波纹](godot/shaders/brine.gdshader)、[建筑](godot/world/frontages.gd)、[断墙和复建部分](godot/world/reclaimed.gd)、[人物绘制](godot/actors/scavenger.gd)、[车辆](godot/actors/hauler.gd)和[材质](godot/shaders/)均用本项目代码构建。中文招牌使用系统字体。远景有视差，不能开到远方的货轮。车体使用三个圆形近似碰撞，建筑使用矩形，墙角可能提前挡住车辆。
+[街道布局](godot/world/streets.gd)、[分层远景](godot/world/horizon.gd)、[远景动画](godot/world/harbor_air.gd)、[湖床与潮池](godot/world/salt_basin.gd)、[半淹厂区](godot/world/pump_yard.gd)、[水面波纹](godot/shaders/brine.gdshader)、[建筑](godot/world/frontages.gd)、[断墙和复建部分](godot/world/reclaimed.gd)、[人物绘制](godot/actors/scavenger.gd)、[车辆](godot/actors/pickup/car.gd)和[材质](godot/shaders/)均用本项目代码构建。中文招牌使用系统字体。远景有视差，不能开到远方的货轮。车体使用三个圆形近似碰撞，建筑使用矩形，墙角可能提前挡住车辆。
 
 [旧版截图](previews/yard.png)中的远景、修理铺牌面使用内置图像生成工具，白盐港路牌和铁皮由 Agy 内置生图工具生成。上述四张图已从本版运行资源中移出。参考视频只用于分析。压缩包附有 [Godot Engine](https://godotengine.org/license/) 和依赖项的许可文本。

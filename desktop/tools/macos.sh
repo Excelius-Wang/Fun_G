@@ -63,6 +63,12 @@ check_log "$out/v07.log"
 "$godot" --headless --quit-after 6 --script "$root/tools/scene_checks.gd" 2>&1 | tee "$out/scene.log"
 grep -q 'failures: 0' "$out/scene.log"
 check_log "$out/scene.log"
+"$godot" --headless --quit-after 6 --script "$root/tools/yard_checks.gd" 2>&1 | tee "$out/yard.log"
+grep -q 'failures: 0' "$out/yard.log"
+check_log "$out/yard.log"
+"$godot" --headless --fixed-fps 60 --quit-after 4200 -- "--town-check=$(mktemp -d "$out/walk.XXXXXX")" 2>&1 | tee "$out/walk.log"
+grep -q 'Town walk ok=true' "$out/walk.log"
+check_log "$out/walk.log"
 if [ "$mode" = test ]; then exit 0; fi
 
 proof() {
@@ -77,7 +83,7 @@ town_walk() {
     dir="$(mktemp -d "$out/$1.XXXXXX")"
     shift
     for phase in check reload; do
-        run_visual "$@" --resolution 1280x720 --fixed-fps 60 --disable-vsync --quit-after 2200 -- "--town-$phase=$dir" 2>&1 | tee "$dir/$phase.log"
+        run_visual "$@" --resolution 1280x720 --fixed-fps 60 --disable-vsync --quit-after 4200 -- "--town-$phase=$dir" 2>&1 | tee "$dir/$phase.log"
         grep -q 'Town walk ok=true' "$dir/$phase.log"
         check_log "$dir/$phase.log"
     done

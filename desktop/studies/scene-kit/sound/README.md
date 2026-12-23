@@ -1,6 +1,6 @@
 # 声音
 
-环境声和脚步声，所有场景共用。[kit/sound.gd](../kit/sound.gd) 负责播放，[make.py](make.py) 负责制作。
+环境声和脚步声，所有场景共用。[sound.gd](../../../godot/world/scenic/sound.gd) 负责播放，[make.py](make.py) 负责制作。
 
 ```sh
 pip install numpy scipy py7zr
@@ -15,7 +15,7 @@ python3 desktop/studies/scene-kit/sound/make.py                                 
 | 来源 | 作者 | 用在哪 |
 | --- | --- | --- |
 | [Spanish classical guitar](https://freepats.zenvoid.org/Guitar/acoustic-guitar.html) | FreePats | 留给配乐：吉他 |
-| [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios | 留给配乐：口琴、汽车刹车鼓 |
+| [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios | 留给配乐：三角钢琴、口琴、汽车刹车鼓 |
 | [Black And Green Guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars)、[Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar)、[Growlybass](https://github.com/sfzinstruments/karoryfer.growlybass)、[Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) | Karoryfer Lecolds | 留给配乐：电吉他、拱面吉他、贝斯、鼓组 |
 | [Button Accordion HN](https://freepats.zenvoid.org/Organ/accordion.html) | FreePats，Jeff Stauffer 录音 | 留给配乐：手风琴 |
 | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) | Sam Gossner、Simon Dalzell | 留给配乐：立式钢琴、低音提琴、大提琴、马林巴、手鼓 |

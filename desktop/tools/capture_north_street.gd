@@ -52,6 +52,7 @@ func _run():
 
 	var packed: PackedScene = load("res://yard.tscn")
 	var yard = packed.instantiate()
+	yard.start_map = "greystone"
 	root.add_child(yard)
 
 	# Shot 1: West frontage (Garage + gap + Noodle Stall), exact start.png framing

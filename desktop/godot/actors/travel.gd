@@ -1,15 +1,20 @@
 extends RefCounted
 const Map = preload("res://world/streets.gd")
 const WorldMap = preload("res://world/world_map.gd")
+const Plan = preload("res://world/scenic/plan.gd")
 const YARD = Map.YARD
 const WATER = Map.WATER
 const RADII = Map.RADII
-# The hub covers reach 1.48 model units from the centre line.
-const BODY_SCALE := .82
-const HALF_TRACK := 1.075 * BODY_SCALE
-const RADIUS := 1.48 * BODY_SCALE
-const AXLE := 1.59 * BODY_SCALE
-const FOOT_RADIUS := .34
+# The pickup is 5.6 m from bumper to tailgate and 2.4 m over the wings, see
+# actors/pickup/car.gd. A capsule of that size stands for it on the plan.
+const RADIUS := 1.2
+const AXLE := 1.6
+const HALF_LENGTH := AXLE + RADIUS
+const HALF_TRACK := .93
+# The road and grass shaders still draw the shade under a car in the units
+# of an older model that was 6.14 long.
+const BODY_SCALE := HALF_LENGTH * 2. / 6.14
+const FOOT_RADIUS := WorldMap.FOOT_RADIUS
 const SEAT_GAP := FOOT_RADIUS + .38
 const TURN_SAMPLE := PI / 90.
 const WALL_SKIN := .002
@@ -34,6 +39,11 @@ var yard := YARD
 var water := WATER
 var radii := RADII
 var solids: Array[Rect2] = []
+# What a built place has besides: turned blocks and edges only wheels mind,
+# and the straight boxes round them.
+var turned: Array = []
+var hulls: Array[Rect2] = []
+var crowd := PackedVector2Array()   # people walking about, whom the car must not run into
 var car := Vector2(1.46, 3.12)
 var person := Vector2(-2.11, 3.58)
 var angle := 0.
@@ -66,6 +76,13 @@ func _bind_active_map(m: WorldMap) -> void:
 	map = m
 	yard = m.yard
 	solids = m.obstacles.duplicate()
+	turned = m.plan.blocks + m.plan.rails if m.plan else []
+	hulls = solids.duplicate()
+	for b: Array in turned:
+		var c := cos(float(b[4]))
+		var s := absf(sin(float(b[4])))
+		var half := Vector2(b[2] * c + b[3] * s, b[2] * s + b[3] * c)
+		hulls.append(Rect2(Vector2(b[0], b[1]) - half, half * 2.))
 	water = m.water
 	radii = m.radii
 
@@ -92,13 +109,7 @@ func wet(p: Vector2) -> bool:
 
 
 func open_ground(p: Vector2, r: float) -> bool:
-	if not yard.grow(-r).has_point(p):
-		return false
-	for s in solids:
-		var near := p.clamp(s.position, s.end)
-		if near.distance_squared_to(p) < r * r:
-			return false
-	return true
+	return map.open_ground(p, r)
 
 
 func fits_on(m: WorldMap, p: Vector2, yaw: float, pad := 0.) -> bool:
@@ -122,9 +133,10 @@ func fits(p: Vector2, yaw: float, pad := 0.) -> bool:
 func _safe_on_foot_on(m: WorldMap, p: Vector2, check_car: bool) -> bool:
 	if check_car:
 		var rel := (p - car).rotated(angle).abs()
-		if rel.x <= 2.64 * BODY_SCALE + FOOT_RADIUS and rel.y <= RADIUS + FOOT_RADIUS:
+		var gap := .16 if m.plan else FOOT_RADIUS   # as close as to anything else there
+		if rel.x <= HALF_LENGTH + gap and rel.y <= RADIUS + gap:
 			return false
-	return m.open_ground(p, FOOT_RADIUS)
+	return m.footing(p)
 
 
 func safe_on_foot(p: Vector2) -> bool:
@@ -147,6 +159,11 @@ func _find_safe_foot_on(m: WorldMap, preferred: Vector2, check_car: bool) -> Vec
 		Vector2(0.0, -0.8),
 		Vector2(-1.4, 0.8),
 		Vector2(1.4, 0.8),
+		# A parked car takes up that much room in front of a way in
+		Vector2(-3.3, 0.0),
+		Vector2(3.3, 0.0),
+		Vector2(0.0, 1.8),
+		Vector2(0.0, -1.8),
 	]:
 		var candidate := preferred + offset
 		if _safe_on_foot_on(m, candidate, check_car):
@@ -198,7 +215,8 @@ func switch_seat() -> bool:
 	var end := Vector2(AXLE + RADIUS + SEAT_GAP, 0)
 	for seat: Vector2 in [side, -side, -end, end]:
 		var p := car + seat.rotated(-angle)
-		if safe_on_foot(p):
+		# Never down over the edge of a quay
+		if safe_on_foot(p) and absf(map.floor_at(p) - map.floor_at(car)) < .5:
 			halt()
 			aboard = false
 			person = p
@@ -241,7 +259,7 @@ func advance(axis: Vector2, brake: bool, dt: float, shift := false):
 		var prev := person
 		var step := intent * dt * (FOOT_SPEED if shift else RUN_SPEED)
 		for delta in [Vector2(step.x, 0), Vector2(0, step.y)]:
-			if safe_on_foot(person + delta):
+			if safe_on_foot(person + delta) and map.climbs(person, person + delta):
 				person += delta
 		walking = (person - prev) / dt
 		running = (not shift) and not walking.is_zero_approx()
@@ -271,6 +289,11 @@ func wall_step(p: Vector2, yaw: float) -> Vector2:
 		for solid in solids:
 			var probe: Vector2 = q + offset * i
 			var diff := probe - probe.clamp(solid.position, solid.end)
+			if diff.length_squared() < (RADIUS + WALL_SKIN) * (RADIUS + WALL_SKIN):
+				q += diff.normalized() * (RADIUS + WALL_SKIN - diff.length())
+		for block: Array in turned:
+			var probe: Vector2 = q + offset * i
+			var diff := probe - Plan.nearest(block, probe)
 			if diff.length_squared() < (RADIUS + WALL_SKIN) * (RADIUS + WALL_SKIN):
 				q += diff.normalized() * (RADIUS + WALL_SKIN - diff.length())
 	return q
@@ -352,7 +375,7 @@ func opening(intent: Vector2) -> Vector2:
 	var gap := RADIUS + SWEEP_PAD + WALL_SKIN
 	var reach := 2. * (AXLE + RADIUS) + RADIUS
 	var spans: Array[Vector2] = []
-	for block in solids:
+	for block in hulls:
 		var delta := block.get_center() - car
 		var length := absf(intent.dot(block.size)) * .5
 		var along := intent.dot(delta)
@@ -414,9 +437,24 @@ func slide_axis(intent: Vector2) -> Vector2:
 	return intent
 
 
+# Somebody right in front. Driving away from people always works.
+func hits(dest: Vector2) -> bool:
+	for p in crowd:
+		var room := spacing(p, dest, angle)
+		if room < RADIUS + .3 and room < spacing(p, car, angle):
+			return true
+	return false
+
+
+# From the line between the axles of a car to a point.
+static func spacing(p: Vector2, at: Vector2, heading: float) -> float:
+	var rel := (p - at).rotated(heading)
+	return Vector2(maxf(absf(rel.x) - AXLE, 0.), rel.y).length()
+
+
 func take_step(delta: Vector2, dt: float) -> bool:
 	var dest := car + delta
-	if not fits(dest, angle) or (pivoting and not clear_arc(pivot_target, dest)):
+	if not fits(dest, angle) or hits(dest) or (pivoting and not clear_arc(pivot_target, dest)):
 		return false
 	car = dest
 	motion = delta / dt
@@ -482,6 +520,11 @@ func _drive_car(intent: Vector2, dt: float, precision: bool):
 		return
 	if not correction.is_zero_approx() and take_step(correction.limit_length(distance), dt):
 		return
+	# Something beside the tail keeps it from lining up yet. Slip past that first.
+	if not correction.is_zero_approx():
+		var past := wall_step(car + intent * distance, angle) - car
+		if past.dot(intent) > distance * .5 and past.length() < distance * 1.5 and take_step(past, dt):
+			return
 	speed = 0.
 	motion = Vector2.ZERO
 	if not pivoting:

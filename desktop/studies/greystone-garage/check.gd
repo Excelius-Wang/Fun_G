@@ -1,8 +1,8 @@
 extends SceneTree
 ## Headless: do the four places on the car keep out of each other's way? Exits 1 if not.
-const Kit = preload("../scene-kit/kit/mesh.gd")
-const Car = preload("set/car.gd")
-const Guns = preload("set/guns.gd")
+const Kit = preload("res://world/scenic/mesh.gd")
+const Car = preload("res://actors/pickup/car.gd")
+const Guns = preload("res://actors/pickup/guns.gd")
 var bad := 0
 
 

@@ -1,7 +1,9 @@
 """Paints the far side of the scene pixel by pixel: sky, ridge, rail bridge, beacons, tug, dry salt pan.
-No generated pictures. Usage: python3 art/paint_far.py   (writes art/sky.png, art/cloud.png, art/far.png, art/pan.png)
+No generated pictures. Usage: python3 art/paint_far.py [folder]
+Writes sky.png, cloud.png, far.png and pan.png into godot/world/places/garage/art, or into the folder given.
 Picture units: 57 pixels = 1 metre of the set. Column 0 is x = X0, row 0 is u = TOP."""
 import os
+import sys
 import numpy as np
 from PIL import Image
 
@@ -9,7 +11,7 @@ P = 57
 X0, X1, TOP, HOR, LOW = -20.0, 19.0, 14.0, 8.45, 3.4
 W = int((X1 - X0) * P)
 rng = np.random.default_rng(12)
-here = os.path.dirname(os.path.abspath(__file__))
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../godot/world/places/garage/art")
 hexa = lambda s: np.array([int(s[i:i + 2], 16) for i in (0, 2, 4)], float)
 B4 = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16 - 0.5
 
@@ -50,7 +52,7 @@ def bands(v, stops, steps):
 def save(name, rgb, a=None):
     h, w = rgb.shape[:2]
     a = np.full((h, w), 255.0) if a is None else a
-    Image.fromarray(np.dstack([rgb.clip(0, 255), a]).astype(np.uint8)).save(os.path.join(here, name), optimize=True)
+    Image.fromarray(np.dstack([rgb.clip(0, 255), a]).astype(np.uint8)).save(os.path.join(OUT, name), optimize=True)
 
 
 # ---------------------------------------------------------------- sky

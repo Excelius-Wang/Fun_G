@@ -26,6 +26,7 @@ func snap(mark: String):
 
 func review():
 	yard = Yard.new()
+	yard.start_map = "greystone"
 	root.add_child(yard)
 	yard.show_hud = false
 	yard.sim.aboard = true

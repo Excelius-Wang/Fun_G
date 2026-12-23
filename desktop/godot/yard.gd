@@ -2,6 +2,8 @@ extends Node
 const Stage = preload("res://world/stage.gd")
 const Travel = preload("res://actors/travel.gd")
 const Map = preload("res://world/streets.gd")
+const WorldMap = preload("res://world/world_map.gd")
+const Scene = preload("res://world/scenic/scene.gd")
 const Order = preload("res://gameplay/pump_order.gd")
 const Cargo = preload("res://gameplay/cargo_ledger.gd")
 const Saves = preload("res://persistence/save_store.gd")
@@ -11,8 +13,11 @@ var locals := preload("res://world/locals.gd").new()
 var book := preload("res://interface/fieldbook.gd").new()
 var save_folder := "user://v06"
 var saves: Saves
-var sim := Travel.new()
-var stage := Stage.new()
+var start_map := WorldMap.START     # tools that look at the old street set this first
+var sim: Travel
+var stage := Stage.new()          # the old maps share this one
+var place: Scene                   # the built place on screen, null on the old maps
+var places := {}                   # built the first time one gets there, then kept
 var buffer := SubViewport.new()
 var monitor := TextureRect.new()
 var help := Label.new()
@@ -84,12 +89,38 @@ func _ready():
 	book.order = order
 	book.cargo = cargo
 	add_child(book)
+	if not replay.mode.is_empty():
+		start_map = "greystone"   # the recorded drive is one of the old street
+	sim = Travel.new(start_map)
 	restore(Saves.AUTO)
+	arrive()
+	if place == null:
+		stage.sync(sim, 0, buffer.size.x / stage.cam.size)
+	show_hud = replay.mode.is_empty()
+
+
+## Show the map the player is on now.
+func arrive():
+	note = ""
 	stage.reset(sim)
 	stage.sync_cargo(cargo)
 	locals.visible = sim.person_map == "greystone"
-	stage.sync(sim, 0, buffer.size.x / stage.cam.size)
-	show_hud = replay.mode.is_empty()
+	place = null
+	if not sim.map.scene.is_empty():
+		place = places.get(sim.person_map)
+		if place == null:
+			place = load(sim.map.scene).new()
+			place.car_there = false   # Travel knows where it is
+			places[sim.person_map] = place
+			add_child(place)
+			move_child(place, monitor.get_index() + 1)
+			place.build()
+		place.sync(sim, stage.mate, Vector2.ZERO, stage.show_partner, 0.)
+		place.follow(sim.car if sim.aboard else sim.person, 0.)
+	for p: Scene in places.values():
+		p.show_on(p == place)
+	monitor.visible = place == null
+	buffer.render_target_update_mode = SubViewport.UPDATE_ALWAYS if place == null else SubViewport.UPDATE_DISABLED
 
 
 func restore(slot: String):
@@ -103,10 +134,7 @@ func restore(slot: String):
 		book.order = order
 		book.cargo = cargo
 		book.open("")
-		note = ""
-		stage.reset(sim)
-		stage.sync_cargo(cargo)
-		locals.visible = sim.person_map == "greystone"
+		arrive()
 	if not saves.message.is_empty():
 		book.tell(saves.message)
 
@@ -126,9 +154,17 @@ func _notification(what: int):
 
 func quit_safely():
 	if save(Saves.AUTO):
-		get_tree().quit()
+		leave()
 	else:
 		book.open("unsaved")
+
+
+# The sound server needs a moment to let go of what is still playing.
+func leave():
+	for p: Scene in places.values():
+		p.show_on(false)
+	await get_tree().create_timer(.1).timeout
+	get_tree().quit()
 
 
 func language():
@@ -147,10 +183,7 @@ func language():
 func enter_portal(portal: Dictionary) -> bool:
 	if portal.is_empty() or not sim.use_portal(portal):
 		return false
-	note = ""
-	stage.reset(sim)
-	stage.sync_cargo(cargo)
-	locals.visible = sim.person_map == "greystone"
+	arrive()
 	save(Saves.AUTO)
 	return true
 
@@ -172,7 +205,7 @@ func action(id: String):
 		"menu.new":
 			book.open("reset")
 		"menu.reset":
-			var fresh := Travel.new()
+			var fresh := Travel.new(WorldMap.START)
 			var story := Order.new()
 			var fresh_cargo := Cargo.new()
 			if saves and not saves.write(Saves.AUTO, fresh, story, fresh_cargo):
@@ -183,17 +216,14 @@ func action(id: String):
 			cargo = fresh_cargo
 			book.order = order
 			book.cargo = cargo
-			note = ""
 			book.open("")
-			stage.reset(sim)
-			stage.sync_cargo(cargo)
-			locals.visible = true
+			arrive()
 		"menu.language":
 			language()
 		"menu.quit":
 			quit_safely()
 		"menu.force":
-			get_tree().quit()
+			leave()
 
 
 func _unhandled_key_input(e: InputEvent):
@@ -227,10 +257,10 @@ func _unhandled_key_input(e: InputEvent):
 				enter_portal(p_hit)
 		KEY_SPACE, KEY_Q:
 			if not sim.aboard:
-				var job := locals.nearby(sim) if sim.person_map == "greystone" else ""
+				var job := locals.nearby(sim)
 				var container := sim.map.nearby_container(sim.person, false)
 				var portal := sim.map.nearby_portal(sim.person, false)
-				var place := sim.map.place(sim.person)
+				var spot := sim.map.place(sim.person)
 				if not note.is_empty():
 					note = ""
 				elif key == KEY_SPACE and not job.is_empty():
@@ -239,15 +269,15 @@ func _unhandled_key_input(e: InputEvent):
 					book.open_cargo(container, sim.near())
 				elif key == KEY_SPACE and not portal.is_empty():
 					enter_portal(portal)
-				elif not place.is_empty():
-					note = order.notice(place)
+				elif not spot.is_empty():
+					note = order.notice(spot)
 		KEY_H:
 			show_hud = not show_hud
-		KEY_T:
+		KEY_T when place == null:
 			stage.horizon.set_flood(not stage.horizon.flooded)
 			scale_readout.text = tr("area.tide" if stage.horizon.flooded else "area.dry")
 			transient = 1.7
-		KEY_TAB:
+		KEY_TAB when place == null:
 			resolution(not at_high_res)
 		KEY_P:
 			stage.show_partner = not stage.show_partner
@@ -259,14 +289,13 @@ func _unhandled_key_input(e: InputEvent):
 				else Window.MODE_FULLSCREEN
 			)
 		KEY_R, KEY_F2, KEY_2:
-			sim = Travel.new()
-			if e.physical_keycode in [KEY_2, KEY_F2]:
+			# R starts over in the shop's yard, 2 puts the car against the south wall of the old street
+			var street_test: bool = e.physical_keycode in [KEY_2, KEY_F2]
+			sim = Travel.new("greystone" if street_test else WorldMap.START)
+			if street_test:
 				sim.aboard = true
 				sim.car = Vector2(0, Map.YARD.end.y - Travel.RADIUS - .03)
-			note = ""
-			stage.reset(sim)
-			stage.sync_cargo(cargo)
-			locals.visible = true
+			arrive()
 			if sim.aboard:
 				stage.view = Vector2(0, sim.car.y - 3.55)
 
@@ -296,6 +325,7 @@ func _process(dt: float):
 		direction = replay.drive(self)
 		braking = replay.braking()
 	var paused := not book.mode.is_empty()
+	sim.crowd = place.crowd() if place else PackedVector2Array()
 	if not paused:
 		sim.advance(
 			direction,
@@ -307,6 +337,11 @@ func _process(dt: float):
 		sim.stop_on_foot()
 	var town_dt := d if book.mode in ["", "talk"] else 0.
 	stage.in_dialogue = book.mode == "talk"
+	if place:
+		var pace: Vector2 = stage.step_partner_follow(sim, town_dt)
+		place.sync(sim, stage.mate, pace, stage.show_partner, town_dt, locals.spots[book.who] if stage.in_dialogue else Vector2.INF)
+		tell(d, paused)
+		return
 	if stage.in_dialogue:
 		var speaker: Vector2 = locals.spots[book.who]
 		stage.walker.facing = 1 if speaker.x >= sim.person.x else -1
@@ -320,8 +355,13 @@ func _process(dt: float):
 	if stage.post_mat:
 		stage.post_mat.set_shader_parameter("stall_lamp", locals.lamp.visible)
 		stage.post_mat.set_shader_parameter("nora_boots", locals.spots["stall"])
-		stage.post_mat.set_shader_parameter("resident_a", locals.spots["garage"])
+		stage.post_mat.set_shader_parameter("resident_a", Vector2(99., 99.))   # Mack has moved to his yard
 		stage.post_mat.set_shader_parameter("resident_b", locals.spots["station"])
+	tell(d, paused)
+
+
+## Everything written over the picture.
+func tell(d: float, paused: bool):
 	transient -= d
 	book.remaining -= d
 	book.active = show_hud and not paused
@@ -333,6 +373,27 @@ func _process(dt: float):
 	book.queue_redraw()
 	if not replay.mode.is_empty():
 		replay.check(self)
+
+
+## Where to find somebody: the person, or the first way that leads to the map they are on. INF if there is none from here.
+func whereabouts(job: String) -> Vector2:
+	if job.is_empty():
+		return Vector2.INF
+	if locals.HOMES[job] == sim.person_map:
+		return locals.spots[job]
+	for portal in sim.map.portals:
+		var mine: bool = portal.allow_vehicle if sim.aboard else not portal.get("wheels_only", false)
+		if portal.target_map == locals.HOMES[job] and mine:
+			var zone: Rect2 = portal.zone
+			return (sim.car if sim.aboard else sim.person).clamp(zone.position, zone.end)
+	return Vector2.INF
+
+
+## A point of the map in the 1280 by 720 of the captions.
+func in_picture(p: Vector3) -> Vector2:
+	if place:
+		return place.at_pixel(p) * 1280. / Scene.W
+	return stage.cam.unproject_position(p) * Vector2(1280, 720) / Vector2(buffer.size)
 
 
 func update_hud():
@@ -360,16 +421,14 @@ func update_hud():
 		street.text = tr("town") + "    /    " + tr(area)
 	else:
 		street.text = tr(sim.map.title_key)
-	var job := locals.nearby(sim) if on_greystone else ""
-	var goal := order.target() if on_greystone else ""
-	if not goal.is_empty():
-		var dest: Vector2 = locals.spots[goal]
+	var job := locals.nearby(sim)
+	var goal := order.target()
+	var dest := whereabouts(goal)
+	if dest.is_finite():
 		book.pin = (
 			(
 				(
-					stage.cam.unproject_position(Vector3(dest.x, 0., dest.y))
-					* Vector2(1280, 720)
-					/ Vector2(buffer.size)
+					in_picture(Vector3(dest.x, sim.map.floor_at(dest), dest.y))
 				)
 				. round()
 			)
@@ -395,11 +454,11 @@ func update_hud():
 		hints.append(tr("hud.vehicle"))
 	else:
 		var container := sim.map.nearby_container(sim.person, false)
-		var place := sim.map.place(sim.person)
-		if place.is_empty() or sim.walking.length_squared() > .01:
+		var spot := sim.map.place(sim.person)
+		if spot.is_empty() or sim.walking.length_squared() > .01:
 			note = ""
-		if not place.is_empty():
-			street.text = tr("town") + "    /    " + tr(place[0])
+		if not spot.is_empty():
+			street.text = tr("town") + "    /    " + tr(spot[0])
 		if not note.is_empty():
 			help.text = tr(note) + "    " + tr("hud.note")
 			return
@@ -410,7 +469,7 @@ func update_hud():
 			hints.append(tr("hud.container").format({"box": tr(container.label_key)}))
 		elif not portal.is_empty():
 			hints.append(tr("hud.portal").format({"dest": tr(portal.label_key)}))
-		if not place.is_empty():
+		if not spot.is_empty():
 			hints.append(tr("hud.view" if (job.is_empty() and container.is_empty() and portal.is_empty()) else "hud.inspect"))
 		if sim.near():
 			hints.append(tr("hud.car"))

@@ -118,6 +118,7 @@ func _run():
 
 	var packed: PackedScene = load("res://yard.tscn")
 	yard = packed.instantiate()
+	yard.start_map = "greystone"
 	root.add_child(yard)
 
 	# Warm up Metal pipelines and settle camera before Frame 0

@@ -3,6 +3,11 @@ extends RefCounted
 ## Travel, SaveStore, Stage builders, and HUD read bounds, collision, portals, and containers here
 ## instead of hardcoding Greystone street constants.
 const Streets = preload("res://world/streets.gd")
+const Plan = preload("res://world/scenic/plan.gd")
+const GaragePlan = preload("res://world/places/garage/plan.gd")
+const START := "garage_yard"   # where a new game begins
+const IDS := ["greystone", "garage_yard", "garage_room", "bunkhouse", "keeper_ruin", "west_depot"]
+const FOOT_RADIUS := .34
 
 var id := ""
 var title_key := ""
@@ -16,14 +21,16 @@ var car_spawn := Vector2.ZERO
 var car_angle := 0.0
 var portals: Array[Dictionary] = []
 var containers: Array[Dictionary] = []
+var scene := ""      # script of a place that draws itself, see world/scenic; the other maps share world/stage.gd
+var plan: Plan       # its ground: turned blocks and heights. The other maps are flat and have straight ones
 
 
 static func all_ids() -> PackedStringArray:
-	return PackedStringArray(["greystone", "garage_room", "bunkhouse", "keeper_ruin", "west_depot"])
+	return PackedStringArray(IDS)
 
 
 static func has_map(map_id: String) -> bool:
-	return map_id in ["greystone", "garage_room", "bunkhouse", "keeper_ruin", "west_depot"]
+	return map_id in IDS
 
 
 static func is_interior(map_id: String) -> bool:
@@ -34,6 +41,8 @@ static func for_id(map_id: String):
 	match map_id:
 		"greystone":
 			return _greystone()
+		"garage_yard":
+			return _garage_yard()
 		"garage_room":
 			return _garage_room()
 		"bunkhouse":
@@ -52,12 +61,30 @@ func open_ground(p: Vector2, r: float) -> bool:
 		var near := p.clamp(s.position, s.end)
 		if near.distance_squared_to(p) < r * r:
 			return false
-	return true
+	return plan == null or plan.roomy(p, r)
+
+
+## Room to stand. A built place keeps less distance in depth, because the people in it are flat pictures.
+func footing(p: Vector2) -> bool:
+	if plan:
+		return yard.has_point(p) and plan.clear(p)
+	return open_ground(p, FOOT_RADIUS)
+
+
+func floor_at(p: Vector2) -> float:
+	return plan.floor_at(p) if plan else 0.0
+
+
+## One step that is not up or down a wall.
+func climbs(a: Vector2, b: Vector2) -> bool:
+	return plan == null or plan.climbs(a, b)
 
 
 func nearby_portal(pos: Vector2, aboard: bool) -> Dictionary:
 	for portal in portals:
 		if aboard and not bool(portal.get("allow_vehicle", false)):
+			continue
+		if not aboard and bool(portal.get("wheels_only", false)):
 			continue
 		var zone: Rect2 = portal.get("zone", Rect2())
 		if zone.has_point(pos):
@@ -98,12 +125,23 @@ static func _greystone():
 	m.car_angle = 0.0
 	m.portals = [
 		{
-			"id": "to_garage_room",
-			"label_key": "portal.enter_garage",
+			"id": "to_garage_yard",
+			"label_key": "portal.garage_yard",
 			"zone": Rect2(-9.4, -0.1, 1.9, 1.55),
-			"target_map": "garage_room",
-			"target_foot": Vector2(0.0, 2.25),
+			"target_map": "garage_yard",
+			"target_foot": Vector2(-3.05, 5.2),
 			"allow_vehicle": false,
+		},
+		{
+			"id": "drive_to_garage_yard",
+			"label_key": "portal.garage_yard",
+			"zone": Rect2(-9.6, 0.2, 5.6, 6.2),
+			"target_map": "garage_yard",
+			"target_foot": Vector2(-3.05, 5.2),
+			"target_car": Vector2(6.4, 7.7),
+			"target_angle": PI,
+			"allow_vehicle": true,
+			"wheels_only": true,
 		},
 		{
 			"id": "to_bunkhouse",
@@ -136,6 +174,51 @@ static func _greystone():
 	return m
 
 
+## The shop from the front, drawn by its own scene. The pickup stands in the lit bay.
+static func _garage_yard():
+	var m := new()
+	m.id = "garage_yard"
+	m.title_key = "place.garage"
+	m.scene = "res://world/places/garage/place.gd"
+	m.plan = GaragePlan.new()
+	m.yard = m.plan.yard
+	m.vehicle_allowed = true
+	m.foot_spawn = m.plan.spot
+	m.car_spawn = GaragePlan.PARKED
+	m.car_angle = GaragePlan.HEADING
+	m.portals = [
+		{
+			"id": "to_garage_room",
+			"label_key": "portal.enter_garage",
+			"zone": Rect2(-4.6, -0.4, 1.2, 1.2),
+			"target_map": "garage_room",
+			"target_foot": Vector2(0.0, 2.25),
+			"allow_vehicle": false,
+		},
+		{
+			"id": "to_greystone_east",
+			"label_key": "portal.street_east",
+			"zone": Rect2(9.6, 2.8, 4.4, 8.6),
+			"target_map": "greystone",
+			"target_foot": Vector2(-1.9, 3.6),
+			"target_car": Vector2(1.46, 3.12),
+			"target_angle": 0.0,
+			"allow_vehicle": true,
+		},
+		{
+			"id": "to_greystone_west",
+			"label_key": "portal.street_west",
+			"zone": Rect2(-13.6, 2.9, 10.1, 8.5),
+			"target_map": "greystone",
+			"target_foot": Vector2(-13.0, 3.6),
+			"target_car": Vector2(-15.0, 3.12),
+			"target_angle": PI,
+			"allow_vehicle": true,
+		},
+	]
+	return m
+
+
 static func _garage_room():
 	var m := new()
 	m.id = "garage_room"
@@ -152,11 +235,11 @@ static func _garage_room():
 	m.car_angle = 0.0
 	m.portals = [
 		{
-			"id": "to_greystone",
+			"id": "to_garage_yard",
 			"label_key": "portal.leave_garage",
 			"zone": Rect2(-1.3, 1.85, 2.6, 1.35),
-			"target_map": "greystone",
-			"target_foot": Vector2(-8.35, 0.85),
+			"target_map": "garage_yard",
+			"target_foot": Vector2(-4.0, 0.75),
 			"allow_vehicle": false,
 		},
 	]

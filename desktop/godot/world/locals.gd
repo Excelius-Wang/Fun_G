@@ -3,6 +3,7 @@ const Hd2dActor = preload("res://actors/hd2d_actor.gd")
 const Parts = preload("res://world/parts.gd")
 const Showcase = preload("res://world/showcase.gd")
 const Travel = preload("res://actors/travel.gd")
+const GaragePlan = preload("res://world/places/garage/plan.gd")
 # Unified Tier A cast mapping: every Greystone resident runs on Character Factory v2.2.
 const CAST := {
 	"garage": "mack",
@@ -12,11 +13,12 @@ const CAST := {
 # Two work spots per resident on the same stretch of pavement. Distances are
 # in street units. Stay off the driving line and leave both shop doors open.
 const ROUTES := {
-	"garage": [Vector2(-5.05, 1.32), Vector2(-7.2, 1.32), 5.0],
 	"stall": [Vector2(5.6, 1.31), Vector2(3.55, 1.31), 4.1],
 	"station": [Vector2(16.4, .99), Vector2(18.55, .99), 6.2],
 }
 const REACH := 2.65
+# Which map each of them works on. Mack is in his own yard, drawn by that place.
+const HOMES := {"garage": "garage_yard", "stall": "greystone", "station": "greystone"}
 var actors := {}
 var spots := {}
 var next := {}
@@ -29,6 +31,11 @@ var counter: MeshInstance3D
 
 
 func _ready():
+	var mack := Hd2dActor.new(CAST.garage)   # only for his face in a conversation
+	mack.hide()
+	add_child(mack)
+	actors["garage"] = mack
+	spots["garage"] = GaragePlan.MACK
 	for job in ROUTES:
 		var actor := Hd2dActor.new(String(CAST[job]))
 		add_child(actor)
@@ -88,7 +95,9 @@ func make_props():
 func nearby(travel: Travel) -> String:
 	if not travel.aboard:
 		for job in spots:
-			if travel.person.distance_to(spots[job]) <= REACH:
+			# The office door is close to Mack, so there one has to walk up to him
+			var reach := 1.6 if job == "garage" else REACH
+			if HOMES[job] == travel.person_map and travel.person.distance_to(spots[job]) <= reach:
 				return job
 	return ""
 

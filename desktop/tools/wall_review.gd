@@ -15,6 +15,7 @@ func _initialize():
 
 func start():
 	yard = Yard.new()
+	yard.start_map = "greystone"
 	root.add_child(yard)
 	yard.set_process(false)
 	for label in [yard.street, yard.scale_readout, yard.help]:

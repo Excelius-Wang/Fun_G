@@ -1,5 +1,5 @@
 extends Node
-## Keyboard-only round trip for both editor and native release. Always use
+## Keyboard-only round trip from the shop to the old street and back, for both editor and native release. Always use
 ## a fresh directory. Reopen it on the second launch with --town-reload.
 var output := ""
 var yard
@@ -37,6 +37,9 @@ func check(ok: bool, label: String):
 
 func capture(filename: String):
 	await wait_frames(4)
+	if DisplayServer.get_name() == "headless":   # the same walk without pictures
+		check(not yard.book.overflow and yard.help.size.x < 1240, "layout " + filename)
+		return
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	check(image.save_png(output.path_join(filename + ".png")) == OK, filename)
@@ -46,30 +49,39 @@ func capture(filename: String):
 		await wait_frames(115)
 
 
-func walk(key: Key, x: float):
-	var east := key == KEY_D
-	var start_x: float = yard.sim.person.x
+## Holds a key until the player is past a line: x for A and D, depth for W and S. Aboard it is the car that moves.
+func walk(key: Key, line: float):
+	var across := key in [KEY_A, KEY_D]
+	var onward := key in [KEY_D, KEY_S]
 	var ticks := 0
 	send(key, true)
 	for i in 540:
-		if yard.sim.person.x >= x if east else yard.sim.person.x <= x:
+		var at: Vector2 = yard.sim.car if yard.sim.aboard else yard.sim.person
+		var now := at.x if across else at.y
+		if now >= line if onward else now <= line:
 			break
 		# Reassert held keys after a window focus change, as in corner_review.
 		if not Input.is_physical_key_pressed(key):
 			send(key, true)
 		await wait_frames(1)
 		ticks += 1
-		if ticks == 6:
-			check(
-				yard.sim.running and yard.stage.walker.texture in yard.stage.walker.run_frames,
-				"run animation"
-			)
-	print("Run route ", start_x, " to ", x, " frames=", ticks)
+		if ticks == 6 and across and not yard.sim.aboard:   # there are no running pictures up and down yet
+			var walker = yard.place.cal if yard.place else yard.stage.walker
+			check(yard.sim.running and walker.texture in walker.run_frames, "run animation")
 	send(key, false)
-	var stopped: Vector2 = yard.sim.person
 	await wait_frames(10)
-	check(not yard.sim.running and yard.sim.person == stopped, "stop on release")
-	check(absf(yard.sim.person.x - x) < .12, "run")
+	var stopped: Vector2 = yard.sim.car if yard.sim.aboard else yard.sim.person
+	print("Route to ", line, " frames=", ticks, " at ", stopped)
+	await wait_frames(3)
+	check(not yard.sim.running and stopped == (yard.sim.car if yard.sim.aboard else yard.sim.person), "stop on release")
+	check(absf((stopped.x if across else stopped.y) - line) < (.4 if yard.sim.aboard else .12), "route to %.2f" % line)
+
+
+## Through a way out, by Enter.
+func travel(map_id: String):
+	await tap(KEY_ENTER)
+	await wait_frames(4)
+	check(yard.sim.person_map == map_id and (yard.place != null) == (map_id == "garage_yard"), "arrive at " + map_id)
 
 
 func meet(job: String):
@@ -93,7 +105,7 @@ func start(reload_game: bool):
 	if reload_game:
 		check(yard.order.pump == "filed" and yard.order.supper == "delivered", "reload story")
 		check(TranslationServer.get_locale().begins_with("en"), "language preference")
-		check(absf(yard.sim.person.x + 6.) < .12, "reload position")
+		check(yard.sim.person_map == "garage_yard" and yard.sim.car_map == "garage_yard" and yard.sim.car.y > 6., "reload position")
 		await tap(KEY_J)
 		await capture("resume")
 		await tap(KEY_J)
@@ -108,24 +120,19 @@ func start(reload_game: bool):
 		await capture("menu")
 	else:
 		await capture("start")
-		send(KEY_SHIFT, true)
-		send(KEY_W, true)
-		# Hold Shift to stroll cleanly onto the pavement in front of the parked truck.
-		for i in 90:
-			if yard.sim.person.y <= 1.3:
-				break
-			for held in [KEY_SHIFT, KEY_W]:
-				if not Input.is_physical_key_pressed(held):
-					send(held, true)
-			await wait_frames(1)
-		check(not yard.sim.running and yard.sim.person.y <= 1.3, "walk to pavement")
-		send(KEY_W, false)
-		send(KEY_SHIFT, false)
-		await walk(KEY_A, -6.)
+		# From the quay up to Mack beside the lit bay
+		await walk(KEY_D, -3.05)
+		await walk(KEY_W, .85)
 		await meet("garage")
 		await capture("liang")
 		await accept()
 		check(yard.order.pump == "asked", "accept")
+		# Down the steps, along the road and into the old street
+		await walk(KEY_S, 6.4)
+		await walk(KEY_D, 9.9)
+		await capture("road")
+		await travel("greystone")
+		await walk(KEY_W, 1.3)
 		await walk(KEY_D, 17.45)
 		await meet("station")
 		await capture("lu")
@@ -150,13 +157,31 @@ func start(reload_game: bool):
 		await accept()
 		check(yard.locals.boxes.visible and not yard.locals.bowls.visible, "delivery")
 		await capture("tins")
-		await walk(KEY_A, -6.)
+		await walk(KEY_A, -8.2)
+		await travel("garage_yard")
+		await walk(KEY_W, .85)
 		await meet("garage")
 		await accept()
 		check(yard.order.pump == "filed", "report")
 		await tap(KEY_J)
 		await capture("journal")
 		await tap(KEY_J)
+		# Out of the bay, down the ramp, round the corner and into the old street by car
+		await walk(KEY_D, -2.)
+		await tap(KEY_E)
+		check(yard.sim.aboard, "board in the bay")
+		await walk(KEY_S, 7.9)
+		await capture("ramp")
+		await walk(KEY_D, 9.8)
+		await travel("greystone")
+		check(yard.sim.aboard and yard.sim.car_map == "greystone", "pickup came along")
+		await capture("old_street")
+		await walk(KEY_A, -7.)
+		await travel("garage_yard")
+		check(yard.sim.aboard and yard.sim.fits(yard.sim.car, yard.sim.angle), "drive back to the shop")
+		await tap(KEY_E)
+		check(not yard.sim.aboard, "step out on the road")
+		await capture("back")
 		await tap(KEY_I)
 	check(not yard.book.overflow, "text fit")
 	print("Town walk ok=", errors == 0, " reload=", reload_game, " failures=", errors)

@@ -25,6 +25,7 @@ func _initialize():
 
 func start():
 	yard = Yard.new()
+	yard.start_map = "greystone"
 	root.add_child(yard)
 	yard.show_hud = false
 	root.add_child(title)

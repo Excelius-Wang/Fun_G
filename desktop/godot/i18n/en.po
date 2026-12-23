@@ -370,7 +370,16 @@ msgid "portal.enter_garage"
 msgstr "Enter Garage"
 
 msgid "portal.leave_garage"
-msgstr "Back to Street"
+msgstr "Back to the yard"
+
+msgid "portal.garage_yard"
+msgstr "To the garage"
+
+msgid "portal.street_east"
+msgstr "East on North Shore Road, into town"
+
+msgid "portal.street_west"
+msgstr "West on North Shore Road, to the West Gate"
 
 msgid "portal.to_west_depot"
 msgstr "Head to West Bank Depot"
@@ -424,10 +433,10 @@ msgid "cargo.pack_summary"
 msgstr "Pack  {s}/{ms} slots  ·  {w}/{mw} kg"
 
 msgid "cargo.truck_summary"
-msgstr "Truck  {s}/{ms} slots  ·  {w}/{mw} kg"
+msgstr "Pickup bed  {s}/{ms} slots  ·  {w}/{mw} kg"
 
 msgid "cargo.truck_far"
-msgstr "Truck not nearby (transfer locked)"
+msgstr "Pickup not nearby (transfer locked)"
 
 msgid "cargo.take"
 msgstr "Take  {item}  ({w}kg·{s}sl)  →  Pack"
@@ -457,13 +466,13 @@ msgid "cargo.pack_full"
 msgstr "Pack slots full"
 
 msgid "cargo.pack_overweight"
-msgstr "Too heavy to carry. Stash gear in the truck first"
+msgstr "Too heavy to carry. Stash gear in the pickup first"
 
 msgid "cargo.truck_full"
-msgstr "Truck slots full"
+msgstr "Pickup bed is full"
 
 msgid "cargo.truck_overweight"
-msgstr "Truck overloaded. Leave something behind"
+msgstr "Pickup overloaded. Leave something behind"
 
 msgid "cargo.controls"
 msgstr "↑ ↓  Select     Space  Move     B / Esc  Close"

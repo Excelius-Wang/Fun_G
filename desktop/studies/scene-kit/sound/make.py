@@ -7,7 +7,7 @@ import numpy as np
 
 from lib import HERE, RAW, SR, band, read, speed, write
 
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parents[2] / "godot/world/scenic/sounds"
 rng = np.random.default_rng(3)
 
 

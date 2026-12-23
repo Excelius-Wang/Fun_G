@@ -370,7 +370,16 @@ msgid "portal.enter_garage"
 msgstr "进入修理铺"
 
 msgid "portal.leave_garage"
-msgstr "回到北岸公路"
+msgstr "回到修理铺门口"
+
+msgid "portal.garage_yard"
+msgstr "去修理铺"
+
+msgid "portal.street_east"
+msgstr "沿北岸公路往东，进镇"
+
+msgid "portal.street_west"
+msgstr "沿北岸公路往西，去西门"
 
 msgid "portal.to_west_depot"
 msgstr "前往西岸货站"
@@ -424,10 +433,10 @@ msgid "cargo.pack_summary"
 msgstr "随身背包  {s}/{ms} 格  ·  {w}/{mw} kg"
 
 msgid "cargo.truck_summary"
-msgstr "半履带货舱  {s}/{ms} 格  ·  {w}/{mw} kg"
+msgstr "皮卡货斗  {s}/{ms} 格  ·  {w}/{mw} kg"
 
 msgid "cargo.truck_far"
-msgstr "半履带车不在近旁（无法装卸）"
+msgstr "皮卡不在近旁（无法装卸）"
 
 msgid "cargo.take"
 msgstr "取走  {item}  ({w}kg·{s}格)  →  背包"

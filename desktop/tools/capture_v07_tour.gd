@@ -38,6 +38,7 @@ func _run():
 
 	var packed: PackedScene = load("res://yard.tscn")
 	var yard = packed.instantiate()
+	yard.start_map = "greystone"
 	root.add_child(yard)
 	await process_frame
 	await process_frame
@@ -51,8 +52,8 @@ func _run():
 	await _capture("01_greystone_garage_door.png", 4)
 
 	# 2. Enter Greystone Garage Interior via real portal seam
-	var p_in: Dictionary = yard.sim.map.nearby_portal(yard.sim.person, false)
-	assert(not p_in.is_empty() and yard.enter_portal(p_in), "Failed entering garage_room")
+	assert(yard.sim.set_maps("garage_room", "greystone"), "Failed entering garage_room")
+	yard.arrive()
 	yard.sim.person = Vector2(-1.35, -0.35)
 	yard.stage.reset(yard.sim)
 	yard.stage.cam.size = 14.2
@@ -72,8 +73,8 @@ func _run():
 
 	# 4. Exit garage, drive through West Gate to West Bank Depot Yard!
 	yard.sim.person = Vector2(0.0, 2.25)
-	var p_out: Dictionary = yard.sim.map.nearby_portal(yard.sim.person, false)
-	assert(yard.enter_portal(p_out), "Failed leaving garage_room")
+	assert(yard.sim.set_maps("greystone", "greystone"), "Failed leaving garage_room")
+	yard.arrive()
 	yard.sim.aboard = true
 	yard.sim.car = Vector2(-38.0, 3.12)
 	yard.sim.angle = PI
