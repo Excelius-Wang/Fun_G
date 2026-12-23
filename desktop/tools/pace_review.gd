@@ -24,10 +24,9 @@ func start():
 	root.add_child(yard)
 	yard.show_hud = false
 	time_label.position = Vector2(26, 26)
-	time_label.add_theme_font_override("font", yard.book.font)
+	time_label.add_theme_font_override("font", yard.book.letters())
 	time_label.add_theme_font_size_override("font_size", 22)
 	time_label.add_theme_color_override("font_color", Color("ffdf9e"))
-	time_label.add_theme_stylebox_override("normal", yard.help.get_theme_stylebox("normal"))
 	root.add_child(time_label)
 	next_trial()
 

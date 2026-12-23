@@ -38,12 +38,12 @@ func check(ok: bool, label: String):
 func capture(filename: String):
 	await wait_frames(4)
 	if DisplayServer.get_name() == "headless":   # the same walk without pictures
-		check(not yard.book.overflow and yard.help.size.x < 1240, "layout " + filename)
+		check(not yard.book.overflow and not yard.hud.overflow, "layout " + filename)
 		return
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	check(image.save_png(output.path_join(filename + ".png")) == OK, filename)
-	check(not yard.book.overflow and yard.help.size.x < 1240, "layout " + filename)
+	check(not yard.book.overflow and not yard.hud.overflow, "layout " + filename)
 	print("capture ", filename, " ", yard.sim.person, " ", yard.book.who)
 	if slow:
 		await wait_frames(115)
@@ -91,10 +91,19 @@ func meet(job: String):
 
 
 func accept():
+	await listen()
 	await tap(KEY_1)
 	if slow:
 		await wait_frames(75)
+	await listen()
 	await tap(KEY_SPACE)
+
+
+## The first press only finishes the sentence that is being written.
+func listen():
+	if yard.book.typing():
+		await tap(KEY_SPACE)
+	check(not yard.book.typing(), "whole sentence")
 
 
 func start(reload_game: bool):
@@ -151,12 +160,14 @@ func start(reload_game: bool):
 			await tap(KEY_I)
 			await capture("english")
 			await tap(KEY_I)
+		await listen()
 		await tap(KEY_DOWN)
 		check(yard.order.supper == "message", "navigation without commitment")
 		await tap(KEY_ENTER)
 		check(yard.order.supper == "carrying", "pack")
 		if slow:
 			await wait_frames(70)
+		await listen()
 		await tap(KEY_SPACE)
 		await walk(KEY_D, 17.45)
 		await meet("station")

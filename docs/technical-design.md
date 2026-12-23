@@ -13,7 +13,7 @@
 | 新画法的场景 | [scene.gd](../desktop/godot/world/scenic/scene.gd)、[plan.gd](../desktop/godot/world/scenic/plan.gd)、[places/garage/](../desktop/godot/world/places/garage/place.gd)、[pickup.gd](../desktop/godot/actors/pickup/pickup.gd) | 每个场景自带镜头、灯光、像素合成和声音，不经过 `stage.gd`。地图登记里写了 `scene`，`yard.gd` 就改显示它，旧画面停止渲染。`plan.gd` 只有数字，管地面高低、挡人的块和只拦车的边，人车规则仍由 `Travel` 判断。场景第一次到才搭，搭好后留着。 |
 | 委托与货舱 | [pump_order.gd](../desktop/godot/gameplay/pump_order.gd)、[cargo_ledger.gd](../desktop/godot/gameplay/cargo_ledger.gd) | `PumpOrder` 保存委托进度；`CargoLedger` 统一管理容器、随身背包与车厢货舱的原子转运（容量为试验输入，任务道具零占格零负重，失败原子回滚、总量守恒）。 |
 | 世界与场景工厂 | [stage.gd](../desktop/godot/world/stage.gd)、[locals.gd](../desktop/godot/world/locals.gd)、[world/kit/](../desktop/godot/world/kit/architecture_kit.gd)、[world/maps/](../desktop/godot/world/maps/west_depot_stage.gd) | 正交 38° 镜头、像素人物与多地图根节点切换；现有空间用[场景工厂 v1.2](archives/scene-workflow-v1.2.md)的参数化套件与 2.5D 英雄道具卡，新做或重做的室外场景改按[场景工作流 v2.0](art/scene-workflow.md)，实景拾取物显隐随 `CargoLedger` 同步。 |
-| 界面与语言 | [fieldbook.gd](../desktop/godot/interface/fieldbook.gd)、[翻译目录](../desktop/godot/i18n/) | 文本键、占位符、选项动作、货舱转运提示与任务标识分开。中文与英文可随时切换。偏好独立保存在设置中。 |
+| 界面与语言 | [fieldbook.gd](../desktop/godot/interface/fieldbook.gd)（手记、行囊、菜单）、[voices.gd](../desktop/godot/interface/voices.gd)（对话）、[hud.gd](../desktop/godot/interface/hud.gd)（走路和开车时的提示）、[界面工具](../desktop/tools/ui-kit/README.md)、[翻译目录](../desktop/godot/i18n/) | 文本键、占位符、选项动作、货舱转运提示与任务标识分开。中文与英文可随时切换。偏好独立保存在设置中。 |
 | 存读档 | [save_store.gd](../desktop/godot/persistence/save_store.gd) | JSON v2 持久化 `map`（人物所在图）、`car_map`（车辆所在图）、人车位置、委托与 `cargo` 快照，并在内存中无损迁移合法 v1 灰石镇存档。新模型校验成功后才替换运行状态，保留临时写入、`.bak` 备份与未知高版本锁护。 |
 
 **一个例子。** 玩家选送面时，对话界面把动作交给委托规则。规则根据当前进度决定是否接受，镇民和手记读取进度更新表现，存档写入任务标识。读回后可以重新生成灯、碗和饭盒。无需保存对话控件、当前动画帧或显示语言。

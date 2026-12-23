@@ -18,8 +18,7 @@ func start():
 	yard.start_map = "greystone"
 	root.add_child(yard)
 	yard.set_process(false)
-	for label in [yard.street, yard.scale_readout, yard.help]:
-		label.hide()
+	yard.hud.hide()
 	root.add_child(title)
 	title.position = Vector2(30, 28)
 	title.add_theme_font_size_override("font_size", 30)
@@ -33,7 +32,7 @@ func start():
 	pad.content_margin_top = 9
 	pad.content_margin_bottom = 9
 	title.add_theme_stylebox_override("normal", pad)
-	title.add_theme_font_override("font", yard.help.get_theme_font("font"))
+	title.add_theme_font_override("font", yard.book.letters())
 
 
 func _process(_delta: float) -> bool:

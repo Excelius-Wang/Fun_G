@@ -154,7 +154,7 @@ msgid "task.motor"
 msgstr "Bring the motor back to Mack at the garage"
 
 msgid "task.handed"
-msgstr "Motor handed to Mack · The story stops here for now"
+msgstr "Motor handed over. The story stops here for now"
 
 msgid "supper.message"
 msgstr "Pass the word to Nora at the stall (optional)"
@@ -249,27 +249,6 @@ msgstr "Manual save written"
 msgid "town"
 msgstr "Greystone"
 
-msgid "area.road"
-msgstr "North Shore Road"
-
-msgid "area.south"
-msgstr "South Street"
-
-msgid "area.lane"
-msgstr "Salt Lane"
-
-msgid "area.west"
-msgstr "West Junction"
-
-msgid "area.east"
-msgstr "East Junction"
-
-msgid "area.freight"
-msgstr "Depot Road"
-
-msgid "area.garage"
-msgstr "Garage"
-
 msgid "area.tide"
 msgstr "Preview    /    Brine rising"
 
@@ -280,25 +259,25 @@ msgid "hud.talk"
 msgstr "Space  Talk to {person}"
 
 msgid "hud.move"
-msgstr "W A S D  Run     Hold Shift to walk"
+msgstr "W A S D  Run     Shift  Walk"
 
 msgid "hud.car"
 msgstr "E  Board"
 
 msgid "hud.view"
-msgstr "Space  Inspect"
+msgstr "Space  Look at {place}"
 
 msgid "hud.note"
 msgstr "Space  Close"
 
 msgid "hud.drive"
-msgstr "Steer with WASD"
+msgstr "W A S D  Drive"
 
 msgid "hud.back"
 msgstr "Reversing"
 
 msgid "hud.blocked"
-msgstr "Blocked · turn or reverse"
+msgstr "No way through. Try another direction"
 
 msgid "hud.vehicle"
 msgstr "Shift  Creep     Space  Brake     E  Exit"
@@ -309,11 +288,8 @@ msgstr "J  Journal     Esc  Menu"
 msgid "hud.reply"
 msgstr "Got it."
 
-msgid "hud.controls"
-msgstr "↑ ↓  Select     Space  Confirm     Esc  Leave"
-
 msgid "hud.inspect"
-msgstr "Q  Inspect shop"
+msgstr "Q  Look at {place}"
 
 msgid "journal.title"
 msgstr "Oldshore Journal"
@@ -346,22 +322,22 @@ msgid "journal.empty"
 msgstr "Two blue-rimmed bowls sit on the noodle counter."
 
 msgid "journal.return"
-msgstr "J  /  Esc    Close journal"
+msgstr "J  Close journal"
 
 msgid "menu.title"
-msgstr "Greystone   /   Pause"
+msgstr "Taking a break"
 
 msgid "menu.continue"
 msgstr "Resume"
 
 msgid "menu.save"
-msgstr "Save bookmark    K"
+msgstr "Save bookmark"
 
 msgid "menu.load"
-msgstr "Load bookmark    L"
+msgstr "Load bookmark"
 
 msgid "menu.language"
-msgstr "Language    I     English  /  简体中文"
+msgstr "Language: English"
 
 msgid "menu.new"
 msgstr "New game"
@@ -373,7 +349,7 @@ msgid "menu.controls"
 msgstr "R  Reset position     H  HUD     F  Fullscreen     Tab  Detail     T  Tide"
 
 msgid "menu.confirm"
-msgstr "Starting over replaces autosave. Your bookmark stays safe."
+msgstr "Starting over replaces the autosave.\nYour bookmark stays."
 
 msgid "menu.reset"
 msgstr "Start over"
@@ -385,7 +361,7 @@ msgid "menu.force"
 msgstr "Quit without saving"
 
 msgid "menu.auto"
-msgstr "Quest progress saves automatically. Your bookmark is separate."
+msgstr "Progress saves itself.\nYour bookmark is kept apart."
 
 msgid "save.settings"
 msgstr "Language preference could not be saved"
@@ -456,29 +432,20 @@ msgstr "Heavy Relay Pack"
 msgid "item.motor_rubbing"
 msgstr "Motor Nameplate Rubbing"
 
-msgid "cargo.title"
-msgstr "Pack & Cargo Bay"
-
-msgid "cargo.pack_summary"
-msgstr "Pack  {s}/{ms} slots  ·  {w}/{mw} kg"
-
-msgid "cargo.truck_summary"
-msgstr "Pickup bed  {s}/{ms} slots  ·  {w}/{mw} kg"
-
 msgid "cargo.truck_far"
-msgstr "Pickup not nearby (transfer locked)"
+msgstr "The pickup is too far away"
 
 msgid "cargo.take"
-msgstr "Take  {item}  ({w}kg·{s}sl)  →  Pack"
+msgstr "Put {item} in the pack"
 
 msgid "cargo.put"
-msgstr "Return  {item}  ({w}kg)  →  {box}"
+msgstr "Put {item} back"
 
 msgid "cargo.load"
-msgstr "Load  {item}  ({w}kg·{s}sl)  →  Truck"
+msgstr "Load {item} onto the pickup"
 
 msgid "cargo.unload"
-msgstr "Unload  {item}  ({w}kg)  →  Pack"
+msgstr "Take {item} off the pickup"
 
 msgid "cargo.empty_box"
 msgstr "Nothing left inside."
@@ -493,10 +460,10 @@ msgid "cargo.not_enough"
 msgstr "Item no longer in container"
 
 msgid "cargo.pack_full"
-msgstr "Pack slots full"
+msgstr "No room left in the pack"
 
 msgid "cargo.pack_overweight"
-msgstr "Too heavy to carry. Stash gear in the pickup first"
+msgstr "Too heavy to carry. Load something onto the pickup first"
 
 msgid "cargo.truck_full"
 msgstr "Pickup bed is full"
@@ -505,7 +472,7 @@ msgid "cargo.truck_overweight"
 msgstr "Pickup overloaded. Leave something behind"
 
 msgid "cargo.controls"
-msgstr "↑ ↓  Select     Space  Move     B / Esc  Close"
+msgstr "↑ ↓  Select     Space  Move     B  Close"
 
 msgid "hud.portal"
 msgstr "Space  {dest}"
@@ -581,3 +548,18 @@ msgstr "Weathered wanted posters and handwritten North Shore route notes pinned 
 
 msgid "sign.auto_salvage"
 msgstr "Auto Salvage · Towing"
+
+msgid "cargo.pack"
+msgstr "Pack"
+
+msgid "cargo.truck"
+msgstr "Pickup bed"
+
+msgid "cargo.load_now"
+msgstr "{w}/{mw} kg"
+
+msgid "journal.done"
+msgstr "DONE"
+
+msgid "cargo.heft"
+msgstr "{w} kg, {s} slots"

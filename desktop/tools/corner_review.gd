@@ -41,7 +41,7 @@ func start():
 	pad.content_margin_top = 9
 	pad.content_margin_bottom = 9
 	title.add_theme_stylebox_override("normal", pad)
-	title.add_theme_font_override("font", yard.help.get_theme_font("font"))
+	title.add_theme_font_override("font", yard.book.letters())
 
 
 func send(code: int, on: bool):

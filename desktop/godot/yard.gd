@@ -21,14 +21,11 @@ var charts := {}                   # maps looked up for the way to somewhere els
 var places := {}                   # built the first time one gets there, then kept
 var buffer := SubViewport.new()
 var monitor := TextureRect.new()
-var help := Label.new()
-var scale_readout := Label.new()
-var street := Label.new()
+var hud := preload("res://interface/hud.gd").new()
 var note := ""
 var replay := preload("res://check/replay.gd").new()
 var at_high_res := true
 var show_hud := true
-var transient := 0.
 
 
 func _ready():
@@ -66,27 +63,7 @@ func _ready():
 	monitor.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	monitor.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(monitor)
-	var face := SystemFont.new()
-	face.font_names = PackedStringArray(["PingFang SC", "Noto Sans CJK SC", "WenQuanYi Zen Hei", "Microsoft YaHei"])
-	face.font_weight = 600
-	for label in [help, scale_readout, street]:
-		label.add_theme_font_override("font", face)
-		label.add_theme_font_size_override("font_size", 17)
-		label.add_theme_color_override("font_color", Color("ffe5ad"))
-		var panel := StyleBoxFlat.new()
-		panel.bg_color = Color("201c29dc")
-		panel.border_color = Color("df9247")
-		panel.border_width_left = 4
-		panel.content_margin_left = 14
-		panel.content_margin_right = 16
-		panel.content_margin_top = 7
-		panel.content_margin_bottom = 7
-		label.add_theme_stylebox_override("normal", panel)
-		add_child(label)
-	help.position = Vector2(24, 650)
-	street.position = Vector2(24, 24)
-	scale_readout.position = Vector2(24, 72)
-	book.font = face
+	add_child(hud)
 	book.order = order
 	book.cargo = cargo
 	add_child(book)
@@ -119,10 +96,17 @@ func arrive():
 		place.sync(sim, stage.mate, Vector2.ZERO, stage.show_partner, 0.)
 		place.follow(sim.car if sim.aboard else sim.person, 0.)
 	recount()
+	hud.arrive(tr(sim.map.title_key), latin(sim.map.title_key))
 	for p: Scene in places.values():
 		p.show_on(p == place)
 	monitor.visible = place == null
 	buffer.render_target_update_mode = SubViewport.UPDATE_ALWAYS if place == null else SubViewport.UPDATE_DISABLED
+
+
+## The English name goes under the Chinese one on the sign of a place.
+func latin(key: String) -> String:
+	var english := TranslationServer.get_translation_object("en")
+	return "" if TranslationServer.get_locale().begins_with("en") or english == null else String(english.get_message(key))
 
 
 ## Tell the story and the maps where the motor is by now.
@@ -185,7 +169,6 @@ func language():
 	var locale := "en" if TranslationServer.get_locale().begins_with("zh") else "zh_CN"
 	TranslationServer.set_locale(locale)
 	get_window().title = tr("game.title")
-	transient = 0.
 	if saves:
 		var prefs := ConfigFile.new()
 		prefs.set_value("interface", "language", locale)
@@ -280,7 +263,7 @@ func _unhandled_key_input(e: InputEvent):
 				if not note.is_empty():
 					note = ""
 				elif key == KEY_SPACE and not job.is_empty():
-					book.talk(job, locals.actors[job].frames[0])
+					book.talk(job)
 				elif key == KEY_SPACE and not container.is_empty():
 					book.open_cargo(container, sim.near())
 				elif key == KEY_SPACE and not portal.is_empty():
@@ -291,8 +274,7 @@ func _unhandled_key_input(e: InputEvent):
 			show_hud = not show_hud
 		KEY_T when place == null:
 			stage.horizon.set_flood(not stage.horizon.flooded)
-			scale_readout.text = tr("area.tide" if stage.horizon.flooded else "area.dry")
-			transient = 1.7
+			book.tell("area.tide" if stage.horizon.flooded else "area.dry")
 		KEY_TAB when place == null:
 			resolution(not at_high_res)
 		KEY_P:
@@ -319,8 +301,7 @@ func _unhandled_key_input(e: InputEvent):
 func resolution(high: bool):
 	at_high_res = high
 	buffer.size = Vector2i(2560, 1440) if high else Vector2i(1280, 720)
-	transient = 1.7
-	scale_readout.text = tr("town") + "    /    %d × %d" % [buffer.size.x, buffer.size.y]
+	book.tell("%d × %d" % [buffer.size.x, buffer.size.y])
 
 
 func axis(neg, neg2, pos, pos2) -> float:
@@ -378,14 +359,15 @@ func _process(dt: float):
 
 ## Everything written over the picture.
 func tell(d: float, paused: bool):
-	transient -= d
 	book.remaining -= d
+	if book.mode == "talk":   # the words go over the speaker, the answers under Cal
+		var talker: Vector2 = locals.spots[book.who]
+		book.voices.head = in_picture(Vector3(talker.x, sim.map.floor_at(talker) + (2.15 if place else 2.55), talker.y))
+		book.voices.feet = over(sim.person, 0)
 	book.active = show_hud and not paused
-	help.visible = book.active
-	street.visible = book.active
-	scale_readout.visible = book.active and transient > 0
+	hud.visible = book.active
 	if book.active:
-		update_hud()
+		update_hud(d)
 	book.queue_redraw()
 	if not replay.mode.is_empty():
 		replay.check(self)
@@ -432,83 +414,68 @@ func in_picture(p: Vector3) -> Vector2:
 	return stage.cam.unproject_position(p) * Vector2(1280, 720) / Vector2(buffer.size)
 
 
-func update_hud():
+func update_hud(d: float):
 	var focus := sim.car if sim.aboard else sim.person
-	var on_greystone := sim.person_map == "greystone"
-	if on_greystone:
-		var area := "area.road"
-		if focus.y > 16.:
-			area = "area.south"
-		elif focus.y > 7.0:
-			if absf(focus.x - Map.GAP) < 2.:
-				area = "area.lane"
-			else:
-				area = "area.west" if focus.x < 0 else "area.east"
-		elif focus.x < -24.:
-			area = "place.west"
-		elif focus.x > 25.:
-			area = "area.freight"
-		elif focus.x > 13.:
-			area = "place.water"
-		elif focus.x < -11.:
-			area = "place.market"
-		elif focus.x < 2.:
-			area = "area.garage"
-		street.text = tr("town") + "    /    " + tr(area)
-	else:
-		street.text = tr(sim.map.title_key)
+	var moving := absf(sim.speed) > .05 if sim.aboard else sim.walking.length_squared() > .01
 	var job := locals.nearby(sim)
 	var goal := order.target()
 	var dest := whereabouts(goal)
+	var now := {"task": "", "aside": "", "goal": Vector2.INF, "arrow": Vector2.ZERO}
+	if not goal.is_empty():
+		var errand_first := goal == "stall" or order.supper == "carrying"
+		now.task = tr(order.errand() if errand_first else order.task())
+		if order.supper == "message" and not errand_first:   # one that can wait hangs below
+			now.aside = tr(order.errand())
 	if dest.is_finite():
-		book.pin = (
-			(
-				(
-					in_picture(Vector3(dest.x, sim.map.floor_at(dest), dest.y))
-				)
-				. round()
-			)
-			- Vector2(0, 126)
-		)
-		book.near = job == goal
+		now.goal = over(dest, HEAD if goal in locals.spots and dest == locals.spots[goal] else ROAD)
 		var delta := dest - focus
-		if absf(delta.x) > absf(delta.y):
-			book.direction = "→" if delta.x > 0 else "←"
-		else:
-			book.direction = "↓" if delta.y > 0 else "↑"
-		if book.near:
-			book.direction = "◆"
-	else:
-		book.pin = Vector2(-999.0, -999.0)
-	var hints: Array[String] = []
+		if job != goal and delta.length() > 1.7:
+			now.arrow = Vector2(signf(delta.x), 0) if absf(delta.x) > absf(delta.y) else Vector2(0, signf(delta.y))
+	var prompts: Array[String] = []
+	var keys: Array[String] = []
+	var at := focus
+	var rise := HEAD
 	var portal := sim.map.nearby_portal(focus, sim.aboard)
 	if sim.aboard:
-		var cue := "hud.drive" if not sim.backing else "hud.back"
-		hints.append(tr("hud.blocked" if sim.blocked else cue))
+		if sim.blocked or sim.backing:
+			prompts.append(tr("hud.blocked" if sim.blocked else "hud.back"))
 		if not portal.is_empty():
-			hints.append(tr("hud.portal_drive").format({"dest": tr(portal.label_key)}))
-		hints.append(tr("hud.vehicle"))
+			prompts.append(tr("hud.portal_drive").format({"dest": tr(portal.label_key)}))
+		keys.append(tr("hud.drive"))
+		keys.append_array(tr("hud.vehicle").split("     "))
 	else:
 		var container := sim.map.nearby_container(sim.person, false)
 		var spot := sim.map.place(sim.person)
-		if sim.walking.length_squared() > .01:
+		if moving:
 			note = ""
-		if not spot.is_empty():
-			street.text = tr("town") + "    /    " + tr(spot[0])
-		if not note.is_empty():
-			help.text = tr(note) + "    " + tr("hud.note")
-			return
-		hints.append(tr("hud.move"))
 		if not job.is_empty():
-			hints.append(tr("hud.talk").format({"person": tr(Order.PEOPLE[job][0])}))
+			prompts.append(tr("hud.talk").format({"person": tr(Order.PEOPLE[job][0])}))
+			at = locals.spots[job]
 		elif not container.is_empty():
-			hints.append(tr("hud.container").format({"box": tr(container.label_key)}))
+			prompts.append(tr("hud.container").format({"box": tr(container.label_key)}))
+			at = container.pos
+			rise = THING
 		elif not portal.is_empty():
-			hints.append(tr("hud.portal").format({"dest": tr(portal.label_key)}))
+			prompts.append(tr("hud.portal").format({"dest": tr(portal.label_key)}))
 		if not spot.is_empty():
-			hints.append(tr("hud.view" if (job.is_empty() and container.is_empty() and portal.is_empty()) else "hud.inspect"))
+			prompts.append(tr("hud.view" if prompts.is_empty() else "hud.inspect").format({"place": tr(spot[0])}))
 		if sim.near():
-			hints.append(tr("hud.car"))
-	hints.append(tr("hud.cargo"))
-	hints.append(tr("hud.tools"))
-	help.text = "      ".join(hints)
+			if prompts.is_empty():
+				at = sim.car
+			prompts.append(tr("hud.car"))
+		keys.append_array(tr("hud.move").split("     "))
+	keys.append(tr("hud.cargo"))
+	keys.append_array(tr("hud.tools").split("     "))
+	now.merge({"prompts": prompts, "prompt_at": over(at, rise), "keys": keys, "note": note})
+	hud.tick(d, moving, now)
+
+
+## How far a hint hangs over a head, over a thing, or over the road itself.
+const HEAD := 126
+const THING := 64
+const ROAD := 14
+
+
+## A place on the ground in the 1280 by 720 of the captions, lifted by one of the heights above.
+func over(at: Vector2, rise: int) -> Vector2:
+	return in_picture(Vector3(at.x, sim.map.floor_at(at), at.y)).round() - Vector2(0, rise)

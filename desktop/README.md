@@ -20,7 +20,7 @@
 | B | 打开行囊，车在旁边时可以装卸 |
 | Q | 在店前查看或收起线索，有人在旁边也能读 |
 | E | 靠近车辆上车，停稳下车 |
-| 上下方向键、W/S | 在对话或菜单里选择，按空格或回车确认。也可按对应数字直接选 |
+| 上下方向键、W/S | 在对话、行囊或菜单里选择，左右键也行。按空格或回车确认。对白没写完时，第一下先显示整句。也可按对应数字直接选 |
 | J | 打开或收起手记 |
 | Esc | 离开对话或关闭手记。在街上打开菜单，可重新开始或保存退出 |
 | K、L | 手动存档、读取手动存档。也可用 F5、F9 |
@@ -52,7 +52,7 @@
 ## 扩展与本地化
 
 - [入口](godot/yard.gd)连接键盘、角色移动、对话与场景。[移动规则](godot/actors/travel.gd)和[委托规则](godot/gameplay/pump_order.gd)都能脱离渲染运行。交还拓印与两份面各有自己的状态。可选操作由当前对白给出，重复交付和跳步不生效。下一份委托可独立维护自己的规则，在存档的 `quests` 下增加一个稳定标识。
-- [镇民](godot/world/locals.gd)控制巡回位置、朝向、灯、碗和饭盒。[像素人物](godot/actors/neighbour.gd)复用步态。[界面](godot/interface/fieldbook.gd)按进度展示手记和对话。替换视角或绘制方式时可以保留任务数据。GDScript 与渲染实现仍依赖 Godot，换引擎需要移植。
+- [镇民](godot/world/locals.gd)控制巡回位置、朝向、灯、碗和饭盒。[像素人物](godot/actors/neighbour.gd)复用步态。[界面](godot/interface/fieldbook.gd)按进度展示手记和对话，[行走提示](godot/interface/hud.gd)单独一份，图片和字体出自[界面工具](tools/ui-kit/README.md)。替换视角或绘制方式时可以保留任务数据。GDScript 与渲染实现仍依赖 Godot，换引擎需要移植。
 - 玩家文本集中在[简体中文](godot/i18n/zh_CN.po)和[英文](godot/i18n/en.po)。两份词条的 `msgid` 一一对应。新增语言在 [project.godot](godot/project.godot) 的 `locale/translations` 注册，更新入口的语言切换和菜单显示。保留 `{person}` 等参数，检查长对白和[招牌](godot/world/sign.gd)的实际宽度。默认中文，英文供试验。语言偏好单独存放。
 - [存档](godot/persistence/save_store.gd)使用版本化 JSON，Mac 默认目录为 `~/Library/Application Support/Fun_G/v06/`。任务进度变化、菜单保存退出和正常关闭时写入 `arrival.json`，启动自动续玩。K 写入独立的 `bookmark.json`。重新开始会二次确认，保留手动档。每次写入先校验临时文件，旧档留作 `.bak`。遇到损坏先尝试备份，版本不识别时保护原档。保存地图、人物与车的位置、车朝向、乘坐状态和任务选择。读档后车辆静止，临时对话和工作动作从头开始。
 - [剧情检查](tools/story_checks.gd)遍历可达的任务组合，检查两种语言、越序、重复交付、异常坐标和坏档回退。[实机回放](godot/check/town_walk.gd)通过 Godot 按键队列步行完成委托，再跨进程读回进度、切换语言并走另一个分支。测试单独使用临时目录。
@@ -110,7 +110,7 @@ FUN_G_BUILTIN_ONLY=1 desktop/tools/macos.sh proof
 FUN_G_BUILTIN_ONLY=1 desktop/tools/macos.sh all
 ```
 
-- `test` 无窗口执行移动、场地、路口、剧情、存档和翻译检查，再用按键走一遍委托。`proof` 再用图形设备跑[自动回放](godot/check/replay.gd)，导出街角、转向、上下车和不同精度下的画面，检查拐角按键、天空和屋顶遮挡。
+- `test` 无窗口执行移动、场地、路口、剧情、存档、翻译和界面排版检查，再用按键走一遍委托。`proof` 再用图形设备跑[自动回放](godot/check/replay.gd)，导出街角、转向、上下车和不同精度下的画面，检查拐角按键、天空和屋顶遮挡。
 - `all` 继续构建、校验签名、打包、运行成品和测帧。也可用 `build` 仅构建并检查成品，`bench` 复测已有应用。可用 `OUTPUT_SIZE` 改变测试窗口大小。
 - 给程序传入 `-- --tour` 播放 1,364 帧脚本路线。按每秒 60 帧录制时，约第 6 秒演示倒行，第 11 秒演示掉头，第 17～19 秒演示顶墙转出。录像采用固定时间步，不能用来判断运行速度。
 - [角色检查脚本](tools/sprite_review.gd)接受一个绝对输出目录。用 Godot 的 `--headless --path desktop/godot --script` 加脚本绝对路径，再传入 `--` 和该目录，可导出动作帧。

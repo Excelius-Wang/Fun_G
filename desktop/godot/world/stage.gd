@@ -451,7 +451,7 @@ func sync(m: Travel, dt: float, px: float):
 		overlook = 1.88 * (1. - smoothstep(0., 8., view.y))
 	# Make room for the conversation without hiding the speakers behind the text.
 	framing = move_toward(framing, 1. if in_dialogue else 0., dt * 5.)
-	target.y = lerpf(target.y, subject.y + .7, smoothstep(0., 1., framing))
+	target.y = lerpf(target.y, subject.y + 1.4, smoothstep(0., 1., framing))
 	view = view.lerp(target, 1. - exp(-7.5 * dt))
 	# Snap only the projected camera. Physics stays continuous.
 	var focus := Vector3(0, 0.95 if is_indoor else 1.56, 0) + cam.basis.y * snappedf(overlook, 1. / px)

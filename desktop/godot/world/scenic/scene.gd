@@ -439,7 +439,7 @@ func sync(m: Travel, mate: Companion, mate_pace: Vector2, along: bool, dt: float
 	if m.aboard:
 		follow(m.car + m.motion * 0.38, dt, 3.0)   # looks as far ahead as the camera trails behind
 	else:
-		follow(m.person, dt, 1.6 if not talk_to.is_finite() else 4.6)
+		follow(m.person, dt, 1.6 if not talk_to.is_finite() else 5.6)   # room for the answers below
 
 
 ## Whether a townsperson on the way from a to b would walk into Cal or the pickup.

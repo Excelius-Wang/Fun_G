@@ -249,27 +249,6 @@ msgstr "已写入手动存档"
 msgid "town"
 msgstr "灰石镇"
 
-msgid "area.road"
-msgstr "北岸公路"
-
-msgid "area.south"
-msgstr "南街"
-
-msgid "area.lane"
-msgstr "盐工巷"
-
-msgid "area.west"
-msgstr "西街口"
-
-msgid "area.east"
-msgstr "东街口"
-
-msgid "area.freight"
-msgstr "货站路"
-
-msgid "area.garage"
-msgstr "修理铺"
-
 msgid "area.tide"
 msgstr "远景预览    /    回潮"
 
@@ -277,28 +256,28 @@ msgid "area.dry"
 msgstr "远景预览    /    退水"
 
 msgid "hud.talk"
-msgstr "空格  和 {person} 交谈"
+msgstr "空格  和{person}说话"
 
 msgid "hud.move"
-msgstr "W A S D  奔跑     按住 Shift 慢走"
+msgstr "W A S D  奔跑     Shift  慢走"
 
 msgid "hud.car"
 msgstr "E  上车"
 
 msgid "hud.view"
-msgstr "空格  查看"
+msgstr "空格  看看{place}"
 
 msgid "hud.note"
 msgstr "空格  收起"
 
 msgid "hud.drive"
-msgstr "按方向行驶"
+msgstr "W A S D  开车"
 
 msgid "hud.back"
-msgstr "窄处倒行"
+msgstr "倒车"
 
 msgid "hud.blocked"
-msgstr "前方受阻，按侧向或反向离开"
+msgstr "前面过不去，换个方向"
 
 msgid "hud.vehicle"
 msgstr "Shift  慢行     空格  停车     E  下车"
@@ -309,11 +288,8 @@ msgstr "J  手记     Esc  菜单"
 msgid "hud.reply"
 msgstr "知道了。"
 
-msgid "hud.controls"
-msgstr "↑ ↓  选择     空格  确认     Esc  离开"
-
 msgid "hud.inspect"
-msgstr "Q  查看店铺"
+msgstr "Q  看看{place}"
 
 msgid "journal.title"
 msgstr "旧岸手记"
@@ -346,22 +322,22 @@ msgid "journal.empty"
 msgstr "面摊上摆着两只蓝边碗。"
 
 msgid "journal.return"
-msgstr "J  /  Esc    收起手记"
+msgstr "J  收起手记"
 
 msgid "menu.title"
-msgstr "灰石镇   /   旅途小憩"
+msgstr "歇一会儿"
 
 msgid "menu.continue"
 msgstr "继续"
 
 msgid "menu.save"
-msgstr "手动保存    K"
+msgstr "手动保存"
 
 msgid "menu.load"
-msgstr "读取手动存档    L"
+msgstr "读取手动存档"
 
 msgid "menu.language"
-msgstr "语言    I     简体中文  /  English"
+msgstr "语言：简体中文"
 
 msgid "menu.new"
 msgstr "重新开始"
@@ -373,7 +349,7 @@ msgid "menu.controls"
 msgstr "R  位置复位     H  界面     F  全屏     Tab  精度     T  远景"
 
 msgid "menu.confirm"
-msgstr "重新开始会覆盖自动进度，保留手动存档。"
+msgstr "重新开始会盖掉自动进度。\n手动存档还在。"
 
 msgid "menu.reset"
 msgstr "确认重新开始"
@@ -385,7 +361,7 @@ msgid "menu.force"
 msgstr "未能保存，仍然退出"
 
 msgid "menu.auto"
-msgstr "每次任务进展自动保存。手动存档单独保留。"
+msgstr "事情有进展就会自动保存。\n手动存档另存一份。"
 
 msgid "save.settings"
 msgstr "语言偏好未能写入"
@@ -456,29 +432,20 @@ msgstr "重型继电箱"
 msgid "item.motor_rubbing"
 msgstr "电机铭牌拓印"
 
-msgid "cargo.title"
-msgstr "行囊与货舱"
-
-msgid "cargo.pack_summary"
-msgstr "随身背包  {s}/{ms} 格  ·  {w}/{mw} kg"
-
-msgid "cargo.truck_summary"
-msgstr "皮卡货斗  {s}/{ms} 格  ·  {w}/{mw} kg"
-
 msgid "cargo.truck_far"
-msgstr "皮卡不在近旁（无法装卸）"
+msgstr "车不在旁边，搬不了"
 
 msgid "cargo.take"
-msgstr "取走  {item}  ({w}kg·{s}格)  →  背包"
+msgstr "把{item}放进行囊"
 
 msgid "cargo.put"
-msgstr "放回  {item}  ({w}kg)  →  {box}"
+msgstr "把{item}放回{box}"
 
 msgid "cargo.load"
-msgstr "装车  {item}  ({w}kg·{s}格)  →  货舱"
+msgstr "把{item}搬上车"
 
 msgid "cargo.unload"
-msgstr "卸车  {item}  ({w}kg)  →  背包"
+msgstr "把{item}从车上拿下来"
 
 msgid "cargo.empty_box"
 msgstr "这里已经空了。"
@@ -493,10 +460,10 @@ msgid "cargo.not_enough"
 msgstr "容器里已经没有这件物品"
 
 msgid "cargo.pack_full"
-msgstr "背包格位已满，放不下了"
+msgstr "行囊满了，放不下了"
 
 msgid "cargo.pack_overweight"
-msgstr "随身负重超限，先卸一部分到车上"
+msgstr "太沉了，先搬一些到车上"
 
 msgid "cargo.truck_full"
 msgstr "车厢格位已满"
@@ -505,7 +472,7 @@ msgid "cargo.truck_overweight"
 msgstr "车厢载重超限，需要取舍货物"
 
 msgid "cargo.controls"
-msgstr "↑ ↓  选择     空格  装卸     B / Esc  关闭"
+msgstr "↑ ↓  选择     空格  装卸     B  收起"
 
 msgid "hud.portal"
 msgstr "空格  {dest}"
@@ -514,7 +481,7 @@ msgid "hud.portal_drive"
 msgstr "Enter  {dest}"
 
 msgid "hud.container"
-msgstr "空格  翻找 {box}"
+msgstr "空格  翻翻{box}"
 
 msgid "hud.cargo"
 msgstr "B  行囊"
@@ -581,3 +548,18 @@ msgstr "玛莎婆婆门外的木板钉满过路商队和赏金猎人留下的通
 
 msgid "sign.auto_salvage"
 msgstr "拆车行 · 拖车回收"
+
+msgid "cargo.pack"
+msgstr "随身行囊"
+
+msgid "cargo.truck"
+msgstr "皮卡货斗"
+
+msgid "cargo.load_now"
+msgstr "{w}/{mw} kg"
+
+msgid "journal.done"
+msgstr "办妥"
+
+msgid "cargo.heft"
+msgstr "{w} kg，占 {s} 格"

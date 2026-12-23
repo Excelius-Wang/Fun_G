@@ -18,5 +18,13 @@ func _init():
 	var terms := Engine.get_license_info()
 	for title in terms:
 		f.store_line("\n" + title + "\n" + terms[title])
+	# The interface fonts travel with the game under their own terms
+	for part in ["pixel"]:
+		var terms_of_font := FileAccess.get_file_as_string("res://assets/ui/fonts/OFL-%s.txt" % part)
+		if terms_of_font.is_empty():
+			push_error("Font licence missing: " + part)
+			quit(1)
+			return
+		f.store_line("\nInterface font: " + part + "\n" + terms_of_font)
 	f.close()
 	quit()
