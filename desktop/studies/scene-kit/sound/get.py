@@ -57,7 +57,8 @@ for path in (t["path"] for t in tree):
 # For the music to come: harmonica and brake drum, guitars, bass and drum kit
 RAW_GIT = "https://raw.githubusercontent.com/"
 DUST = {
-    "sgossner/VCSL": [(r".*Special20.*/Sustains/(?:Normal|HandVib|Vib|Soft)/(.+\.wav)", ""), (r".*/Brake Drum/(BrakeDrum\d_(?:Hammer|YarnM).+\.wav)", "")],
+    "sgossner/VCSL": [(r".*Special20.*/Sustains/(?:Normal|HandVib|Vib|Soft)/(.+\.wav)", ""), (r".*/Brake Drum/(BrakeDrum\d_(?:Hammer|YarnM).+\.wav)", ""),
+                      (r".*/Grand Piano, Kawai/Sustains/(GPiano_sus_[A-G]#?[0-5]_v[23]_rr1_Player\.wav)", "")],
     "sfzinstruments/karoryfer.shinyguitar": [(r"Samples/acoustic/([a-g]b?\d_vl[23]_rr[12])_1(\.wav)", "arch_")],
     "sfzinstruments/karoryfer.black-and-green-guitars": [(r"Samples/black/ord/(twang_[a-g]b?[3456]_(?:mf|f)_rr[12]\.wav)", "")],
     "sfzinstruments/karoryfer.growlybass": [(r"sustain/([a-g]b?\d_p_rr[12]\.wav)", "bass_")],
