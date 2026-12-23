@@ -165,6 +165,17 @@ func grant_quest_item(item_id: String) -> bool:
 	return true
 
 
+## Hands one over to somebody for good, out of the pack or off the truck.
+func give(item_id: String) -> bool:
+	for loc in [PACK, TRUCK]:
+		if count_at(loc, item_id) > 0:
+			_bins[loc][item_id] -= 1
+			if _bins[loc][item_id] == 0:
+				_bins[loc].erase(item_id)
+			return true
+	return false
+
+
 func snapshot() -> Dictionary:
 	var out := {}
 	for loc in _bins:

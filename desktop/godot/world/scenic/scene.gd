@@ -12,6 +12,8 @@ const Actor = preload("res://actors/hd2d_actor.gd")
 const Travel = preload("res://actors/travel.gd")   # Cal walks and runs at the game's own speeds
 const Companion = preload("res://actors/companion.gd")
 const Pickup = preload("res://actors/pickup/pickup.gd")
+const Order = preload("res://gameplay/pump_order.gd")
+const Cargo = preload("res://gameplay/cargo_ledger.gd")
 const BootDust = preload("res://shaders/hd2d_dust.gdshader")
 const PersonLook = preload("person.gdshader")
 const Shade = preload("shade.gdshader")
@@ -85,6 +87,11 @@ func noises() -> void:
 ## What Cal's boots land on: "stone" or "sand".
 func underfoot(_p: Vector2) -> String:
 	return "sand"
+
+
+## How things stand in the story, on arrival and whenever that changes. After sync(), so the pickup is there.
+func news(_order: Order, cargo: Cargo) -> void:
+	pickup.motor.visible = cargo.count_at(Cargo.TRUCK, "pump_motor") > 0
 
 
 ## Anything else of the place's own that moves.

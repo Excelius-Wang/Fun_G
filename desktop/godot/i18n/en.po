@@ -48,8 +48,20 @@ msgstr "Lay the rubbing on the bench."
 msgid "option.wait"
 msgstr "Give me a moment."
 
+msgid "option.hand"
+msgstr "Lift the motor over together."
+
 msgid "liang.done"
-msgstr "Got the model down. When we get a chance, let’s ask at West Bank Depot."
+msgstr "Out the West Gate and keep west till the road ends. That’s the depot.\nMotor’s heavy. Park close, don’t be a hero."
+
+msgid "liang.motor"
+msgstr "Well, look at that. You found one.\nSet it on that crate. Let me shift the bottles."
+
+msgid "liang.away"
+msgstr "Found one? So where’s the pickup?\nBring it round. We’re not lugging that thing down the street."
+
+msgid "liang.handed"
+msgstr "Rust’s off, bearings are greased. It can go in tonight.\nTell Finn to clear the pump mount."
 
 msgid "lu.idle"
 msgstr "One pump’s down. Good thing the water truck still comes. Mack needs a hand at the garage on the left."
@@ -71,6 +83,9 @@ msgstr "Hand Finn the two noodle tins."
 
 msgid "lu.delivered"
 msgstr "Left the tins on the desk for them. I’ll drop them back at the stall after my shift tomorrow."
+
+msgid "lu.handed"
+msgstr "You found a motor? Oh, thank goodness. I’ll go clear the mount right now.\nI’ve been so worried my lip’s all blisters."
 
 msgid "lu.lamp"
 msgstr "Nora's leaving a lamp on? Alright, I'll have them swing by before they roll out."
@@ -109,7 +124,10 @@ msgid "reply.take"
 msgstr "Right, both hands free. I’d better hook up the hoses."
 
 msgid "reply.file"
-msgstr "Now I can read it! West Bank Depot used to buy this motor. Let me jot down the model."
+msgstr "Now I can read it! West Bank Depot used to stock this motor.\nI can’t leave the shop, so take the pickup. Find one, load it up, and drive easy."
+
+msgid "reply.hand"
+msgstr "Windings aren’t burnt, shaft turns. Yeah, this’ll do.\nGo sit down a while. I’ve got the rest."
 
 msgid "reply.lamp"
 msgstr "I’ll hang it up. I’ll cook when they get here."
@@ -130,7 +148,13 @@ msgid "task.rubbing"
 msgstr "Bring the nameplate rubbing to Mack"
 
 msgid "task.filed"
-msgstr "Model noted · Travel outside town unavailable"
+msgstr "Take the pickup to West Bank Depot and find a motor"
+
+msgid "task.motor"
+msgstr "Bring the motor back to Mack at the garage"
+
+msgid "task.handed"
+msgstr "Motor handed to Mack · The story stops here for now"
 
 msgid "supper.message"
 msgstr "Pass the word to Nora at the stall (optional)"
@@ -310,7 +334,13 @@ msgid "journal.rubbing"
 msgstr "Finn made a rubbing of the motor plate. Bring it back to the garage."
 
 msgid "journal.filed"
-msgstr "Mack recognized this motor. West Bank Depot used to stock them. Worth a trip when we get the chance."
+msgstr "West Bank Depot used to stock this motor. Mack can’t leave the shop, so he lent me the pickup. Out the West Gate and west."
+
+msgid "journal.motor"
+msgstr "Found the motor. It weighs a ton. Back to the garage so Mack can see if it still works."
+
+msgid "journal.handed"
+msgstr "Mack says the windings aren’t burnt and it’ll work. It can go in tonight."
 
 msgid "journal.empty"
 msgstr "Two blue-rimmed bowls sit on the noodle counter."
@@ -542,6 +572,9 @@ msgstr "You've barely pinched a corner of the canvas when Mack coughs from acros
 
 msgid "place.bounty_board"
 msgstr "Bounty Noticeboard"
+
+msgid "notice.not_lent"
+msgstr "Your hand is barely on the door when Mack says, without looking up, “Leave it be for now.”"
 
 msgid "notice.bounty_board"
 msgstr "Weathered wanted posters and handwritten North Shore route notes pinned outside Martha's Old Mail Post."

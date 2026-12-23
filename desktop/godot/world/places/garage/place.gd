@@ -6,6 +6,7 @@ const Yard = preload("yard.gd")
 const Car = preload("res://actors/pickup/car.gd")
 
 var yard := Yard.new()
+var garage := Garage.new()
 var on_plate := false
 var motor: Node
 var armed := false
@@ -20,7 +21,6 @@ func _init() -> void:
 
 
 func dress() -> void:
-	var garage := Garage.new()
 	garage.build(set_root, pixel, wind)
 	yard.build(set_root, pixel, wind)
 	ground(0, Vector3(0, Ground.ROAD, 12.0), Vector2(60, 20.0), Ground.EDGE)
@@ -81,6 +81,12 @@ func noises() -> void:
 
 func underfoot(p: Vector2) -> String:
 	return "stone" if p.x < Ground.QUAY_END + 1.4 and p.y > -5.0 else "sand"
+
+
+func news(order: Order, cargo: Cargo) -> void:
+	super(order, cargo)
+	garage.motor.visible = order.pump == "handed"
+	garage.box_top.visible = not garage.motor.visible
 
 
 func stir(_dt: float) -> void:

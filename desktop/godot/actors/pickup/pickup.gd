@@ -2,15 +2,19 @@ extends Node3D
 ## The pickup as it drives: wheels turn, belts run, the body rocks and leans with the ground under its axles.
 ## Travel says where it is and which way it heads. Local +Z is the nose.
 const Car = preload("car.gd")
+const Motor = preload("motor.gd")
 
 var car := Car.new()
 var body: Node3D
 var gone := 0.0     # metres the belts have run
+var motor: MeshInstance3D
 
 
 func _init(mat: Material, armed := false, gun := "long") -> void:
 	car.rolling = true
 	body = car.build(self, mat, Transform3D.IDENTITY, armed, false, gun)
+	motor = Motor.build(body, mat, Transform3D(Car.Kit.turn(0.12), Car.RING + Vector3(0, 0.08, 0)))
+	motor.hide()
 
 
 ## Puts it on the ground. floor_at gives the height at a point, flat ground without one.

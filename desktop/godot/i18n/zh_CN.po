@@ -48,8 +48,20 @@ msgstr "把拓印摊在桌角。"
 msgid "option.wait"
 msgstr "我先收着，等会儿给。"
 
+msgid "option.hand"
+msgstr "搭把手，把电机抬过去。"
+
 msgid "liang.done"
-msgstr "型号抄好了。等能出趟门了，咱去西岸货站打听打听。"
+msgstr "出西门往西，开到头就是货站。\n电机沉，把车靠近了再搬，别硬扛。"
+
+msgid "liang.motor"
+msgstr "哟，还真让你找着了。\n来，先搁那木箱上，我把瓶子挪开。"
+
+msgid "liang.away"
+msgstr "找着了？车呢？\n开到门口来，那么沉，咱俩可抬不了一条街。"
+
+msgid "liang.handed"
+msgstr "锈磨掉了，轴承也上了油。今晚就能装。\n你跟芬恩说一声，让他把泵座腾出来。"
 
 msgid "lu.idle"
 msgstr "一台泵歇了，另一台还顶着。好在今晚水车照来。\n你从修理铺那边来？麦克师傅刚还在找人帮忙呢。"
@@ -71,6 +83,9 @@ msgstr "把两份干拌面交给芬恩。"
 
 msgid "lu.delivered"
 msgstr "饭盒搁桌上了，车一到我就给他俩。明早下班，正好顺路还给诺拉婶。"
+
+msgid "lu.handed"
+msgstr "电机找着了？太好了，我这就去把泵座腾出来。\n这几天急得我，嘴上全是泡。"
 
 msgid "lu.lamp"
 msgstr "诺拉婶真留灯了？那太好了，等卸完水，我让他俩绕过去吃口热的。"
@@ -109,7 +124,10 @@ msgid "reply.take"
 msgstr "得，腾出手来了。我去接管子。"
 
 msgid "reply.file"
-msgstr "这下看清了。西岸货站以前收过这款电机。\n挪挪手，容我把型号抄下来。"
+msgstr "这下看清了。西岸货站以前收过这款电机。\n我这儿走不开，皮卡你开去。找着了搬上车，路上慢点。"
+
+msgid "reply.hand"
+msgstr "线圈没烧，轴也转得动。成，这台能用。\n你歇会儿去，剩下的我来。"
 
 msgid "reply.lamp"
 msgstr "成。我去挂灯。人到了我再下面。"
@@ -130,7 +148,13 @@ msgid "task.rubbing"
 msgstr "把拓印交给麦克师傅"
 
 msgid "task.filed"
-msgstr "型号已记下 · 暂未开放出镇"
+msgstr "开皮卡去西岸货站找电机"
+
+msgid "task.motor"
+msgstr "把电机带回修理铺，交给麦克师傅"
+
+msgid "task.handed"
+msgstr "电机已交给麦克师傅 · 后面的剧情还没做"
 
 msgid "supper.message"
 msgstr "顺路捎话给面摊的诺拉婶（可选）"
@@ -310,7 +334,13 @@ msgid "journal.rubbing"
 msgstr "芬恩拓下了电机铭牌。别弄脏了纸，带回修理铺。"
 
 msgid "journal.filed"
-msgstr "麦克师傅认出了这款电机。西岸货站以前收过一批，得抽空去问问。"
+msgstr "西岸货站以前收过这款电机。麦克师傅走不开，把皮卡借给我了。出西门往西就是。"
+
+msgid "journal.motor"
+msgstr "电机找着了，沉得很。带回修理铺，让麦克师傅看看能不能用。"
+
+msgid "journal.handed"
+msgstr "麦克师傅说线圈没烧，这台能用。今晚就能装上。"
 
 msgid "journal.empty"
 msgstr "面摊上摆着两只蓝边碗。"
@@ -542,6 +572,9 @@ msgstr "刚捏住一个布角，院子那头就传来麦克师傅的咳嗽声。
 
 msgid "place.bounty_board"
 msgstr "赏金公告栏"
+
+msgid "notice.not_lent"
+msgstr "手刚搭上车门，麦克师傅头也没抬：“先别动它。”"
 
 msgid "notice.bounty_board"
 msgstr "玛莎婆婆门外的木板钉满过路商队和赏金猎人留下的通缉令与手写路报。"

@@ -251,6 +251,7 @@ func sync_cargo(cargo: Cargo) -> void:
 		var entry: Dictionary = item_nodes[cid]
 		var n: Node3D = entry.node
 		n.visible = cargo.count_at(Cargo.container_loc(cid), String(entry.item_id)) > 0
+	truck.motor.visible = cargo.count_at(Cargo.TRUCK, "pump_motor") > 0
 
 
 func reset(m: Travel):

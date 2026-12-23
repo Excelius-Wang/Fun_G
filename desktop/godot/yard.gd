@@ -17,6 +17,7 @@ var start_map := WorldMap.START     # tools that look at the old street set this
 var sim: Travel
 var stage := Stage.new()          # the old maps share this one
 var place: Scene                   # the built place on screen, null on the old maps
+var charts := {}                   # maps looked up for the way to somewhere else
 var places := {}                   # built the first time one gets there, then kept
 var buffer := SubViewport.new()
 var monitor := TextureRect.new()
@@ -117,10 +118,23 @@ func arrive():
 			place.build()
 		place.sync(sim, stage.mate, Vector2.ZERO, stage.show_partner, 0.)
 		place.follow(sim.car if sim.aboard else sim.person, 0.)
+	recount()
 	for p: Scene in places.values():
 		p.show_on(p == place)
 	monitor.visible = place == null
 	buffer.render_target_update_mode = SubViewport.UPDATE_ALWAYS if place == null else SubViewport.UPDATE_DISABLED
+
+
+## Tell the story and the maps where the motor is by now.
+func recount():
+	var by_hand := cargo.count_at(Cargo.PACK, "pump_motor") > 0
+	var on_truck := cargo.count_at(Cargo.TRUCK, "pump_motor") > 0
+	order.motor = "none"
+	if by_hand or on_truck:
+		order.motor = "here" if by_hand or sim.car_map == locals.HOMES.garage else "away"
+	stage.sync_cargo(cargo)
+	if place:
+		place.news(order, cargo)
 
 
 func restore(slot: String):
@@ -190,10 +204,8 @@ func enter_portal(portal: Dictionary) -> bool:
 
 func action(id: String):
 	match id:
-		"save":
-			save(Saves.AUTO)
-		"cargo.changed":
-			stage.sync_cargo(cargo)
+		"save", "cargo.changed":
+			recount()
 			save(Saves.AUTO)
 		"menu.continue", "menu.cancel":
 			book.open("")
@@ -248,8 +260,12 @@ func _unhandled_key_input(e: InputEvent):
 		KEY_L, KEY_F9:
 			action("menu.load")
 		KEY_E:
-			sim.switch_seat()
 			note = ""
+			# Standing at the shop it is Mack's until he lends it. An older save may have it elsewhere already
+			if sim.aboard or order.lent() or sim.car_map != locals.HOMES.garage:
+				sim.switch_seat()
+			elif sim.near():
+				note = "notice.not_lent"
 		KEY_ENTER, KEY_KP_ENTER:
 			var focus_p := sim.car if sim.aboard else sim.person
 			var p_hit := sim.map.nearby_portal(focus_p, sim.aboard)
@@ -375,18 +391,38 @@ func tell(d: float, paused: bool):
 		replay.check(self)
 
 
-## Where to find somebody: the person, or the first way that leads to the map they are on. INF if there is none from here.
-func whereabouts(job: String) -> Vector2:
-	if job.is_empty():
+## Where to go for the next step: the person or thing itself, or the way out that gets there soonest. INF if there is none.
+func whereabouts(goal: String) -> Vector2:
+	if goal.is_empty():
 		return Vector2.INF
-	if locals.HOMES[job] == sim.person_map:
-		return locals.spots[job]
-	for portal in sim.map.portals:
+	var at := sim.car if sim.aboard else sim.person
+	if goal == "depot":
+		for box in chart("west_depot").containers:
+			if box.id == "depot_motor_crate":
+				return way_to(sim.person_map, at, "west_depot", box.pos)[0]
+	return way_to(sim.person_map, at, locals.HOMES[goal], locals.spots[goal])[0]
+
+
+## The next point to head for and the metres altogether, through as many maps as it takes.
+func way_to(map_id: String, at: Vector2, goal_map: String, goal: Vector2, seen: Array = []) -> Array:
+	if map_id == goal_map:
+		return [goal, at.distance_to(goal)]
+	var best := [Vector2.INF, INF]
+	for portal in chart(map_id).portals:
 		var mine: bool = portal.allow_vehicle if sim.aboard else not portal.get("wheels_only", false)
-		if portal.target_map == locals.HOMES[job] and mine:
-			var zone: Rect2 = portal.zone
-			return (sim.car if sim.aboard else sim.person).clamp(zone.position, zone.end)
-	return Vector2.INF
+		if not mine or portal.target_map in seen:
+			continue
+		var door := at.clamp(portal.zone.position, portal.zone.end)
+		var far: float = at.distance_to(door) + way_to(portal.target_map, portal.target_car if sim.aboard else portal.target_foot, goal_map, goal, seen + [map_id])[1]
+		if far < best[1]:
+			best = [door, far]
+	return best
+
+
+func chart(map_id: String) -> WorldMap:
+	if not charts.has(map_id):
+		charts[map_id] = WorldMap.for_id(map_id)
+	return charts[map_id]
 
 
 ## A point of the map in the 1280 by 720 of the captions.
@@ -455,7 +491,7 @@ func update_hud():
 	else:
 		var container := sim.map.nearby_container(sim.person, false)
 		var spot := sim.map.place(sim.person)
-		if spot.is_empty() or sim.walking.length_squared() > .01:
+		if sim.walking.length_squared() > .01:
 			note = ""
 		if not spot.is_empty():
 			street.text = tr("town") + "    /    " + tr(spot[0])

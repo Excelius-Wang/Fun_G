@@ -101,6 +101,8 @@ func decode(data: Dictionary) -> Dictionary:
 		var raw_cargo = data.get("cargo")
 		if not raw_cargo is Dictionary or not cargo.restore(raw_cargo):
 			return {}
+	if order.pump == "handed" and cargo.total_count("pump_motor") > 0:
+		return {}
 	return {"travel": travel, "order": order, "cargo": cargo}
 
 

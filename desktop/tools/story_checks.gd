@@ -2,6 +2,7 @@ extends SceneTree
 const Travel = preload("res://actors/travel.gd")
 const Story = preload("res://gameplay/pump_order.gd")
 const Save = preload("res://persistence/save_store.gd")
+const Cargo = preload("res://gameplay/cargo_ledger.gd")
 const Streets = preload("res://world/streets.gd")
 var count := 0
 var errors := 0
@@ -28,8 +29,14 @@ func paths():
 		visited.append(state)
 		var model := Story.new()
 		expect(model.restore(state), "reachable state")
-		translated(model.task())
-		translated("journal." + model.pump)
+		for where in ["none", "away", "here"]:
+			model.motor = where
+			translated(model.task())
+			translated(model.entry())
+			for person in Story.PEOPLE:
+				translated(model.page(person).words)
+		var over: bool = model.pump == "handed" and model.supper not in ["message", "carrying"]
+		expect(model.target().is_empty() == over, "always a next step until all is done")
 		if model.supper != "none":
 			translated(model.errand())
 		for person in Story.PEOPLE:
@@ -41,6 +48,7 @@ func paths():
 				translated(row[1])
 				var branch := Story.new()
 				branch.restore(state)
+				branch.motor = "here"
 				var reply := branch.choose(person, row[0])
 				if row[0] == "leave":
 					expect(
@@ -50,11 +58,12 @@ func paths():
 				translated(reply)
 				expect(branch.choose(person, row[0]).is_empty(), "no double hand-in")
 				queue.append(branch.snapshot())
-	expect(visited.size() == 10, "2 starting states + 2 report states times 4 meal states")
+	expect(visited.size() == 14, "2 starting states + 3 report states times 4 meal states")
 	for h in Streets.HOUSES:
 		translated(h[7])
 		translated(h[8])
 	translated("notice.garage")
+	translated("notice.not_lent")
 	translated("sign.harbor")
 	expect("{person}" in tr("hud.talk"), "talk placeholder")
 
@@ -65,13 +74,38 @@ func branches():
 	model.choose("garage", "accept")
 	model.choose("station", "take")
 	expect(model.choose("garage", "file") == "reply.file", "main quest independent")
-	expect(model.target() == "stall", "optional remains available")
+	expect(model.target() == "depot" and model.errand() == "supper.message", "optional remains available beside the main task")
+	expect(model.choose("garage", "hand").is_empty() and model.pump == "filed", "nothing to hand in yet")
+	model.motor = "away"
+	expect(model.choose("garage", "hand").is_empty() and model.target() == "garage", "the motor has to come to the shop")
 	model.choose("stall", "lamp")
 	expect(
-		model.target().is_empty() and model.choose("stall", "pack").is_empty(), "exclusive outcomes"
+		model.choose("stall", "pack").is_empty(), "exclusive outcomes"
 	)
+	model.motor = "here"
+	expect(model.choose("garage", "hand") == "reply.hand" and model.target().is_empty(), "motor handed in")
+	expect(model.choose("garage", "hand").is_empty(), "only once")
+	for state: Array in [["idle", false], ["asked", false], ["rubbing", false], ["filed", true], ["handed", true]]:
+		model.pump = state[0]
+		expect(model.lent() == state[1], "pickup lent while " + state[0])
 	expect(not model.restore({"pump": "asked", "supper": "delivered"}), "impossible combination")
 	expect(not model.restore({"pump": "rubbing", "supper": false}), "bad flags")
+
+
+## Handing over takes exactly one motor out of the world, and a save cannot bring it back.
+func hand_over():
+	var cargo := Cargo.new()
+	var crate := Cargo.container_loc("depot_motor_crate")
+	expect(not cargo.give("pump_motor"), "nothing to give while it is at the depot")
+	cargo.transfer("pump_motor", crate, Cargo.PACK)
+	cargo.transfer("pump_motor", Cargo.PACK, Cargo.TRUCK)
+	var store := Save.new("")
+	var model := Story.new()
+	model.restore({"pump": "handed", "supper": "lamp"})
+	expect(store.decode(store.encode(Travel.new(), model, cargo)).is_empty(), "handed in and still on the pickup")
+	expect(cargo.give("pump_motor") and cargo.total_count("pump_motor") == 0 and not cargo.give("pump_motor"), "given once")
+	var back := store.decode(store.encode(Travel.new(), model, cargo))
+	expect(not back.is_empty() and back.order.pump == "handed" and back.cargo.total_count("pump_motor") == 0, "handed in after a reload")
 
 
 func saves(folder: String):
@@ -130,6 +164,7 @@ func _initialize():
 		translated("game.title")
 		paths()
 	branches()
+	hand_over()
 	saves(OS.get_cache_dir().path_join("FunG-test-%d" % OS.get_process_id()))
 	print("Story checks: ", count, " failures: ", errors)
 	quit(0 if errors == 0 else 1)

@@ -9,6 +9,7 @@ const PEOPLE := {
 const LEAVE := ["leave", "option.leave"]
 var pump := "idle"
 var supper := "none"
+var motor := "none"   # where the motor from the depot is: "none" not found yet, "away" on the pickup elsewhere, "here". The game says so, it is not saved
 
 
 func snapshot() -> Dictionary:
@@ -18,7 +19,7 @@ func snapshot() -> Dictionary:
 func restore(data: Dictionary) -> bool:
 	var work = data.get("pump")
 	var meal = data.get("supper")
-	if work not in ["idle", "asked", "rubbing", "filed"]:
+	if work not in ["idle", "asked", "rubbing", "filed", "handed"]:
 		return false
 	if work in ["idle", "asked"]:
 		if meal != "none":
@@ -37,7 +38,11 @@ func page(who: String) -> Dictionary:
 				return line("liang.ask", [["accept", "option.accept"], ["leave", "option.later"]])
 			if pump == "rubbing":
 				return line("liang.return", [["file", "option.file"], ["leave", "option.wait"]])
-			return line("liang.wait" if pump == "asked" else "liang.done")
+			if pump == "filed" and motor == "here":
+				return line("liang.motor", [["hand", "option.hand"], LEAVE])
+			if pump == "filed" and motor == "away":
+				return line("liang.away")
+			return line({"asked": "liang.wait", "filed": "liang.done"}.get(pump, "liang.handed"))
 		"station":
 			return water_page()
 		"stall":
@@ -52,6 +57,8 @@ func water_page() -> Dictionary:
 		return line("lu.offer", [["take", "option.take"], ["leave", "option.comeback"]])
 	if supper == "carrying":
 		return line("lu.receive", [["deliver", "option.deliver"], LEAVE])
+	if pump == "handed":
+		return line("lu.handed")
 	return line("lu." + supper)
 
 
@@ -79,6 +86,8 @@ func choose(who: String, action: String) -> String:
 				supper = "message"
 			"file":
 				pump = "filed"
+			"hand":
+				pump = "handed"
 			"lamp":
 				supper = "lamp"
 			"pack":
@@ -91,12 +100,17 @@ func choose(who: String, action: String) -> String:
 	return ""
 
 
+## Whether Mack has let Cal take the pickup.
+func lent() -> bool:
+	return pump in ["filed", "handed"]
+
+
 func target() -> String:
 	if supper == "carrying" or pump == "asked":
 		return "station"
-	if pump != "filed":
-		return "garage"
-	return "stall" if supper == "message" else ""
+	if pump == "handed":
+		return "stall" if supper == "message" else ""
+	return "depot" if pump == "filed" and motor == "none" else "garage"
 
 
 func task() -> String:
@@ -107,7 +121,13 @@ func task() -> String:
 			return "task.asked"
 		"rubbing":
 			return "task.rubbing"
-	return "task.filed"
+		"filed":
+			return "task.filed" if motor == "none" else "task.motor"
+	return "task.handed"
+
+
+func entry() -> String:
+	return "journal.motor" if pump == "filed" and motor != "none" else "journal." + pump
 
 
 func errand() -> String:

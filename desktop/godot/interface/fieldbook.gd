@@ -308,6 +308,9 @@ func _run_cargo_action(act: String) -> String:
 
 
 func answer(action: String) -> String:
+	if action == "hand" and not cargo.give("pump_motor"):
+		open("")
+		return ""
 	var reaction := order.choose(who, action)
 	if reaction.is_empty():
 		open("")
@@ -392,7 +395,7 @@ func journal():
 	draw_rect(Rect2(301, 215, 671, 2), STRIPE)
 	write_line(tr("journal.pump"), 302, 262, 21, PALE, 200)
 	write_line(tr(order.task()), 506, 262, 19, GOLD, 468)
-	paragraph("journal." + order.pump, 302, 304, 663, 93, 19)
+	paragraph(order.entry(), 302, 304, 663, 93, 19)
 	write_line(tr("journal.supper"), 302, 418, 21, PALE, 290)
 	write_line(
 		tr(order.errand() if order.supper != "none" else "journal.empty"), 302, 460, 20, PAPER, 660
@@ -471,6 +474,12 @@ func _draw():
 			var title := (
 				order.task() if goal != "stall" and order.supper != "carrying" else order.errand()
 			)
+			# An errand that can wait stands below the thing to do
+			if order.supper == "message" and goal != "stall":
+				var aside := tr(order.errand())
+				var wide := minf(543, font.get_string_size(aside, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 36)
+				draw_rect(Rect2(1256 - wide, 64, wide, 30), Color("171924c8"))
+				write_line(aside, 1274 - wide, 85, 15, PALE, wide - 24)
 			var caption := direction + "  " + tr(title)
 			var span := minf(
 				543, font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 42

@@ -5,6 +5,7 @@ const Kit = preload("res://world/scenic/mesh.gd")
 const T = preload("res://world/scenic/tones.gd")
 const Walls = preload("res://world/scenic/walls.gd")
 const Ground = preload("plan.gd")
+const Motor = preload("res://actors/pickup/motor.gd")
 const HOUSE := Ground.HOUSE
 const HEAD := 4.3      # clear height of the bay
 const BAY := Vector2(-1.9, 3.15)
@@ -15,8 +16,11 @@ const DECK := 3.95
 const HOOK := Vector3(2.62, HEAD - 0.42, 1.35)   # chain hoist on the beam
 const LOOSE := 3.246                             # the roof sheet that lost its nails
 
+var on_crate := Vector2i.ZERO
 var lamps: Array = []
 var signs: Array = []
+var box_top: MeshInstance3D      # what stands on the crate beside the bay, until Mack needs the room
+var motor: MeshInstance3D        # and what he needs it for
 
 
 func build(root: Node3D, mat: Material, wind) -> void:
@@ -24,7 +28,11 @@ func build(root: Node3D, mat: Material, wind) -> void:
 		var k := Kit.new(hash(part) % 9973)
 		k.at = HOUSE
 		call(part, k)
+		if part == "front":
+			box_top = k.cut(on_crate, Vector3.ZERO).bake(root, "box_top", mat)
 		k.bake(root, part, mat)
+	motor = Motor.build(root, mat, HOUSE * Transform3D(Kit.turn(0.2), Vector3(-2.35, 0.61, 1.55)))
+	motor.hide()
 	moving(root, mat, wind)
 
 
@@ -548,6 +556,7 @@ func front(k: Kit) -> void:
 	k.drum(Vector3(4.08, 1.06, 0.98), "d08a35", "", Kit.turn(1.2))
 	k.drum(Vector3(5.35, 0.36, 1.25), "8e4a38", T.CREAM, Kit.turn(0.4, PI / 2))
 	k.crate(Vector3(-2.35, 0, 1.55), Vector3(0.74, 0.60, 0.60), T.OAK, 0.2)
+	on_crate = k.mark()
 	k.crate(Vector3(-2.28, 0.61, 1.52), Vector3(0.50, 0.38, 0.44), "a8703f", -0.15)
 	for i in 3:
 		k.lathe(Vector3(-2.44 + i * 0.13, 1.0, 1.52 + 0.05 * (i % 2)), [Vector2(0.045, 0), Vector2(0.045, 0.16), Vector2(0.02, 0.21), Vector2(0.02, 0.27), Vector2(0, 0.27)], ["6f9d74", "c98033", "6f9d74"][i], Kit.PAINT, 0.0, Basis.IDENTITY, 8)
