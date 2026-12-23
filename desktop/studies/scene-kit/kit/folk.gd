@@ -6,6 +6,9 @@ const PITCH := deg_to_rad(38.0)
 const FPS := {"stand": 1.6, "walk": 8.0, "rake": 6.0, "tap": 5.0, "jump": 9.0, "wag": 10.0, "beg": 7.0}
 const PACE := 1.15                   # metres a second, carrying something
 
+signal frame(what: String, i: int)   # a new picture is up, for sounds that go with it
+
+var shown := -1
 var routine: Array = []
 var ground := Callable()             # height of the ground at a point
 var skin := ShaderMaterial.new()
@@ -96,6 +99,9 @@ func _show(name: String) -> void:
 		beat = 0.0
 	var row: Array = book.anims[name]
 	var i := int(beat * FPS[name]) % row.size()
+	if i != shown:
+		shown = i
+		frame.emit(name, i)
 	if name == "jump":   # off the ground for the middle four frames
 		get_child(0).position.y = _rest_y() + maxf(0.0, sin((fmod(beat * FPS[name], row.size()) - 1.5) / 4.5 * PI)) * 0.55 * float(i > 1 and i < 6)
 	elif get_child(0).position.y != _rest_y():

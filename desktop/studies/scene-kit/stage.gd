@@ -3,22 +3,27 @@ extends SceneTree
 ## A scene extends this and fills in dress(), people(), floor_at(), inside(), blocks, views and routes.
 ##   (no option)          play: WASD, Shift walks slowly, 1-4 grey model, colour, light, finished, Esc quits
 ##   -- --shots=DIR [--only=a,b] [--stage=0..3] [--raw]   stills at native pixels
-##   -- --frames=DIR --part=N                             quarter N of the film route
+##   -- --frames=DIR --part=N [--route=NAME] [--secs=N]   quarter N of a route
 ##   -- --frames=DIR --part=N --hold=VIEW [--secs=14]    the same for a camera that stands still
+##   -- --sound with either of them and godot --write-movie  no pictures, only what is heard, --tune=off without the music
+##   -- --fps=60                                          steps a second in a film, 20 unless given
 ##   -- --at=SECONDS                                      what the clock says in a still, 3 unless given
 ##   -- --walk                                            walks every route without a window, exits 1 if one is blocked
 const Kit = preload("kit/mesh.gd")
 const Wind = preload("kit/wind.gd")
 const Folk = preload("kit/folk.gd")
 const Birds = preload("kit/birds.gd")
+const Sound = preload("kit/sound.gd")
 const Actor = preload("res://actors/hd2d_actor.gd")
+const Travel = preload("res://actors/travel.gd")   # Cal walks and runs at the game's own speeds
+const BootDust = preload("res://shaders/hd2d_dust.gdshader")
 const W := 1408
 const H := 792
 const DENSITY := 57.0
 const PITCH := deg_to_rad(38.0)
 const TO_SUN := Vector3(-0.750, 0.650, -0.120)   # the pixel shader holds the same number
-const DT := 0.05
 
+var DT := 0.05     # one step of a film or a check, --fps sets it
 var here: String   # folder of the scene
 var home: String   # folder of this file
 var buffer := SubViewport.new()
@@ -36,15 +41,22 @@ var extras: Array[Actor] = []
 var folk: Array[Folk] = []
 var birds: Birds
 var cal: Actor
+var puffs: Array[Dictionary] = []    # dust from his boots
+var sound: Sound
+var rattles: Array[Dictionary] = []
+var banged := -9.0
+var stride := 0                      # which foot is down
+var rest := 0.0                      # how long a route stands still yet
 var look := Vector2.ZERO
 var live := false
+
 
 ## What a scene sets. Metres on the plan, x to the right and z towards the camera.
 var spot := Vector2(0, 2)            # where Cal starts
 var art := "art"                     # sky.png, far.png and pan.png, from the scene's folder
 var views := [["front", 0.0, 3.4]]   # name, x and height of the picture's middle
 var blocks: Array = []               # centre x, centre z, half width, half depth, turn
-var routes := {}                     # name: [start, [[x, z, run], ...]]; "film" is the one that is filmed
+var routes := {}                     # name: [start, [[x, z, run, rest], ...]]; "film" is the one that is filmed, rest may be left out
 var most := 236                      # steps a route may take
 var beacon := Vector2.ZERO          # a lamp in far.png that still blinks
 var uneven := 1.0                    # how badly the generator runs, 0 for a steady one
@@ -146,6 +158,7 @@ func _build() -> void:
 		_grade()
 	set_stage(int(option("stage", "3")))
 	people()
+	_hear()
 	if cal == null:
 		cal = _person("cal", spot)
 
@@ -254,7 +267,10 @@ func _person(id: String, at: Vector2) -> Actor:
 	set_root.add_child(p)
 	p.actor_mat.shader = load(home.path_join("kit/person.gdshader"))
 	p.position = Vector3(at.x, floor_at(at), at.y)
-	if id != "cal":
+	if id == "cal":
+		p.can_run = true          # without this he walks at running speed
+		p.l3_trigger_at = 4.6
+	else:
 		extras.append(p)
 	# A flat sprite is edge-on to this sun, so a second card turned to the light throws the shadow
 	var c := MeshInstance3D.new()
@@ -350,7 +366,7 @@ func clear(p: Vector2) -> bool:
 
 
 func walk(want: Vector2, dt: float, run: bool) -> void:
-	var speed := 5.2 if run else 2.6
+	var speed := Travel.RUN_SPEED if run else Travel.FOOT_SPEED
 	var v := want.limit_length(1.0) * speed
 	var before := spot
 	for axis: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
@@ -360,6 +376,88 @@ func walk(want: Vector2, dt: float, run: bool) -> void:
 	var moved := (spot - before) / maxf(dt, 0.0001)
 	cal.tick(moved, dt, run)
 	cal.position = Vector3(spot.x, floor_at(spot), spot.y)
+	if cal.just_skidded:
+		_boot_dust(cal.just_skid_dir * 0.18, 3, Vector3(cal.just_skid_dir * 1.1, 0.25, 0.06))
+		sound.once("skid", -9.0, cal.position)
+	elif cal.just_stepped:
+		var side := -signf(moved.x)
+		_boot_dust(side * 0.16, 2, Vector3(side * 0.85, 0.22, 0.05))
+	_age_dust(dt)
+	var foot := int(cal.walk_dist * 2.0)
+	if moved.length() > 0.3 and foot != stride:
+		sound.once(underfoot(spot), -7.0 if run else -12.0, cal.position, 6)
+	stride = foot
+
+
+## What Cal's boots land on: "stone" or "sand".
+func underfoot(_p: Vector2) -> String:
+	return "sand"
+
+
+## The scene's own sounds, after people() so it can use them. The wind, the birds and Cal's boots are already in.
+func noises() -> void:
+	pass
+
+
+## Sounds again and again while the wind at a place is above a strength. 0 for something that does not need wind.
+func _rattle(title: String, db: float, at: Vector3, kinds: int, gap: Vector2, over := 0.5) -> void:
+	rattles.append({"title": title, "db": db, "at": at, "kinds": kinds, "gap": gap, "over": over, "wait": gap.x})
+
+
+func _hear() -> void:
+	sound = Sound.new(home.path_join("sound"))
+	set_root.add_child(sound)
+	buffer.audio_listener_enable_3d = true
+	var near := func() -> float: return wind.at(cal.position if cal else Vector3.ZERO)
+	sound.loop("wind", -4.0, func() -> float: return 0.30 + 0.70 * near.call())
+	sound.loop("gust", -12.0, func() -> float: return smoothstep(0.15, 1.0, near.call()))
+	sound.loop("sand", -21.0, func() -> float: return smoothstep(0.25, 1.0, near.call()))
+	wind.bang.connect(func(where: Vector3) -> void:
+		if age - banged > 0.55:      # one clear bang says more than a rattle
+			banged = age
+			sound.once("bang", -9.0, where, 3))
+	if birds:
+		birds.voice.connect(func(what: String, where: Vector3) -> void: sound.once(what, -9.0 if what == "wings" else -17.0, where, 1 if what == "wings" else 3))
+	noises()
+
+
+func _listen(dt: float) -> void:
+	for r in rattles:
+		r.wait -= dt
+		if r.wait <= 0.0 and wind.at(r.at) >= r.over:
+			sound.once(r.title, r.db, r.at, r.kinds)
+			r.wait = randf_range(r.gap.x, r.gap.y)
+	sound.tick(cal.position if cal else Vector3(look.x, 0, 0), dt)
+
+
+## The same puffs as in the game, see world/stage.gd there.
+func _boot_dust(dx: float, count: int, push: Vector3) -> void:
+	for i in count:
+		var m := MeshInstance3D.new()
+		m.mesh = QuadMesh.new()
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var s := ShaderMaterial.new()
+		s.shader = BootDust
+		s.set_shader_parameter("puff_color", Color(0.92, 0.74, 0.46, 0.62))
+		s.render_priority = 5
+		m.material_override = s
+		m.position = cal.position + Vector3(dx + randf_range(-0.10, 0.10), randf_range(0.08, 0.16), 0.04 + randf_range(-0.08, 0.08))
+		set_root.add_child(m)
+		puffs.append({"node": m, "push": push + Vector3(randf_range(-0.32, 0.32), randf_range(0.24, 0.52), randf_range(-0.18, 0.18)),
+			"age": 0.0, "last": randf_range(0.24, 0.34), "from": randf_range(0.10, 0.14), "to": randf_range(0.22, 0.30)})
+
+
+func _age_dust(dt: float) -> void:
+	for p in puffs.duplicate():
+		p.age += dt
+		var u: float = p.age / p.last
+		if u >= 1.0:
+			p.node.queue_free()
+			puffs.erase(p)
+			continue
+		p.node.position += p.push * dt * (1.0 - u * 0.55)
+		p.node.scale = Vector3.ONE * lerpf(p.from, p.to, smoothstep(0.0, 1.0, u))
+		p.node.material_override.set_shader_parameter("alpha_scale", (1.0 - u) * (1.0 - u * 0.45))
 
 
 func follow(dt: float) -> void:
@@ -386,6 +484,8 @@ func tick(dt: float) -> void:
 	if birds:
 		birds.tick(dt, wind, now.walker)
 	stir(dt)
+	if sound:
+		_listen(dt)
 
 
 ## Anything else of the scene's own that moves.
@@ -433,6 +533,8 @@ func _run() -> void:
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	look = Vector2(views[0][1], views[0][2])
 	place_camera()
+	seed(20261222)   # every part of a film must draw the same dust
+	DT = 1.0 / float(option("fps", "20"))
 	for i in roundi(float(option("at", "3.0")) / DT):
 		tick(DT)
 	if option("shots") != "":
@@ -446,6 +548,8 @@ func _run() -> void:
 		quit(_dry_run())
 	else:
 		live = true
+		if sound:
+			sound.start(age)
 
 
 ## What one frame costs, for the notes. The software renderer on this machine cannot give a frame rate.
@@ -476,13 +580,16 @@ func _shots(out: String) -> void:
 
 
 func _step(route: Array) -> void:
-	if route.size() > 0:
+	rest = maxf(0.0, rest - DT)
+	if route.size() > 0 and rest == 0.0:
 		var goal := Vector2(route[0][0], route[0][1])
 		if spot.distance_to(goal) < (0.30 if route[0][2] else 0.16):
-			route.pop_front()
+			var done: Array = route.pop_front()
+			if done.size() > 3:
+				rest = done[3]
 	var want := Vector2.ZERO
 	var run := false
-	if route.size() > 0:
+	if route.size() > 0 and rest == 0.0:
 		want = (Vector2(route[0][0], route[0][1]) - spot).normalized()
 		run = route[0][2]
 	walk(want, DT, run)
@@ -517,33 +624,47 @@ func _dry_run() -> int:
 	for name: String in routes:
 		var route: Array = routes[name][1].duplicate()
 		spot = routes[name][0]
-		for n in most:
+		var took := 0.0
+		for n in roundi(most * 0.05 / DT):
+			took += DT * float(not route.is_empty())
 			_step(route)
 		stuck += int(not route.is_empty())
-		print("ROUTE %s %s, %d points left, at x %.2f z %.2f floor %.2f" % [name, "ok" if route.is_empty() else "BLOCKED", route.size(), spot.x, spot.y, floor_at(spot)])
+		print("ROUTE %s %s, %.1f s, %d points left, at x %.2f z %.2f floor %.2f" % [name, "ok" if route.is_empty() else "BLOCKED", took, route.size(), spot.x, spot.y, floor_at(spot)])
 	return stuck
 
 
 func _film(out: String, part: int) -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	var hold := option("hold")
-	var total := roundi(float(option("secs", "14")) / DT) if hold != "" else most
+	var path := option("route", "film")
+	var total := roundi(float(option("secs", "14")) / DT)
 	var fresh := true
-	var route: Array = [] if hold != "" else routes["film"][1].duplicate()
+	var route: Array = [] if hold != "" else routes[path][1].duplicate()
 	if hold == "":
-		spot = routes["film"][0]
+		spot = routes[path][0]
 		follow(0.0)
 	for v in views:
 		if v[0] == hold:
 			look = Vector2(v[1], v[2])
 			place_camera()
+	var ear := option("sound") != ""
+	var trail: FileAccess
+	if ear:
+		trail = FileAccess.open(out.path_join("cal.txt"), FileAccess.WRITE)   # where he stands in each picture, for close-ups
+		if sound.tune and option("tune") == "off":
+			sound.tune.stream = null
+		buffer.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		sound.start(age)
 	for n in total:
 		if hold != "":
 			cal.tick(Vector2.ZERO, DT, false)
 			tick(DT)
 		else:
 			_step(route)
-		if n % int(option("every", "1")) == 0 and n * int(option("of", "4")) / total == part and not FileAccess.file_exists(out.path_join("%04d.png" % n)):
+		if ear:
+			trail.store_line("%d %d" % [roundi((spot.x - look.x) * DENSITY + W * 0.5), roundi((look.y - floor_at(spot) * cos(PITCH) + spot.y * sin(PITCH)) * DENSITY + H * 0.5)])
+			await process_frame
+		elif n % int(option("every", "1")) == 0 and n * int(option("of", "4")) / total == part and not FileAccess.file_exists(out.path_join("%04d.png" % n)):
 			# Glow and focus lag the picture by a frame or two, so only the first one has to wait for them
 			for i in (3 if fresh else 1):
 				await RenderingServer.frame_post_draw
@@ -557,11 +678,14 @@ func _process(dt: float) -> bool:
 		var want := Vector2(
 			float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
 			float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
+		want = Vector2(want.x, want.y / Travel.DECK_Y).normalized()   # as fast up the picture as across
 		walk(want, dt, not Input.is_physical_key_pressed(KEY_SHIFT))
 		follow(dt)
 		tick(dt)
 		if Input.is_physical_key_pressed(KEY_ESCAPE):
 			return true
+		if sound and sound.tune:   # M held down takes the tune away, to hear the place alone
+			sound.tune.stream_paused = Input.is_physical_key_pressed(KEY_M)
 		for n in 4:
 			if Input.is_physical_key_pressed(KEY_1 + n):
 				set_stage(n)

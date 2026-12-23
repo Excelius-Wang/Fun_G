@@ -41,6 +41,9 @@ func _init(spots: Array, count: int, look: Shader) -> void:
 		birds.append({"node": m, "skin": s, "perch": i, "air": -1.0, "wait": _rng.randf_range(0.0, 1.0), "from": spots[i], "to": spots[i], "turn": _rng.randf_range(0, 9)})
 
 
+signal voice(what: String, where: Vector3)   # "wings" when one takes off, "chirp" now and then
+
+
 func startle(where: Vector3, reach: float) -> void:
 	for b in birds:
 		if b.air < 0.0 and (b.node.position as Vector3).distance_to(where) < reach:
@@ -56,6 +59,7 @@ func _up(b: Dictionary) -> void:
 	b.span = _rng.randf_range(4.2, 6.5)
 	b.wide = Vector3(_rng.randf_range(1.5, 3.4), _rng.randf_range(1.1, 2.0), _rng.randf_range(0.8, 1.8))
 	b.way = 1.0 if _rng.randf() < 0.5 else -1.0
+	voice.emit("wings", b.from)
 
 
 func tick(dt: float, wind, walker: Vector3) -> void:
@@ -68,6 +72,8 @@ func tick(dt: float, wind, walker: Vector3) -> void:
 			var look: int = int(floor(b.turn * 0.6 + b.wait * 7.0)) % 4
 			_show(b, 0 if look < 3 else 1, look == 1)
 			b.wait -= dt
+			if fmod(b.turn, 5.3) < dt and wind.at(at) < 0.5:
+				voice.emit("chirp", at)
 			if b.wait < 0.0 and wind.at(at) > 0.80 or at.distance_to(walker) < 1.8:
 				_up(b)
 			continue

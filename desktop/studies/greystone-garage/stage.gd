@@ -8,15 +8,20 @@ const Car = preload("set/car.gd")
 
 
 var yard := Yard.new()
+var on_plate := false
+var motor: Node
 
 
 func _init() -> void:
 	beacon = Vector2(0.55, 9.43)
 	spot = Vector2(-3.05, 1.7)
+	most = 480
 	views = [["front", -0.6, 3.4], ["bay", 0.2, 1.4], ["gap", 1.9, 4.6], ["yard", -1.5, 2.8]]
 	routes = {
 		# From the road to the edge of the pan, then up to the canvas behind the gate and back
 		"film": [Vector2(-4.4, 5.2), [[-1.2, 5.6, true], [0.3, 4.9, false], [0.3, 2.45, false], [1.8, 2.35, false], [1.95, 0.7, false], [5.6, 0.6, true], [6.3, -0.4, false], [8.9, -0.6, true], [8.9, -4.6, false], [8.5, -6.4, false]]],
+		# Everything Cal can do on foot: runs the length of the quay and brakes, walks back, looks round, runs off and down the steps
+		"cal": [Vector2(-9.4, 2.3), [[-6.0, 2.62, true], [3.0, 2.62, true, 1.1], [-3.4, 2.65, false, 6.6], [1.9, 2.6, true], [5.9, 2.3, true, 1.0], [5.9, -0.45, false], [9.0, -0.6, true, 2.4], [8.95, -0.6, false]]],
 		"peek": [Vector2(-3.05, 1.7), [[-3.4, 1.75, false], [-6.9, 1.85, false], [-9.0, 1.5, false], [-9.12, 0.4, false], [-9.55, -0.02, false], [-9.12, 0.5, false], [-9.0, 1.5, false]]],
 	}
 	blocks = [
@@ -69,10 +74,45 @@ func people() -> void:
 	_birds(perches, 6)
 
 
+func noises() -> void:
+	var at := func(p: Vector3) -> Vector3: return Garage.HOUSE * p
+	var engine: Vector3 = at.call(Vector3(3.92, 4.2, -2.6))
+	motor = sound.loop("engine", -3.0, func() -> float: return 0.55 + 0.45 * mains(), engine)
+	# Canvas: the awning over the counter and the sheet over the turret
+	for p in [[at.call(Vector3(-4.6, 2.9, 1.7)), -13.0], [Vector3(-11.0, 1.6, -2.0), -9.0]]:
+		sound.loop("cloth", p[1], func() -> float: return pow(smoothstep(0.22, 0.95, wind.at(p[0])), 1.4), p[0])
+	_rattle("chain", -19.0, at.call(Garage.HOOK), 3, Vector2(1.6, 3.6), 0.60)
+	_rattle("chain", -15.0, Vector3(-9.0, 1.2, 0.3), 3, Vector2(1.4, 3.4), 0.55)
+	_rattle("creak", -10.0, Vector3(-9.6, 1.2, 0.4), 2, Vector2(1.6, 3.4), 0.42)
+	_rattle("creak", -13.0, Vector3(-11.6, 6.0, -1.8), 2, Vector2(2.6, 5.0), 0.38)
+	_rattle("tool", -18.0, Vector3(-2.3, 1.1, -0.35), 4, Vector2(1.1, 4.2), 0.0)
+	for f in folk:
+		f.frame.connect(func(what: String, i: int) -> void:
+			if what == "rake" and i == 4:
+				sound.once("rake", -9.0, f.position, 3)
+			elif what == "jump" and i == 7:
+				sound.once("stone", -17.0, f.position, 6)
+			elif what == "walk" and i % 4 == 0:
+				sound.once("stone", -21.0, f.position, 6))
+	# No tune is chosen yet. --tune=FILE.ogg plays one on trial
+	var tune := option("tune", "off")
+	if tune != "off":
+		sound.play(tune, -9.0)
+
+
+func underfoot(p: Vector2) -> String:
+	return "stone" if p.x < Yard.QUAY_END + 1.4 and p.y > -5.0 else "sand"
+
+
 func stir(_dt: float) -> void:
+	if motor:   # when the lamps dip, the engine has stumbled
+		motor.pitch_scale = clampf(0.55 + 0.48 * mains(), 0.6, 1.0)
 	# The dial reads the pickup, and Cal too when he stands on the plate
 	if yard.dial and cal:
 		var on := absf(cal.position.x - 0.2) < 1.8 and cal.position.z > 0.3 and cal.position.z < 2.3
+		if on and not on_plate and sound:
+			sound.once("plate", -13.0, Vector3(0.2, 0.0, 1.3))
+		on_plate = on
 		yard.dial.aim = (-0.1 if option("empty") != "" else -0.75) - (0.42 if on else 0.0)
 
 

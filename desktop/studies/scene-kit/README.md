@@ -14,6 +14,7 @@
 | [kit/folk.gd](kit/folk.gd) | 镇民：给一串事情，按顺序反复做 |
 | [folk/cut_folk.py](folk/cut_folk.py) | 把已有镇民图拆开，拼出干活和走路的几帧 |
 | [kit/birds.gd](kit/birds.gd) | 小鸟：起风、铁皮响或有人走近就飞，转一圈回来 |
+| [kit/sound.gd](kit/sound.gd)、[sound/](sound/README.md) | 环境声、脚步声和背景音乐。离得近就响，风停了跟着静下来。场景自己的声音写在 `noises()` 里，哪里是石板、哪里是沙地写在 `underfoot()` 里 |
 | [kit/flecks.gdshader](kit/flecks.gdshader) | 空中的尘粒、草屑和灯边的飞虫 |
 | [kit/pixel.gdshader](kit/pixel.gdshader) | 按材料画出砖、石、木纹、掉漆、锈迹和灰皮，带分步显示 |
 | [compare.py](compare.py) | 和标杆截图并排，上排整屏，下排原尺寸，并量出亮和细碎的面积。裁哪一块用 `--here x,y --ref x,y` 指定 |
