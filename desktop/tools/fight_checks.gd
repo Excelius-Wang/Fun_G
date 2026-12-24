@@ -45,7 +45,7 @@ func _initialize() -> void:
 		_figures()
 		_every_way()
 	await process_frame
-	expect(Fight.Board.together, "both should be asked beforehand unless the player wants it otherwise")
+	expect(not Fight.Board.together, "each should be asked in turn unless the player wants it otherwise")
 	root.content_scale_size = Vector2i(1280, 720)
 	for together in [false, true]:
 		Fight.Board.together = together
@@ -55,7 +55,7 @@ func _initialize() -> void:
 				for how in ["won", "lost"]:
 					await _whole(how)
 			await _again()
-	Fight.Board.together = true
+	Fight.Board.together = false
 	if only in ["", "game"]:
 		await _switch()
 		await _kept()
@@ -230,18 +230,18 @@ func _switch() -> void:
 	var fight := _begin()
 	var b = fight.board
 	_until_asked(fight)
-	expect(b.wanted == ["mina", "cal"], "not both are asked beforehand")
+	expect(b.wanted == ["mina"], "both are asked though nobody wanted that")
 	fight.press("back")
 	fight.press("down")
 	expect(b.pad_rows()[b.pad_index] == "fight.mode", "the switch is not on the second line")
 	fight.press("ok")
-	expect(not b.together and b.pad_kind == "rest", "the switch does not switch")
+	expect(b.together and b.pad_kind == "rest", "the switch does not switch")
 	await _drawn(b, "the pad with the switch")
 	fight.press("back")
 	for who in ["mina", "cal", "mina", "cal"]:
 		_until_asked(fight)
-		expect(b.asking == who and b.wanted.size() == (2 if fight.rules.turn == 1 else 1), "turn %d asks %s for %s" % [fight.rules.turn, b.wanted, who])
-		if who == "cal" and fight.rules.turn == 1:      # one can still go back
+		expect(b.asking == who and b.wanted.size() == (1 if fight.rules.turn == 1 else 2), "turn %d asks %s for %s" % [fight.rules.turn, b.wanted, who])
+		if who == "cal" and fight.rules.turn == 2:      # one can still go back
 			fight.press("back")
 			expect(b.asking == "mina" and b.orders.is_empty(), "Esc does not go back to Mina")
 			fight.press("5")
@@ -251,8 +251,8 @@ func _switch() -> void:
 	fight.queue_free()
 	await process_frame
 	fight = _begin()
-	expect(not fight.board.together, "the next fight has forgotten the switch")
-	fight.board.together = true
+	expect(fight.board.together, "the next fight has forgotten the switch")
+	fight.board.together = false
 	fight.queue_free()
 	await process_frame
 
@@ -263,10 +263,10 @@ func _kept() -> void:
 	for time in 3:
 		var yard: Node = load("res://yard.tscn").instantiate()
 		yard.save_folder = folder.get_current_dir()
-		Fight.Board.together = time == 2      # the settings have to put it right
+		Fight.Board.together = time != 2      # the settings have to put it right
 		root.add_child(yard)
 		await process_frame
-		expect(Fight.Board.together == (time != 2), "time %d: the game starts with the wrong way of asking" % time)
+		expect(Fight.Board.together == (time == 2), "time %d: the game starts with the wrong way of asking" % time)
 		if time == 1:
 			yard.start_fight(true)
 			yard.fight.live = false
@@ -276,12 +276,12 @@ func _kept() -> void:
 			yard.language()
 			var kept := ConfigFile.new()
 			kept.load(yard.save_folder.path_join("settings.cfg"))
-			expect(kept.get_value("fight", "together", true) == false and kept.get_value("interface", "language", "") == "en", "the settings lost something: " + kept.encode_to_text())
+			expect(kept.get_value("fight", "together", false) == true and kept.get_value("interface", "language", "") == "en", "the settings lost something: " + kept.encode_to_text())
 		elif time == 2:
 			expect(TranslationServer.get_locale() == "en", "the language is forgotten")
 		yard.queue_free()
 		await process_frame
-	Fight.Board.together = true
+	Fight.Board.together = false
 	auto_accept_quit = true
 
 
@@ -343,7 +343,10 @@ func _whole(how: String) -> void:
 				looked = now
 				if b.wanted.size() == 1:
 					expect(ahead < 0 or fight.rules.car == ahead, "%s: the car came out at %d, the board said %d" % [where, fight.rules.car, ahead])
-				expect(b.cover == fight.rules.cover.filter(func(id: String) -> bool: return b.wanted != [id]), "%s: the board shows %s guarding, it is %s" % [where, b.cover, fight.rules.cover])
+				var then = b.base.copy()      # is the next blow after this order a halved one, if this one does not guard?
+				while then.line[0] in ["mina", "cal"]:
+					then.step({})
+				expect(b.covered() == not then.cover.is_empty(), "%s: the board shows a guard: %s, by then it is %s" % [where, b.covered(), then.cover])
 				expect(b.row == fight.rules.queue(), where + ": the order along the top is wrong")
 				await _look(b, "%s turn %d" % [where, fight.rules.turn])
 				_order(fight, how)

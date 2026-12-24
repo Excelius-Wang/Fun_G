@@ -1,7 +1,7 @@
 extends "res://interface/signs.gd"
 ## Everything written over a fight. What each crab means to do hangs over it, who acts when stands along the top, the orders in
 ## the lower right corner next to the car, and an order shows what it will do before it is given. An attack is chosen first and
-## then laid on somebody. Both are asked before a turn begins, or, if the player prefers that, each when their turn comes.
+## then laid on somebody. Each is asked when their turn comes, or, if the player prefers that, both before a turn begins.
 ## Places are counted in the 704 by 396 of signs.gd.
 const Rules := preload("rules.gd")
 const ROWS := Rules.ACTS               # two weapons, each on a plate of its own, and three small plates in one line
@@ -23,7 +23,7 @@ signal ready_to_go                     # everybody who was asked has an order
 signal clicked(what: String)           # turn, stamp or dead, for the ear
 signal picked(row: String)             # from the pad: go on, again or leave
 signal switched(together: bool)        # the player wants to be asked the other way
-static var together := true             # both give their orders before a turn begins. yard.gd keeps it with the settings
+static var together := false            # both give their orders before a turn begins. yard.gd keeps it with the settings
 
 var field
 var rules: Rules
@@ -142,8 +142,7 @@ func ask(whom: Array) -> void:
 	wanted = whom
 	orders = {}
 	actor = ""
-	if whom.size() == 1:
-		cover.erase(whom[0])
+	cover = _still(rules)
 	if _turn_to(whom[0]):
 		await ready_to_go
 	asking = ""
@@ -171,6 +170,18 @@ func _turn_to(who: String) -> bool:
 		index = (index + 1) % ROWS[who].size()
 	foresee()
 	return true
+
+
+## Whose guard is still good for something: a foe strikes before they act again.
+func _still(from: Rules) -> Array:
+	return from.cover.filter(func(id: String) -> bool:
+		var n: int = from.line.find(id)
+		return n < 0 or from.line.slice(0, n).any(func(who: String) -> bool: return not who in ["mina", "cal"]))
+
+
+## While somebody is asked it counts how things stand when their turn comes.
+func covered() -> bool:
+	return not (cover if asking == "" else _still(base)).is_empty()
 
 
 func bar(what: String) -> String:
@@ -586,7 +597,7 @@ func _bar() -> void:
 	write(tr("fight.car"), Vector2(9, 6), INK)
 	var after: int = clampi(told.car, 0, Rules.CAR) if asking != "" else car
 	var mended: int = told.gain + early_gain if asking != "" else 0
-	if not cover.is_empty():
+	if covered():
 		plate(tr("fight.covered"), Vector2(BAR.x - 12.0 - ceilf(length(tr("fight.covered"))), -21), Color.WHITE, GREEN)
 	var blink := fmod(clock, .7) < .42
 	var wide := func(n: int) -> float: return roundf(62.0 * n / Rules.CAR)

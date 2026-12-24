@@ -53,7 +53,7 @@ func _ready():
 		settings.load(save_folder.path_join("settings.cfg"))
 		get_tree().auto_accept_quit = false
 	TranslationServer.set_locale(settings.get_value("interface", "language", "zh_CN"))
-	load("res://battle/board.gd").together = settings.get_value("fight", "together", true)
+	load("res://battle/board.gd").together = settings.get_value("fight", "together", false)
 	get_window().title = tr("game.title")
 	buffer.size = Vector2i(2560, 1440)
 	buffer.render_target_update_mode = SubViewport.UPDATE_ALWAYS
