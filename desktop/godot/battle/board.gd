@@ -1,7 +1,7 @@
 extends "res://interface/signs.gd"
 ## Everything written over a fight. What each crab means to do hangs over it, who acts when stands along the top, the orders in
 ## the lower right corner next to the car, and an order shows what it will do before it is given. An attack is chosen first and
-## then laid on somebody. Usually one is asked when their turn comes. ask() can also put the question to both beforehand.
+## then laid on somebody. Both are asked before a turn begins, or, if the player prefers that, each when their turn comes.
 ## Places are counted in the 704 by 396 of signs.gd.
 const Rules := preload("rules.gd")
 const ROWS := Rules.ACTS               # two weapons, each on a plate of its own, and three small plates in one line
@@ -22,7 +22,8 @@ signal read                            # a line has been read to its end
 signal ready_to_go                     # everybody who was asked has an order
 signal clicked(what: String)           # turn, stamp or dead, for the ear
 signal picked(row: String)             # from the pad: go on, again or leave
-static var together := false            # both give their orders before a turn begins. Kept from one fight to the next, to compare
+signal switched(together: bool)        # the player wants to be asked the other way
+static var together := true             # both give their orders before a turn begins. yard.gd keeps it with the settings
 
 var field
 var rules: Rules
@@ -92,11 +93,12 @@ func acts(who: String) -> void:
 
 ## Two figures over the same thing stand side by side, or -10 and -10 would read as -110.
 func pop(at: Vector3, harm: int, kind := "", rise := 0.0, wait := 0.0) -> void:
-	var place := 0
 	pops = pops.filter(func(p: Dictionary) -> bool: return p.kind != "word" or field.over(p.at).distance_to(field.over(at)) > 200.0)   # a blow has more to say
-	var taken := pops.filter(func(p: Dictionary) -> bool: return p.kind != "word" and field.over(p.at).distance_to(field.over(at)) < 90.0).map(func(p: Dictionary) -> int: return p.place)
-	while place in taken:
-		place += 1
+	var near := pops.filter(func(p: Dictionary) -> bool: return p.kind != "word" and field.over(p.at).distance_to(field.over(at)) < 90.0)
+	var taken := near.map(func(p: Dictionary) -> int: return p.place)
+	var left: bool = not near.is_empty() and field.over(near[0].at).x > field.over(at).x + 4.0      # odd places are to the right, even ones to the left
+	var free_ones := ([0, 2, 1, 4, 3, 6, 5] if left else [0, 1, 2, 3, 4, 5, 6]).filter(func(n: int) -> bool: return not n in taken)
+	var place: int = 0 if free_ones.is_empty() else free_ones[0]
 	pops.append({"at": at, "harm": harm, "kind": kind, "t": -wait, "key": "", "place": place, "rise": rise})
 
 
@@ -348,6 +350,7 @@ func _press_pad(what: String) -> bool:
 	var rows := pad_rows()
 	if rows[pad_index] == "fight.mode" and what in ["ok", "left", "right"]:
 		together = not together
+		switched.emit(together)
 		clicked.emit("turn")
 		return true
 	match what:
@@ -461,7 +464,7 @@ func _intents() -> void:
 		var plan := rules.plan(id)
 		var hit: Dictionary = told.hits.get(id, {})
 		var left: int = told.left[id]
-		var falls := left <= 0
+		var falls := left <= 0 and not early.has(id)      # beaten, but only after it has had its turn
 		var says := tr("fight.plan." + plan.act)
 		var harm := "-" + str(told.blows.get(id, plan.harm) if plan.harm > 0 else plan.next)
 		var across := ceilf(length(says) + 5.0 + length(harm)) + 13.0
@@ -563,7 +566,7 @@ func _strip() -> void:
 			continue
 		var now: bool = who == on_now and turn == row[0][1]
 		var y := -2.0 if now else 0.0
-		var gone: bool = asking != "" and told.left.get(who, 1) <= 0
+		var gone: bool = asking != "" and told.left.get(who, 1) <= 0 and not (early.has(who) and turn == row[0][1])
 		piece("mini_" + ("crab_" + LOADS[who] if LOADS.has(who) else who), Vector2(x, y), DIM if gone else Color.WHITE if turn == row[0][1] else Color(.74, .70, .77))
 		if now:
 			for edge in [Rect2(x, y, 26, 1), Rect2(x, y + 25, 26, 1), Rect2(x, y, 1, 26), Rect2(x + 25, y, 1, 26)]:
@@ -615,7 +618,7 @@ func _orders() -> void:
 		draw_rect(edge, Color(BRASS, a))
 	if orders.has("mina"):      # asked beforehand: what she is going to do before him
 		piece("mini_mina", Vector2(-54, 5), Color(1, 1, 1, a))
-		var hers := tr("fight." + orders.mina.act)
+		var hers := tr("fight.load." + orders.mina.load if orders.mina.act == "shell" else "fight." + orders.mina.act)
 		plate(hers, Vector2(-70.0 - ceilf(length(hers)), 9), Color(1, 1, 1, a), SPENT)
 	_weapon(0, 0.0, "one", str(base.rounds()), a)
 	for i in LOADS_OF.size():

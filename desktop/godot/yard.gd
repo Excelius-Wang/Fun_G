@@ -53,6 +53,7 @@ func _ready():
 		settings.load(save_folder.path_join("settings.cfg"))
 		get_tree().auto_accept_quit = false
 	TranslationServer.set_locale(settings.get_value("interface", "language", "zh_CN"))
+	load("res://battle/board.gd").together = settings.get_value("fight", "together", true)
 	get_window().title = tr("game.title")
 	buffer.size = Vector2i(2560, 1440)
 	buffer.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -123,6 +124,7 @@ func start_fight(brief := false):
 	fight.brief = brief
 	fight.again.connect(start_fight.bind(true))
 	fight.left.connect(end_fight)
+	fight.board.switched.connect(keep.bind("fight", "together"))
 	add_child(fight)
 
 
@@ -199,12 +201,20 @@ func language():
 	var locale := "en" if TranslationServer.get_locale().begins_with("zh") else "zh_CN"
 	TranslationServer.set_locale(locale)
 	get_window().title = tr("game.title")
-	if saves:
-		var prefs := ConfigFile.new()
-		prefs.set_value("interface", "language", locale)
-		DirAccess.make_dir_recursive_absolute(save_folder)
-		if prefs.save(save_folder.path_join("settings.cfg")) != OK:
-			book.tell("save.settings")
+	keep(locale, "interface", "language")
+
+
+## Writes one thing the player prefers down with the others. Tools have no folder and leave no trace.
+func keep(value: Variant, section: String, key: String):
+	if saves == null:
+		return
+	var path := save_folder.path_join("settings.cfg")
+	var prefs := ConfigFile.new()
+	prefs.load(path)
+	prefs.set_value(section, key, value)
+	DirAccess.make_dir_recursive_absolute(save_folder)
+	if prefs.save(path) != OK:
+		book.tell("save.settings")
 
 
 func enter_portal(portal: Dictionary) -> bool:

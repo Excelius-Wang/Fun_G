@@ -99,7 +99,9 @@ func play(tale: Array) -> void:
 			continue
 		i += 1
 		if e.who != "":
-			await settled(["car" if e.who in ["mina", "cal"] else e.who] + e.get("hits", []).map(func(h: Dictionary) -> String: return h.at) + ([e.at] if e.has("at") else []))
+			# The gun catches a crab on its way home, if that is the end of it. Everybody else has to be back in place
+			var held_up: Array = e.get("hits", []).filter(func(h: Dictionary) -> bool: return h.left > 0 or e.act != "burst").map(func(h: Dictionary) -> String: return h.at)
+			await settled(["car" if e.who in ["mina", "cal"] else e.who] + held_up + ([e.at] if e.has("at") else []))
 			board.acts(e.who)
 		match e.act:
 			"ring":
@@ -241,17 +243,17 @@ func _shell(e: Dictionary) -> void:
 	_press(0.10, 1.0, field.focus)
 	field.calm = field.LOOK + Vector2(-0.8, 0.0)
 	if e.load == "pierce":      # thin and fast, and it does not stop at whom it hits
-		fx.streak(m + way * 2.0, at + way * 7.0, 0.16, 0.13)
+		fx.streak(m + way * 2.0, at + way * 7.0, 0.22, 0.13)
 	else:
 		fx.streak(m + way * 2.0, at, 0.30, 0.09)
 	await rest(0.065)
 	# The blow
-	_blink(c, 0.10, 1.0 if h.part == "door" or e.load == "pierce" else -1.0)
+	_blink(c, 0.10, 1.0 if h.part == "door" and e.load == "plain" else -1.0)      # whoever is hit inside stands dark before the light
 	_spot(at)
 	var side := way * Vector3(1, 0, 1)
 	if e.load == "pierce":
 		_through(at, way, h.at == "big")
-		board.pop(at, h.harm, "pierced" if h.part == "door" else "heavy", 2.6 if h.at == "big" else 1.9, 0.05)
+		board.pop(at, h.harm, "pierced" if h.part == "door" else "heavy", 2.6 if h.at == "big" else 1.9, 0.09)
 		if h.left > 0:
 			c.pose("hurt", 0.06, "snap")
 			behind(h.at, _shove.bind(c, side * 0.55, 0.12))
@@ -303,7 +305,7 @@ func _ready_clack() -> void:
 ## In at the front as a small bright hole, out at the back as a spray of fire that lies along the shot.
 func _through(at: Vector3, way: Vector3, large: bool) -> void:
 	var out_at := at + way * (2.3 if large else 1.1)
-	field.shine_at(at, 1.3, 0.42, Color(1.0, 0.86, 0.62))
+	field.shine_at(at, 0.9, 0.42, Color(1.0, 0.80, 0.50))
 	field.stark = true
 	fx.light(out_at + Vector3(0, 0.4, 0.6), 9.0, 12.0, 0.24)
 	fx.star(at, 3.4, 0.14, Dust.ARC)
@@ -408,9 +410,13 @@ func _still(c: Crab, seconds: float) -> void:
 
 func _shove(c: Crab, by: Vector3, seconds: float) -> void:
 	var from := c.position
-	await glide(seconds, func(u: float) -> void: c.position = from + by * out(u))
+	await glide(seconds, func(u: float) -> void:
+		if c.held:      # beaten in the meantime, it goes its own way
+			c.position = from + by * out(u))
 	await rest(0.1)
-	await glide(0.35, func(u: float) -> void: c.position = (from + by).lerp(from, soft(u)))
+	await glide(0.35, func(u: float) -> void:
+		if c.held:
+			c.position = (from + by).lerp(from, soft(u)))
 
 
 ## One long sweep from the nearest to the farthest, and the salt spouts all along it.
@@ -427,6 +433,7 @@ func _burst(e: Dictionary) -> void:
 		var at := _heart(h.at)
 		var some := 4 if h.at == "big" or n == 0 else 3
 		for i in some:
+			at = _heart(h.at)      # it may be on its way home
 			var to := before.lerp(at, minf(1.0, (i + 1.0) / 2.0)) + fx.any(0.30 if h.at == "big" else 0.16)
 			var here: Vector3 = field.car.body.global_transform.affine_inverse() * to
 			node.rotation.y = atan2(here.x - node.position.x, here.z - node.position.z)
@@ -475,7 +482,8 @@ func _spout(at: Vector3) -> void:
 
 func _back_to(c: Crab, stance: String, after: float) -> void:
 	await rest(after)
-	c.pose(stance, 0.3)
+	if c.held:
+		c.pose(stance, 0.3)
 
 
 ## Cal has put it in reverse and waits for the right moment.
@@ -579,19 +587,26 @@ func _bite(e: Dictionary, wait: float) -> void:
 	await rest(0.10)
 
 
-## Back to where it stood, while the others go on.
+## Back to where it stood, while the others go on. If it is beaten on the way it never gets there.
 func _go_home(c: Crab, home: Vector2, turn: float, seconds: float, stance := "carry") -> void:
 	await rest(0.05)
+	if not c.held:
+		return
 	var high := c.position.y
 	c.pose(stance, 0.18)
-	await glide(0.10, func(u: float) -> void: c.position.y = high * (1.0 - u))
+	await glide(0.10, func(u: float) -> void:
+		if c.held:
+			c.position.y = high * (1.0 - u))
+	if not c.held:
+		return
 	c.position.y = 0.0
 	var from := Vector2(c.position.x, c.position.z)
 	var look := c.rotation.y
 	hear("skitter", -12.0, c.position, 2)
 	await glide(seconds, func(u: float) -> void:
 		var v := soft(u)
-		c.go(from.lerp(home, v), lerp_angle(look, turn, clampf(v * 1.4 - 0.4, 0.0, 1.0))))
+		if c.held:
+			c.go(from.lerp(home, v), lerp_angle(look, turn, clampf(v * 1.4 - 0.4, 0.0, 1.0))))
 
 
 func _strike(at: Vector3, e: Dictionary, force: float) -> void:
@@ -699,7 +714,8 @@ func _ram(e: Dictionary) -> void:
 ## Back to its place, and the door to.
 func _hide(c: Crab, home: Vector2, turn: float) -> void:
 	await _go_home(c, home, turn, 0.62, "rear")
-	await _shut()
+	if c.held:
+		await _shut()
 
 
 ## Cal rolls back into line behind the crab's back.

@@ -45,6 +45,7 @@ func _initialize() -> void:
 		_figures()
 		_every_way()
 	await process_frame
+	expect(Fight.Board.together, "both should be asked beforehand unless the player wants it otherwise")
 	root.content_scale_size = Vector2i(1280, 720)
 	for together in [false, true]:
 		Fight.Board.together = together
@@ -54,9 +55,10 @@ func _initialize() -> void:
 				for how in ["won", "lost"]:
 					await _whole(how)
 			await _again()
-	Fight.Board.together = false
+	Fight.Board.together = true
 	if only in ["", "game"]:
 		await _switch()
+		await _kept()
 		await _in_game()
 	print("Fight checks: ", checks, " failures: ", failures)
 	quit(1 if failures else 0)
@@ -228,18 +230,18 @@ func _switch() -> void:
 	var fight := _begin()
 	var b = fight.board
 	_until_asked(fight)
-	expect(b.wanted == ["mina"], "both are asked though nobody wanted that")
+	expect(b.wanted == ["mina", "cal"], "not both are asked beforehand")
 	fight.press("back")
 	fight.press("down")
 	expect(b.pad_rows()[b.pad_index] == "fight.mode", "the switch is not on the second line")
 	fight.press("ok")
-	expect(b.together and b.pad_kind == "rest", "the switch does not switch")
+	expect(not b.together and b.pad_kind == "rest", "the switch does not switch")
 	await _drawn(b, "the pad with the switch")
 	fight.press("back")
 	for who in ["mina", "cal", "mina", "cal"]:
 		_until_asked(fight)
-		expect(b.asking == who and b.wanted.size() == (1 if fight.rules.turn == 1 else 2), "turn %d asks %s for %s" % [fight.rules.turn, b.wanted, who])
-		if who == "cal" and fight.rules.turn == 2:      # one can still go back
+		expect(b.asking == who and b.wanted.size() == (2 if fight.rules.turn == 1 else 1), "turn %d asks %s for %s" % [fight.rules.turn, b.wanted, who])
+		if who == "cal" and fight.rules.turn == 1:      # one can still go back
 			fight.press("back")
 			expect(b.asking == "mina" and b.orders.is_empty(), "Esc does not go back to Mina")
 			fight.press("5")
@@ -249,10 +251,38 @@ func _switch() -> void:
 	fight.queue_free()
 	await process_frame
 	fight = _begin()
-	expect(fight.board.together, "the next fight has forgotten the switch")
-	fight.board.together = false
+	expect(not fight.board.together, "the next fight has forgotten the switch")
+	fight.board.together = true
 	fight.queue_free()
 	await process_frame
+
+
+## The game writes the switch down with the language, neither wipes out the other, and it is there again next time.
+func _kept() -> void:
+	var folder := DirAccess.create_temp("oldshore-fight")
+	for time in 3:
+		var yard: Node = load("res://yard.tscn").instantiate()
+		yard.save_folder = folder.get_current_dir()
+		Fight.Board.together = time == 2      # the settings have to put it right
+		root.add_child(yard)
+		await process_frame
+		expect(Fight.Board.together == (time != 2), "time %d: the game starts with the wrong way of asking" % time)
+		if time == 1:
+			yard.start_fight(true)
+			yard.fight.live = false
+			yard.fight.press("back")
+			yard.fight.press("down")
+			yard.fight.press("ok")
+			yard.language()
+			var kept := ConfigFile.new()
+			kept.load(yard.save_folder.path_join("settings.cfg"))
+			expect(kept.get_value("fight", "together", true) == false and kept.get_value("interface", "language", "") == "en", "the settings lost something: " + kept.encode_to_text())
+		elif time == 2:
+			expect(TranslationServer.get_locale() == "en", "the language is forgotten")
+		yard.queue_free()
+		await process_frame
+	Fight.Board.together = true
+	auto_accept_quit = true
 
 
 ## From the menu of the game and back: again gives a new fight, leaving puts the town where it was.

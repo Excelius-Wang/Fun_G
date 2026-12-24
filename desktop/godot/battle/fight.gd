@@ -1,6 +1,6 @@
 extends Node
-## One fight from the first dust to the last word. Everybody acts by speed. Whoever of the two is next is asked what to do and does
-## it at once, or, with board.together, both are asked before the turn begins and then it is all acted out. The game adds it over the town and takes it away again when it says left.
+## One fight from the first dust to the last word. Everybody acts by speed. Both are asked before a turn begins and then it is all
+## acted out, or, without board.together, whoever of the two is next is asked and does it at once. The game adds it over the town and takes it away again when it says left.
 ## It runs on advance(), so a film and a check go through the same steps as a player.
 const Rules = preload("rules.gd")
 const Field = preload("field.gd")
