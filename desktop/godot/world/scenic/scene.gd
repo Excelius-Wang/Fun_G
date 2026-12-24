@@ -61,6 +61,8 @@ var car_there := true                # a place may show the pickup parked; the g
 
 ## What a place sets. Metres on the plan, x to the right and z towards the camera.
 var plan := Plan.new()
+var tilt := PITCH                    # how far the camera looks down. People are cut for PITCH, a lower one is for a fight
+var to_sun := TO_SUN
 var art := "art"                     # sky.png, cloud.png, far.png and pan.png, from the place's folder
 var views := [["front", 0.0, 3.4]]   # name, x and height of the picture's middle
 var beacon := Vector2.ZERO           # a lamp in far.png that still blinks
@@ -123,7 +125,7 @@ func finish() -> void:
 
 ## Where a point of the place lies in the picture, in its own pixels.
 func at_pixel(p: Vector3) -> Vector2:
-	return Vector2((p.x - look.x) * DENSITY + W * 0.5, (look.y - p.y * cos(PITCH) + p.z * sin(PITCH)) * DENSITY + H * 0.5)
+	return Vector2((p.x - look.x) * DENSITY + W * 0.5, (look.y - p.y * cos(tilt) + p.z * sin(tilt)) * DENSITY + H * 0.5)
 
 
 ## The buffer, the camera and the low sun, with nothing in it yet.
@@ -143,14 +145,14 @@ func light() -> void:
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	cam.keep_aspect = Camera3D.KEEP_WIDTH
 	cam.size = W / DENSITY
-	cam.rotation.x = -PITCH
+	cam.rotation.x = -tilt
 	cam.near = 1.0
 	cam.far = 120.0
 	set_root.add_child(cam)
 	cam.current = true
 	var sun := DirectionalLight3D.new()
 	set_root.add_child(sun)
-	sun.basis = Basis.looking_at(-TO_SUN)
+	sun.basis = Basis.looking_at(-to_sun)
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.03
 	sun.shadow_normal_bias = 0.5
@@ -311,7 +313,7 @@ func smoke(at: Vector3, size: Vector2, lean: float, rate := 0.0, tint := Color("
 	s.set_shader_parameter("puffs", rate)
 	s.set_shader_parameter("tint", tint)
 	m.material_override = s
-	m.rotation.x = -PITCH
+	m.rotation.x = -tilt
 	m.position = at + m.basis.y * size.y * 0.5 + m.basis.x * size.x * 0.2 * signf(lean)
 	set_root.add_child(m)
 
@@ -360,8 +362,8 @@ func place_camera() -> void:
 	# Hold the camera on the pixel grid so still things never shimmer
 	var u := snappedf(look.y, 1.0 / DENSITY)
 	var x := snappedf(look.x, 1.0 / DENSITY)
-	var up := Vector3(0, cos(PITCH), -sin(PITCH))
-	var back := Vector3(0, sin(PITCH), cos(PITCH))
+	var up := Vector3(0, cos(tilt), -sin(tilt))
+	var back := Vector3(0, sin(tilt), cos(tilt))
 	cam.position = Vector3(x, 0, 0) + up * u + back * 40.0
 	if sky.shader:
 		sky.set_shader_parameter("look", Vector2(x, u))
@@ -542,7 +544,7 @@ func _age_dust(dt: float) -> void:
 
 ## below is how much of the picture is kept clear under his feet.
 func follow(spot: Vector2, dt: float, below := 1.6) -> void:
-	var u := plan.floor_at(spot) * cos(PITCH) - spot.y * sin(PITCH)
+	var u := plan.floor_at(spot) * cos(tilt) - spot.y * sin(tilt)
 	var goal := Vector2(clampf(spot.x * 0.35, pan_x.x, pan_x.y), minf(clampf(u + 3.0, pan_u.x, pan_u.y), u + H / DENSITY * 0.5 - below))
 	look = look.lerp(goal, 1.0 - exp(-dt * 2.6)) if dt > 0.0 else goal
 	place_camera()

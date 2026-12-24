@@ -122,4 +122,124 @@ save("wings", hit(band(noise(0.8), 500, 3600)[:n] * np.maximum(0, np.sin(2 * np.
 birds = band(read(RAW / "birds.ogg", 1), 1800, 8000)
 for i, (at, long) in enumerate(((14.78, 0.50), (21.54, 0.58), (5.02, 0.52))):
     save("chirp_%d" % (i + 1), hit(birds[int(at * SR):int((at + long) * SR)], 0.25))
+
+# ---- The first fight, godot/battle. Everything is out on the open salt, so it is dry and close.
+rng = np.random.default_rng(11)
+
+
+def t(seconds):
+    return np.arange(int(seconds * SR))[:, None] / SR
+
+
+def mix(*parts):
+    """Lays sounds over each other. A part is (sound, strength) or (sound, strength, starts at)."""
+    n = max(len(p[0]) + int((p[2] if len(p) > 2 else 0) * SR) for p in parts)
+    out = np.zeros((n, 1))
+    for p in parts:
+        i = int((p[2] if len(p) > 2 else 0) * SR)
+        out[i:i + len(p[0])] += p[0] * p[1]
+    return out
+
+
+def bit(path, ratio=1.0, seconds=9.0, lo=None, hi=None):
+    """A recording at another speed, from where it starts, at full height."""
+    a = speed(read(RAW / path, 1), ratio)
+    a = a[max(0, int(np.argmax(np.abs(a).max(1) > 0.06 * np.abs(a).max())) - 60):][: int(seconds * SR)]
+    a = band(a, lo, hi)
+    return a / np.abs(a).max()
+
+
+def fall(seconds, rate):
+    return np.exp(-t(seconds) * rate)
+
+
+def boom(seconds, high, low, rate):
+    """A deep thud whose note drops from high to low."""
+    x = t(seconds)
+    f = low + (high - low) * np.exp(-x * 22)
+    return np.sin(2 * np.pi * np.cumsum(f, 0) / SR) * np.exp(-x * rate) * np.minimum(1, x * 400)
+
+
+def crack(seconds, rate, lo=500, hi=7500):
+    """The sharp front of a blast. Small speakers play little else of it."""
+    a = band(noise(seconds), lo, hi) * fall(seconds, rate)
+    return a / np.abs(a).max()
+
+
+def taps(path, seconds, gap, ratio, swell=lambda u: 1.0):
+    """The same small knock again and again, no two alike."""
+    parts, at = [], 0.0
+    while at < seconds:
+        parts.append((bit(path % rng.integers(1, 5), ratio * rng.uniform(0.85, 1.2), 0.12), swell(at / seconds) * rng.uniform(0.35, 1.0), at))
+        at += gap * rng.uniform(0.6, 1.4)
+    return mix(*parts)
+
+
+# Salt crust gives way
+for i in (1, 2):
+    grit = band(noise(0.7), 900, 6200) * fall(0.7, 7) * slow(0.7, 60, 0.1)
+    save("crust_%d" % i, hit(mix((bit("metal/wood_breaking_0%d.ogg" % i, 0.8, 0.7, 120, 5200), 0.8), (grit / np.abs(grit).max(), 0.9), (boom(0.4, 110, 52, 12), 0.7)), 0.7))
+# The turret goes round on its gears
+x = t(0.55)
+whirr = sum(np.sin(2 * np.pi * 96 * k * x + k) / k for k in (1, 2, 3, 5, 7)) * (0.7 + 0.3 * np.sign(np.sin(2 * np.pi * 27 * x))) + band(noise(0.55), 600, 2600) * 0.6
+save("turret", hit(whirr * np.minimum(1, x * 18) * np.clip((0.55 - x) * 9, 0, 1), 0.4))
+save("breech", hit(mix((bit("metal/metal_close_01.ogg", 0.85, 0.5, 90, 5000), 1.0), (bit("things/slam_03.ogg", 0.9, 0.4, 80, 4000), 0.8, 0.09)), 0.6))
+GUNS = RAW / "guns/Prepared SFX Library"
+
+
+def shot(path, at, ratio, seconds, lo, hi):
+    """One shot out of a longer recording."""
+    a = band(speed(read(GUNS / path, 1)[int((at - 0.02) * SR):int((at + seconds * ratio + 0.1) * SR)], ratio), lo, hi)[: int(seconds * SR)]
+    return a / np.abs(a).max()
+
+
+# The machine gun, single shots so that the picture can time them
+for i, at in enumerate((0.611, 3.257, 6.021)):
+    save("shot_%d" % (i + 1), hit(shot("AK-47/C_28P.wav", at, 0.94, 0.42, 90, 9000), 0.75))
+# The gun: a cannon, a rifle slowed down for its bark, then the report coming back off the salt
+roar = band(noise(1.6), 140, 1300) * fall(1.6, 3.6)
+save("cannon", np.tanh(hit(mix((bit("cannon_fire.ogg", 0.86, 2.6, 30, 7000), 1.0), (shot("Mosin Nagant/M_21P.wav", 1.034, 0.42, 1.8, 50, 6000), 0.9), (boom(1.1, 150, 46, 6), 0.45), (crack(0.5, 13), 0.6), (roar / np.abs(roar).max(), 0.6), (bit("metal/metal_slam_01.ogg", 0.7, 0.4, 200, 4000), 0.3)), 1.0) * 1.9) * 0.92, 5)
+save("blast", np.tanh(hit(mix((bit("things/explosion.ogg", 0.85, 1.8, 40, 6000), 1.0), (boom(0.9, 120, 48, 7), 0.35), (crack(0.6, 9, 300, 5000), 0.9), (bit("metal/wood_breaking_01.ogg", 0.7, 0.6, 150, 5000), 0.7, 0.03)), 1.0) * 1.6) * 0.88, 5)
+# The hatch: a slab of ship's steel that is struck, slams and rattles in its claws
+for i, r in ((1, 0.62), (2, 0.70)):
+    save("door_%d" % i, hit(mix((bit("metal/metal_hit_0%d.ogg" % (i + 1), r, 1.4, 90, 5200), 0.9), (bit("things/gong_0%d.ogg" % i, 0.9, 1.4, 140, 3800) * fall(1.4, 3)[: len(bit("things/gong_0%d.ogg" % i, 0.9, 1.4, 140, 3800))], 0.55), (boom(0.35, 150, 70, 14), 0.6)), 0.8))
+save("slam", hit(mix((bit("metal/metal_slam_01.ogg", 0.62, 0.9, 110, 4800), 1.0), (bit("metal/metal_hit_03.ogg", 0.7, 0.8, 200, 5000), 0.6), (boom(0.5, 110, 55, 14), 0.4), (band(noise(0.4), 900, 5000) * fall(0.4, 12) / 3, 0.5)), 0.8))
+save("rattle", hit(band(taps("metal/metal_hit_0%d.ogg", 0.6, 0.036, 0.62, lambda u: 0.4 + 0.6 * u), 180, 4200), 0.55))
+for i in (1, 2):
+    save("lid_%d" % i, hit(bit("things/pot_0%d.ogg" % i, 0.9, 1.1, 200, 7000), 0.55))
+# Bullets off steel: the tick, then the whine as they go
+for i in (1, 2, 3):
+    x = t(0.38)
+    f = rng.uniform(2300, 3300) * np.exp(-x * rng.uniform(2.0, 3.6))
+    whine = np.sin(2 * np.pi * np.cumsum(f, 0) / SR) * np.exp(-x * 11) * np.minimum(1, x * 60)
+    save("ping_%d" % i, hit(mix((bit("things/metal_0%d.ogg" % (i + 3), 1.5, 0.2, 700, 9000), 1.0), (whine, 0.35, 0.01)), 0.5))
+# Legs on salt, and a claw that shuts
+for i in (1, 2):
+    save("skitter_%d" % i, hit(band(taps("metal/wood_hit_0%d.ogg", 0.62, 0.030, 2.0, lambda u: 1.0 - 0.6 * u), 500, 7000), 0.45))
+    save("snap_%d" % i, hit(mix((bit("metal/wood_hit_0%d.ogg" % (i + 4), 1.35, 0.25, 300, 8000), 1.0), (bit("things/switch_0%d.ogg" % i, 0.8, 0.1, 500, 9000), 0.7, 0.012)), 0.6))
+# The pickup: the engine races, the tracks slide
+m = read(RAW / "motor.mp3", 1)
+x = t(1.0)
+at = np.cumsum(0.9 + 1.5 * np.sin(np.pi * np.clip(x, 0, 1)) ** 0.8, 0)[:, 0]
+race = np.interp(at, np.arange(len(m)), m[:, 0])[:, None]
+save("rev", hit(band(np.tanh(race / np.abs(race).max() * 7), 130, 3600) * np.minimum(1, x * 20) * np.clip((1.0 - x) * 5, 0, 1), 0.7))
+save("idle", ring(level(band(np.tanh(speed(m, 0.82)[: int(3.4 * SR)] / np.abs(m).max() * 4), 90, 2200, 1), -25), 3.0))
+slide = band(noise(0.8), 350, 3600) * slow(0.8, 40, 0.4) * fall(0.8, 3)
+save("slide", hit(mix((slide / np.abs(slide).max(), 1.0), (boom(0.6, 80, 45, 5), 0.5)), 0.65))
+# The horn climbs until it finds the note the hatch shakes to, and stays there
+x = t(1.05)
+steps = np.interp(x, [0, 0.10, 0.16, 0.26, 0.32, 0.42, 0.48, 1.05], [294, 294, 330, 330, 370, 370, 415, 415])
+horn = sum(np.sin(2 * np.pi * np.cumsum(steps * r, 0) / SR * k + k) / k ** 0.8 for r in (1.0, 1.26) for k in range(1, 9))
+save("horn", hit(np.tanh(band(horn / 5, 260, 3600)) * np.minimum(1, x * 60) * np.clip((1.05 - x) * 14, 0, 1), 0.6))
+# Mina mends: a ratchet, then the arc
+save("wrench", hit(bit("metal/tools_05.ogg", 1.0, 0.7, 250, 6500), 0.5))
+for i in (1, 2):
+    x = t(0.16)
+    arc = band(noise(0.16), 1800, 9000) * (np.sin(2 * np.pi * 100 * x) > rng.uniform(-0.2, 0.3)) * slow(0.16, 200, 0.1)
+    save("weld_%d" % i, hit(arc * np.clip((0.16 - x) * 30, 0, 1), 0.4))
+# Orders: a slip of paper, a rubber stamp, a dead switch
+for i in (1, 2):
+    save("turn_%d" % i, hit(bit("things/paper_0%d.ogg" % (i + 1), 1.5, 0.11, 700, 9000), 0.25))
+save("stamp", hit(mix((bit("things/wooden_01.ogg", 0.9, 0.16, 90, 4200), 1.0), (bit("things/paper_01.ogg", 1.2, 0.10, 800, 8000), 0.35)), 0.45))
+save("dead", hit(bit("things/switch_02.ogg", 0.7, 0.14, 200, 3000), 0.35))
 print(len(list(OUT.glob("*.ogg"))), "sounds")

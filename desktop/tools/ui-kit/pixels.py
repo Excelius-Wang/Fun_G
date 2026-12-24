@@ -23,7 +23,8 @@ BRASS = (214, 150, 78)
 SHADOW = 2
 FACE = 48          # a portrait, frame included
 # Middle of the face and how much of the picture to show, in the 660 x 720 of the busts
-HEADS = {"cal": ("cal/busts/cal_bust_%s.png", ("neutral", "happy"), 432, 150, 186),
+HEADS = {"cal": ("cal/busts/cal_bust_%s.png", ("neutral", "happy", "serious"), 432, 150, 186),
+         "mina": ("mina/busts/mina_bust_%s.png", ("neutral", "happy", "surprised"), 316, 182, 236),
          "garage": ("mack/busts/mack_bust_%s.png", ("focused_nod", "hearty_laugh"), 326, 170, 246),
          "stall": ("nora/busts/nora_bust_%s.png", ("warm_smile", "cheerful_laugh"), 328, 226, 240),
          "station": ("finn/busts/finn_bust_%s.png", ("steady_talk", "relieved_smile"), 328, 180, 246)}
@@ -113,22 +114,88 @@ def lamp():
     return im
 
 
-def portrait(path, cx, cy, span):
-    im = Image.open(BUSTS / path).convert("RGBA").transpose(Image.FLIP_LEFT_RIGHT)
-    cx = im.width - cx
-    n = FACE - 4
+def behind(n, far=(38, 34, 54), near=(134, 82, 72)):
+    "What stands behind a head: light from below, in three steps."
     y, x = np.mgrid[0:n, 0:n]
     glow = np.round(np.clip(1.15 - np.hypot(x - n * .5, y - n * .62) / (n * .75), 0, 1) * 3)[..., None] / 3
-    ground = Image.fromarray((np.array((38, 34, 54)) * (1 - glow) + np.array((134, 82, 72)) * glow).astype(np.uint8)).convert("RGBA")
+    return Image.fromarray((np.array(far) * (1 - glow) + np.array(near) * glow).astype(np.uint8)).convert("RGBA")
+
+
+def portrait(path, cx, cy, span, frame=FACE):
+    im = Image.open(BUSTS / path).convert("RGBA").transpose(Image.FLIP_LEFT_RIGHT)
+    cx = im.width - cx
+    n = frame - 4
+    ground = behind(n)
     small = im.crop((cx - span // 2, cy - span // 2, cx + span // 2, cy + span // 2)).convert("RGBa")
     a = np.array(small.resize((n * 2, n * 2), Image.LANCZOS).resize((n, n), Image.BOX).convert("RGBA"))
     a[..., 3] = np.where(a[..., 3] > 130, 255, 0)
     ground.alpha_composite(Image.fromarray(a))
     face = ImageEnhance.Color(ImageEnhance.Contrast(ground.convert("RGB")).enhance(1.18)).enhance(1.1)
     face = face.filter(ImageFilter.UnsharpMask(0.6, 110, 2)).quantize(18, Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-    out = sheet(FACE, FACE, DARK, cut=1)
+    out = sheet(frame, frame, DARK, cut=1)
     out[2:-2, 2:-2, :3] = np.array(face.convert("RGB"))
     return out
+
+
+def cut(path, left, top, right, bottom, high):
+    "A band out of a portrait for the moment before a big shot, cut out and without a ground."
+    im = Image.open(BUSTS / path).convert("RGBA").crop((left, top, right, bottom)).transpose(Image.FLIP_LEFT_RIGHT).convert("RGBa")
+    w = round((right - left) * high / (bottom - top))
+    a = np.array(im.resize((w * 2, high * 2), Image.LANCZOS).resize((w, high), Image.BOX).convert("RGBA"))
+    solid = a[..., 3] > 130
+    face = Image.fromarray(a[..., :3])
+    face = ImageEnhance.Color(ImageEnhance.Contrast(face).enhance(1.22)).enhance(1.15)
+    face = face.filter(ImageFilter.UnsharpMask(0.7, 120, 2)).quantize(28, Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    return np.dstack([np.array(face.convert("RGB")), np.where(solid, 255, 0)]).astype(np.uint8)
+
+
+def crab(i, frame=FACE):
+    "A crab's head, taken from the model by studies/first-fight/stage.gd --crabs=faces. Small ones show only the eyes and what is above them."
+    im = Image.open(Path(__file__).parent / "art/crabs.png").convert("RGBa").crop((i * 44, 0, i * 44 + 44, 44)).convert("RGBA")
+    n = frame - 4
+    if n < 44:
+        left, top = (16, 5) if i == 0 else (15, 10)
+        im = im.crop((left, top, left + n, top + n))
+    ground = behind(n, (34, 48, 62), (92, 118, 128))
+    ground.alpha_composite(im)
+    out = sheet(frame, frame, DARK, cut=1)
+    out[2:-2, 2:-2, :3] = np.array(ground.convert("RGB"))
+    return out
+
+
+def drawn(rows, ink):
+    rows = rows.strip("\n").split("\n")
+    im = np.zeros((len(rows), max(map(len, rows)), 4), np.uint8)
+    for y, r in enumerate(rows):
+        for x, c in enumerate(r):
+            if c in ink:
+                im[y, x] = (*ink[c], 255)
+    return im
+
+
+ROUND = """
+...kkk...
+..krrok..
+..krrok..
+.krrrook.
+.krrrook.
+.krrrook.
+.kccccck.
+.kbybbdk.
+.kbybbdk.
+.kbybbdk.
+.kbybbdk.
+.kbybbdk.
+.kbybbdk.
+.kbybbdk.
+.kdddddk.
+.kbybbdk.
+..kkkkk.."""
+
+
+def shell(full):
+    ink = {"k": (24, 17, 22), "r": (190, 84, 48), "o": (138, 52, 38), "c": (240, 216, 166), "b": (222, 164, 76), "y": (255, 226, 146), "d": (150, 96, 48)}
+    return drawn(ROUND, ink if full else {"k": (92, 72, 74)})
 
 
 def key():
@@ -352,6 +419,14 @@ def main():
     put("stamp", stamp())
     put("sketch_motor", sketch_motor())
     put("sketch_bowls", sketch_bowls())
+    for i, what in enumerate(("door", "lid", "sign", "plank")):
+        put("face_crab_%s_0" % what, crab(i))
+        put("mini_crab_%s" % what, crab(i, 26))
+    put("mini_cal", portrait(HEADS["cal"][0] % "neutral", 432, 146, 128, 26))
+    put("mini_mina", portrait(HEADS["mina"][0] % "neutral", 316, 176, 172, 26))
+    put("cut_cal", cut(HEADS["cal"][0] % "serious", 288, 66, 572, 224, 92))
+    for full, end in ((True, ""), (False, "_out")):
+        put("shell" + end, shell(full))
     for name, make in sorted(vars(things).items()):
         if name.startswith("icon_"):
             im = make()

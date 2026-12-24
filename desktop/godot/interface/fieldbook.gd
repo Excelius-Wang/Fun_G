@@ -4,7 +4,7 @@ extends "signs.gd"
 ## open conversation or journal. Screen coordinates are in the 1280x720 canvas.
 const Order = preload("res://gameplay/pump_order.gd")
 const Cargo = preload("res://gameplay/cargo_ledger.gd")
-const MENU := ["menu.continue", "menu.save", "menu.load", "menu.language", "menu.new", "menu.quit"]
+const MENU := ["menu.continue", "menu.save", "menu.load", "menu.language", "menu.fight", "menu.new", "menu.quit"]
 const HOTKEY := {"menu.save": "K", "menu.load": "L", "menu.language": "I"}
 
 var order: Order

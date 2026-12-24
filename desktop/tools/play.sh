@@ -1,6 +1,6 @@
 #!/bin/bash
 # Launch Oldshore for manual interactive play (no automated replay).
-# Usage: desktop/tools/play.sh
+# Usage: desktop/tools/play.sh [fight]    fight goes straight to the first fight
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 source "$root/tools/display.sh"
@@ -14,4 +14,4 @@ if [ ! -x "$godot" ]; then
     exit 1
 fi
 "$godot" --headless --path "$project" --import >/dev/null 2>&1 || true
-run_visual "$godot" --path "$project" --resolution 1280x720
+run_visual "$godot" --path "$project" --resolution 1280x720 -- ${1:+--$1}

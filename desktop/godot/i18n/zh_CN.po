@@ -563,3 +563,225 @@ msgstr "办妥"
 
 msgid "cargo.heft"
 msgstr "{w} kg，占 {s} 格"
+
+msgid "menu.fight"
+msgstr "试打：盐滩铁背蟹"
+
+msgid "fight.turn"
+msgstr "第 {n} 回合"
+
+msgid "fight.name.cal"
+msgstr "卡尔"
+
+msgid "fight.name.mina"
+msgstr "米娜"
+
+msgid "fight.ring"
+msgstr "震开舱门"
+
+msgid "fight.mend"
+msgstr "补车"
+
+msgid "fight.shell"
+msgstr "旧炮"
+
+msgid "fight.burst"
+msgstr "机枪"
+
+msgid "fight.swerve"
+msgstr "急转"
+
+msgid "fight.guard"
+msgstr "防御"
+
+msgid "fight.guarding"
+msgstr "稳住了"
+
+msgid "fight.pierced"
+msgstr "穿过舱门"
+
+msgid "fight.car"
+msgstr "皮卡"
+
+msgid "fight.endless"
+msgstr "不限"
+
+msgid "fight.load.plain"
+msgstr "普通弹"
+
+msgid "fight.load.pierce"
+msgstr "穿甲弹"
+
+msgid "fight.reach.one"
+msgstr "单体"
+
+msgid "fight.reach.fan"
+msgstr "扇形"
+
+msgid "fight.tell.guard"
+msgstr "这回合车挨的伤减半"
+
+msgid "fight.tell.plain.door"
+msgstr "舱门很硬，威力只剩三分之一"
+
+msgid "fight.tell.plain.belly"
+msgstr "肚子露着，一炮打穿"
+
+msgid "fight.tell.plain.small"
+msgstr "一炮掀翻，不过机枪也够"
+
+msgid "fight.tell.pierce.door"
+msgstr "不管舱门，直接打进去"
+
+msgid "fight.tell.pierce.belly"
+msgstr "打得中，不过普通弹更疼"
+
+msgid "fight.tell.pierce.small"
+msgstr "一炮掀翻，用在小的身上有点浪费"
+
+msgid "fight.tell.burst.door"
+msgstr "子弹打不动舱门"
+
+msgid "fight.tell.burst.belly"
+msgstr "能打到肚子，一点一点磨"
+
+msgid "fight.tell.burst.small"
+msgstr "一排扫过去，小的都打得到"
+
+msgid "fight.bar.used"
+msgstr "米娜这回合用过了，下回合才能再用"
+
+msgid "fight.key.load"
+msgstr "A D  换炮弹"
+
+msgid "fight.key.side"
+msgstr "A D  左右选"
+
+msgid "fight.key.next"
+msgstr "空格  选目标"
+
+msgid "fight.key.sweep"
+msgstr "A D  换方向"
+
+msgid "fight.key.return"
+msgstr "Esc  重选"
+
+msgid "fight.key.same"
+msgstr "R  照上回合"
+
+msgid "fight.plan.bite"
+msgstr "咬车"
+
+msgid "fight.plan.brace"
+msgstr "下回合冲撞"
+
+msgid "fight.plan.ram"
+msgstr "冲撞"
+
+msgid "fight.blocked"
+msgstr "挡住"
+
+msgid "fight.on_door"
+msgstr "打在门上"
+
+msgid "fight.through"
+msgstr "打穿了"
+
+msgid "fight.loose"
+msgstr "舱门震开了"
+
+msgid "fight.tell.ring"
+msgstr "让它露出肚子，只有这一回合"
+
+msgid "fight.tell.mend"
+msgstr "给车补回 {n}"
+
+msgid "fight.tell.swerve"
+msgstr "大的冲来只擦到一点，小的照咬"
+
+msgid "fight.tell.swerve.idle"
+msgstr "大的这回合不冲，白转"
+
+msgid "fight.bar.empty"
+msgstr "炮弹打光了"
+
+msgid "fight.bar.spent"
+msgstr "钢板用完了"
+
+msgid "fight.bar.whole"
+msgstr "车还好好的"
+
+msgid "fight.bar.gone"
+msgstr "大的已经跑了"
+
+msgid "fight.bar.already"
+msgstr "舱门已经掀开了"
+
+msgid "fight.key.choose"
+msgstr "W S  选"
+
+msgid "fight.key.aim"
+msgstr "A D  换目标"
+
+msgid "fight.key.give"
+msgstr "空格  定下"
+
+msgid "fight.key.back"
+msgstr "Esc  改米娜的"
+
+msgid "fight.key.rest"
+msgstr "Esc  歇一下"
+
+msgid "fight.key.hurry"
+msgstr "空格  按住加快"
+
+msgid "fight.pad.rest"
+msgstr "歇一下"
+
+msgid "fight.pad.won"
+msgstr "打完了"
+
+msgid "fight.pad.lost"
+msgstr "车趴窝了"
+
+msgid "fight.took"
+msgstr "回合"
+
+msgid "fight.fired"
+msgstr "用掉炮弹"
+
+msgid "fight.car_left"
+msgstr "车况"
+
+msgid "fight.go_on"
+msgstr "接着打"
+
+msgid "fight.again"
+msgstr "再打一次"
+
+msgid "fight.leave"
+msgstr "离开"
+
+msgid "fight.line.door"
+msgstr "路上怎么躺着一扇舱门？"
+
+msgid "fight.line.quiet"
+msgstr "坐稳，别出声。"
+
+msgid "fight.line.tinback"
+msgstr "铁背蟹，捡着什么背什么。这么大的，我也是头一回见。"
+
+msgid "fight.line.horn"
+msgstr "那扇门没扣紧，一动就响。喇叭借我，兴许能把它震开。"
+
+msgid "fight.line.run"
+msgstr "跑得真快！门都不要了？"
+
+msgid "fight.line.another"
+msgstr "它会再找一扇。"
+
+msgid "fight.line.dead"
+msgstr "不行，打不着火了。"
+
+msgid "fight.line.walk"
+msgstr "先下车，走回镇上。"

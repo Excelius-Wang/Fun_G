@@ -1,7 +1,7 @@
 extends RefCounted
 ## Builds one batch of small solid pieces. Every face knows its own size in metres,
 ## so the shader can put a lit edge, a worn corner or a rivet on the right pixel.
-enum { CLAY, STONE, BRICK, WOOD, PAINT, STEEL, CORR, CLOTH, RUBBER, PLASTER, PANE, GLOW, SALT, MESHWIRE, BRONZE }
+enum { CLAY, STONE, BRICK, WOOD, PAINT, STEEL, CORR, CLOTH, RUBBER, PLASTER, PANE, GLOW, SALT, MESHWIRE, BRONZE, SHELL }
 
 var pos := PackedVector3Array()
 var nrm := PackedVector3Array()

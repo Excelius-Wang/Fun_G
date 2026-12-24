@@ -12,6 +12,8 @@
 
 下台阶到公路上，往右走到头，按回车进旧街。沿旧街往右，过了面摊就是配水站。取到拓印后，走到旧街上的修理铺按回车，回门前找麦克师傅交差。这之前皮卡开不走，麦克不让动。交差后他会让你开皮卡去西岸货站：开下坡道往左进旧街，一直往西出西门。电机在一站台的装卸架上，先拿到手里，走到车旁按 B 装车，再原路开回来交给他。司机晚点的事可以顺路告诉诺拉婶，也可以交差以后再办。想看两条路，在和诺拉婶说话前按 K 手动保存。试过一条后按 L 读回来，看看[面摊上的灯](previews/people/lamp.png)、[配水站的饭盒](previews/people/tins.png)和[手记](previews/people/journal.png)有什么不同。
 
+**试打一场。** 按 Esc 选“试打：盐滩铁背蟹”，或者直接运行 `desktop/tools/play.sh fight`。打完回到原处，不影响存档。[打法和按键](studies/first-fight/README.md)。
+
 | 按键 | 用途 |
 | --- | --- |
 | WASD、方向键 | 步行或开车，支持斜向。徒步默认奔跑，按住 Shift 慢走。开车按住 Shift 慢行 |
@@ -53,6 +55,7 @@
 
 - [入口](godot/yard.gd)连接键盘、角色移动、对话与场景。[移动规则](godot/actors/travel.gd)和[委托规则](godot/gameplay/pump_order.gd)都能脱离渲染运行。交还拓印与两份面各有自己的状态。可选操作由当前对白给出，重复交付和跳步不生效。下一份委托可独立维护自己的规则，在存档的 `quests` 下增加一个稳定标识。
 - [镇民](godot/world/locals.gd)控制巡回位置、朝向、灯、碗和饭盒。[像素人物](godot/actors/neighbour.gd)复用步态。[界面](godot/interface/fieldbook.gd)按进度展示手记和对话，[行走提示](godot/interface/hud.gd)单独一份，图片和字体出自[界面工具](tools/ui-kit/README.md)。替换视角或绘制方式时可以保留任务数据。GDScript 与渲染实现仍依赖 Godot，换引擎需要移植。
+- [小车战](studies/first-fight/README.md)在 `godot/battle/`，自成一套：规则、演出、界面和场地分开写，不碰镇上的任务和存档。
 - 玩家文本集中在[简体中文](godot/i18n/zh_CN.po)和[英文](godot/i18n/en.po)。两份词条的 `msgid` 一一对应。新增语言在 [project.godot](godot/project.godot) 的 `locale/translations` 注册，更新入口的语言切换和菜单显示。保留 `{person}` 等参数，检查长对白和[招牌](godot/world/sign.gd)的实际宽度。默认中文，英文供试验。语言偏好单独存放。
 - [存档](godot/persistence/save_store.gd)使用版本化 JSON，Mac 默认目录为 `~/Library/Application Support/Fun_G/v06/`。任务进度变化、菜单保存退出和正常关闭时写入 `arrival.json`，启动自动续玩。K 写入独立的 `bookmark.json`。重新开始会二次确认，保留手动档。每次写入先校验临时文件，旧档留作 `.bak`。遇到损坏先尝试备份，版本不识别时保护原档。保存地图、人物与车的位置、车朝向、乘坐状态和任务选择。读档后车辆静止，临时对话和工作动作从头开始。
 - [剧情检查](tools/story_checks.gd)遍历可达的任务组合，检查两种语言、越序、重复交付、异常坐标和坏档回退。[实机回放](godot/check/town_walk.gd)通过 Godot 按键队列步行完成委托，再跨进程读回进度、切换语言并走另一个分支。测试单独使用临时目录。

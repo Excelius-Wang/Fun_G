@@ -5,7 +5,7 @@
 ```sh
 pip install numpy scipy py7zr
 python3 desktop/studies/scene-kit/sound/get.py                                          # 下载原始录音到 raw/，不进仓库
-python3 desktop/studies/scene-kit/sound/make.py                                         # 做出这里的 38 个音效
+python3 desktop/studies/scene-kit/sound/make.py                                         # 做出这里的 71 个音效
 ```
 
 ## 素材来源
@@ -22,7 +22,9 @@ python3 desktop/studies/scene-kit/sound/make.py                                 
 | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx)、[100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx)、[80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) | rubberduck | 铁皮、扳手、链子、门轴、过磅板 |
 | [Fantozzi's Footsteps](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone) | Fantozzi | 石头和沙地上的脚步 |
 | [Storm Arwen 2022](https://opengameart.org/content/storm-arwen-2022) | Tsorthan Grove | 风和阵风 |
-| [Generator loop](https://opengameart.org/content/generator-loop) | YCbCr | 发电机的底声 |
+| [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak 等 | 小车战：机枪，主炮里压低的一层 |
+| [Cannon fire](https://opengameart.org/content/cannon-fire) | Thimras | 小车战：主炮 |
+| [Generator loop](https://opengameart.org/content/generator-loop) | YCbCr | 发电机的底声，皮卡的怠速和轰油门 |
 | [Ambient Bird Sounds](https://opengameart.org/content/ambient-bird-sounds) | isaiah658 | 鸟叫 |
 
-发电机一下一下的爆缸声、帆布、流沙、刹步、耙盐和翅膀声没有合适的录音，由 make.py 合成。FreePats 的钢弦吉他是 GPL，没有用。
+发电机一下一下的爆缸声、帆布、流沙、刹步、耙盐和翅膀声没有合适的录音，由 make.py 合成。小车战的喇叭、炮塔转动、电焊和履带打滑也是合成的。FreePats 的钢弦吉他是 GPL，没有用。

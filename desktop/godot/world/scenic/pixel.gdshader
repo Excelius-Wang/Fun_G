@@ -3,6 +3,7 @@ render_mode specular_disabled, ambient_light_disabled;
 // Hand-drawn rules for each material, evaluated on a pixel grid fixed to the face.
 #include "common.gdshaderinc"
 uniform vec4 cut = vec4(0.0, -99.0, 0.0, 0.0); // person behind a roof: x, y, z, on
+uniform float hit = 0.0;   // 1 while a blow lands: the whole thing goes white for a frame or two, -1 black
 varying flat vec4 tag;
 varying vec2 size;
 varying vec3 wp;
@@ -163,6 +164,11 @@ void fragment() {
 		if (max(f.x, f.y) < 0.40) discard;
 		t = d0 * 0.3;
 		line = 0.0;
+	} else if (m == 15) { // shell: freckled, worn pale on the bumps, salt dried on in crumbs
+		float lump = fbm(q * 3.4 + s * 1.9);
+		t = (floor(lump * 5.0) / 5.0 - 0.42) * 0.62;
+		c = mix(c, c * vec3(0.66, 0.50, 0.56), step(0.63, vnoise(q * 12.0 + s * 4.0)) * 0.55);
+		c = mix(c, vec3(0.95, 0.88, 0.80), step(0.90 - 0.22 * wear * max(wn.y, 0.0), vnoise(q * 15.0 + s * 7.0)) * 0.75);
 	}
 
 	// One bright pixel where the sky catches an edge, one dark pixel where it turns away.
@@ -206,7 +212,9 @@ void fragment() {
 		ALBEDO = vec3(0.0);
 		EMISSION = ink;
 	} else {
-		EMISSION = ink * fill_light(wn) + ink * glow * vec3(1.35, 1.10, 0.80);
+		EMISSION = ink * fill_light(wn) + ink * glow * vec3(1.35, 1.10, 0.80) + max(hit, 0.0) * (ink * 2.6 + vec3(0.30, 0.25, 0.16));   // darks stay darker, so the shape holds
+		ALBEDO *= 1.0 + min(hit, 0.0);
+		EMISSION *= 1.0 + min(hit, 0.0);
 	}
 }
 

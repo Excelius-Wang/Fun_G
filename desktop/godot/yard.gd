@@ -26,6 +26,7 @@ var note := ""
 var replay := preload("res://check/replay.gd").new()
 var at_high_res := true
 var show_hud := true
+var fight: Node                    # a fight on trial, over the town
 
 
 func _ready():
@@ -75,6 +76,8 @@ func _ready():
 	if place == null:
 		stage.sync(sim, 0, buffer.size.x / stage.cam.size)
 	show_hud = replay.mode.is_empty()
+	if OS.get_cmdline_user_args().has("--fight"):
+		start_fight()
 
 
 ## Show the map the player is on now.
@@ -97,10 +100,36 @@ func arrive():
 		place.follow(sim.car if sim.aboard else sim.person, 0.)
 	recount()
 	hud.arrive(tr(sim.map.title_key), latin(sim.map.title_key))
+	show_town(true)
+
+
+## The map the player is on, or nothing of the town at all while a fight has the screen.
+func show_town(on: bool):
 	for p: Scene in places.values():
-		p.show_on(p == place)
-	monitor.visible = place == null
-	buffer.render_target_update_mode = SubViewport.UPDATE_ALWAYS if place == null else SubViewport.UPDATE_DISABLED
+		p.show_on(on and p == place)
+	monitor.visible = on and place == null
+	buffer.render_target_update_mode = SubViewport.UPDATE_ALWAYS if monitor.visible else SubViewport.UPDATE_DISABLED
+	hud.visible = on
+	book.visible = on
+
+
+## The first fight on trial. Nothing of it is kept, and afterwards everything in town is as it was.
+func start_fight(brief := false):
+	book.open("")
+	if fight:
+		fight.queue_free()
+	show_town(false)
+	fight = load("res://battle/fight.gd").new()
+	fight.brief = brief
+	fight.again.connect(start_fight.bind(true))
+	fight.left.connect(end_fight)
+	add_child(fight)
+
+
+func end_fight(_how := ""):
+	fight.queue_free()
+	fight = null
+	show_town(true)
 
 
 ## The English name goes under the Chinese one on the sign of a place.
@@ -159,8 +188,9 @@ func quit_safely():
 
 # The sound server needs a moment to let go of what is still playing.
 func leave():
-	for p: Scene in places.values():
-		p.show_on(false)
+	show_town(false)
+	if fight:
+		fight.field.show_on(false)
 	await get_tree().create_timer(.1).timeout
 	get_tree().quit()
 
@@ -215,6 +245,8 @@ func action(id: String):
 			arrive()
 		"menu.language":
 			language()
+		"menu.fight":
+			start_fight()
 		"menu.quit":
 			quit_safely()
 		"menu.force":
@@ -227,6 +259,8 @@ func _unhandled_key_input(e: InputEvent):
 	var key: Key = e.physical_keycode if e.physical_keycode != KEY_NONE else e.keycode
 	if key == KEY_I:
 		language()
+		return
+	if fight:      # it listens for itself
 		return
 	if not book.mode.is_empty():
 		action(book.step(key))
@@ -312,6 +346,8 @@ func axis(neg, neg2, pos, pos2) -> float:
 
 
 func _process(dt: float):
+	if fight:
+		return
 	var d := minf(dt, .05)
 	var direction := Vector2(
 		axis(KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT), axis(KEY_W, KEY_UP, KEY_S, KEY_DOWN)

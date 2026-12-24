@@ -30,7 +30,8 @@ static func small_seat(k: Kit, o: Vector3) -> void:
 	k.lathe(o, [Vector2(0.17, 0), Vector2(0.17, 0.06), Vector2(0.10, 0.07), Vector2(0, 0.07)], MARK, Kit.PAINT, 0.3, Basis.IDENTITY, 14)
 
 
-static func head(k: Kit, kind: String) -> void:
+## Pass parts to have the barrel kept apart in parts.barrel, so it can slide when it fires; parts.pivot is where it goes.
+static func head(k: Kit, kind: String, parts := {}, apart := false) -> void:
 	collar(k)
 	match kind:
 		"howitzer":
@@ -38,11 +39,11 @@ static func head(k: Kit, kind: String) -> void:
 		"twin":
 			twin(k)
 		_:
-			long_gun(k)
+			long_gun(k, parts, apart)
 
 
 ## Armour piercing: a low wedge and a barrel that reaches past the windscreen.
-static func long_gun(k: Kit) -> void:
+static func long_gun(k: Kit, parts := {}, apart := false) -> void:
 	var low := [Vector2(-0.44, 0.60), Vector2(0.44, 0.60), Vector2(0.72, 0.12), Vector2(0.60, -0.70), Vector2(-0.60, -0.70), Vector2(-0.72, 0.12)]
 	var waist := [Vector2(-0.48, 0.70), Vector2(0.48, 0.70), Vector2(0.82, 0.14), Vector2(0.66, -0.80), Vector2(-0.66, -0.80), Vector2(-0.82, 0.14)]
 	var high := [Vector2(-0.34, 0.26), Vector2(0.34, 0.26), Vector2(0.56, -0.02), Vector2(0.48, -0.62), Vector2(-0.48, -0.62), Vector2(-0.56, -0.02)]
@@ -52,9 +53,13 @@ static func long_gun(k: Kit) -> void:
 	var g := Vector3(0, 0.33, 0.0)
 	k.box(g + Vector3(0, 0, 0.62), Vector3(0.50, 0.28, 0.30), "57583f", Kit.PAINT, 0.4)
 	var fwd := Basis(Vector3.RIGHT, PI / 2 - 0.03)
+	var from := k.mark()
 	k.lathe(g + Vector3(0, 0, 0.74), [Vector2(0.14, 0), Vector2(0.14, 0.40), Vector2(0.09, 0.44), Vector2(0.09, 1.10), Vector2(0.13, 1.13), Vector2(0.13, 1.42), Vector2(0.075, 1.45), Vector2(0.075, 2.20), Vector2(0.14, 2.22), Vector2(0.14, 2.50), Vector2(0.055, 2.50), Vector2(0.055, 2.40)], OLIVE, Kit.PAINT, 0.3, fwd, 12,
 		[PLATE, PLATE, OLIVE, STEEL, STEEL, STEEL, OLIVE, "38343f", "38343f", "1d1a24", "1d1a24"])
 	k.lathe(g + Vector3(0, 0, 0.74), [Vector2(0.09, 1.86), Vector2(0.09, 1.96)], T.CREAM, Kit.PAINT, 0.4, fwd, 12)
+	if apart:
+		parts.pivot = k.at * (g + Vector3(0, 0, 0.74))
+		parts.barrel = k.cut(from, parts.pivot)
 	k.box(Vector3(-0.40, 0.60, 0.10), Vector3(0.20, 0.18, 0.24), STEEL, Kit.PAINT, 0.3)
 	k.box(Vector3(-0.40, 0.62, 0.23), Vector3(0.13, 0.08, 0.02), "c8722c", Kit.GLOW, 0.0)
 	k.lathe(Vector3(-0.22, 0.53, -0.32), [Vector2(0.24, 0), Vector2(0.24, 0.08), Vector2(0.19, 0.11), Vector2(0, 0.11)], OLIVE, Kit.PAINT, 0.4, Basis.IDENTITY, 16)

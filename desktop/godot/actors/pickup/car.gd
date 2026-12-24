@@ -30,6 +30,9 @@ var rolling := false   # wheels and belts as parts of their own, see pickup.gd
 var wheels: Array[MeshInstance3D] = []
 var belts: Array = []   # for each side the belt at every phase of one link
 var link := 0.0   # length of a link
+var turret: Node3D   # with rolling and armed: turns on its ring, the barrel slides in it, the small gun turns on its own
+var barrel: Node3D
+var small: Node3D
 const PHASES := 4
 
 
@@ -76,19 +79,36 @@ func build(root: Node3D, mat: Material, place := Transform3D.IDENTITY, armed := 
 		armour(k)
 		if gun != "":
 			var top := RING + Vector3(0, MOUNT + lift, 0)
+			var parts := {}
+			var from := k.mark()
 			k.push(Transform3D(Basis.IDENTITY, top))
-			Guns.head(k, gun)
+			Guns.head(k, gun, parts, rolling)
 			k.pop()
+			if rolling:
+				turret = _apart(k, from, top, holder, "Turret", mat)
+				if parts.has("barrel"):
+					barrel = parts.barrel.bake(turret, "Barrel", mat)
+					barrel.position = parts.pivot - top
 		if bonnet_gun:
+			var from := k.mark()
 			k.push(Transform3D(Basis.from_scale(Vector3.ONE * 1.18), BONNET))
 			Guns.machine_gun(k)
 			k.pop()
+			if rolling:
+				small = _apart(k, from, BONNET, holder, "Machine gun", mat)
 	else:
 		cover(k)
 	bonnet_seat(k, armed)
 	spare_places(k)
 	k.bake(holder, "Car", mat)
 	return holder
+
+
+## What was drawn since a mark, as a part of its own that turns about the pivot.
+static func _apart(k: Kit, from: Vector2i, pivot: Vector3, holder: Node3D, title: String, mat: Material) -> Node3D:
+	var node: Node3D = k.cut(from, pivot).bake(holder, title, mat)
+	node.position = pivot
+	return node
 
 
 ## One flat piece facing away from the middle of the car, whichever way the corners were given.

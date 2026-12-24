@@ -563,3 +563,225 @@ msgstr "DONE"
 
 msgid "cargo.heft"
 msgstr "{w} kg, {s} slots"
+
+msgid "menu.fight"
+msgstr "Trial fight: Tinbacks"
+
+msgid "fight.turn"
+msgstr "Turn {n}"
+
+msgid "fight.name.cal"
+msgstr "Cal"
+
+msgid "fight.name.mina"
+msgstr "Mina"
+
+msgid "fight.ring"
+msgstr "Horn"
+
+msgid "fight.mend"
+msgstr "Patch"
+
+msgid "fight.shell"
+msgstr "Old gun"
+
+msgid "fight.burst"
+msgstr "Machine gun"
+
+msgid "fight.swerve"
+msgstr "Swerve"
+
+msgid "fight.guard"
+msgstr "Guard"
+
+msgid "fight.guarding"
+msgstr "Braced"
+
+msgid "fight.pierced"
+msgstr "Through the door"
+
+msgid "fight.car"
+msgstr "Pickup"
+
+msgid "fight.endless"
+msgstr "No limit"
+
+msgid "fight.load.plain"
+msgstr "Plain"
+
+msgid "fight.load.pierce"
+msgstr "Piercing"
+
+msgid "fight.reach.one"
+msgstr "One"
+
+msgid "fight.reach.fan"
+msgstr "Fan"
+
+msgid "fight.tell.guard"
+msgstr "The truck takes half this turn"
+
+msgid "fight.tell.plain.door"
+msgstr "The door takes two thirds of it"
+
+msgid "fight.tell.plain.belly"
+msgstr "Belly showing. Right through it"
+
+msgid "fight.tell.plain.small"
+msgstr "Flips it. So would the machine gun"
+
+msgid "fight.tell.pierce.door"
+msgstr "Goes straight through the door"
+
+msgid "fight.tell.pierce.belly"
+msgstr "Hits, but a plain shell hurts more"
+
+msgid "fight.tell.pierce.small"
+msgstr "Flips it. A waste on a small one"
+
+msgid "fight.tell.burst.door"
+msgstr "Bullets do nothing to the door"
+
+msgid "fight.tell.burst.belly"
+msgstr "Reaches the belly, bit by bit"
+
+msgid "fight.tell.burst.small"
+msgstr "One sweep takes in all the small ones"
+
+msgid "fight.bar.used"
+msgstr "Mina has it this turn. Wait for the next"
+
+msgid "fight.key.load"
+msgstr "A D  Shells"
+
+msgid "fight.key.side"
+msgstr "A D  Sideways"
+
+msgid "fight.key.next"
+msgstr "Space  Aim"
+
+msgid "fight.key.sweep"
+msgstr "A D  Direction"
+
+msgid "fight.key.return"
+msgstr "Esc  Choose again"
+
+msgid "fight.key.same"
+msgstr "R  Same as last turn"
+
+msgid "fight.plan.bite"
+msgstr "Bite"
+
+msgid "fight.plan.brace"
+msgstr "Rams next turn"
+
+msgid "fight.plan.ram"
+msgstr "Ram"
+
+msgid "fight.blocked"
+msgstr "Blocked"
+
+msgid "fight.on_door"
+msgstr "On the door"
+
+msgid "fight.through"
+msgstr "Right through"
+
+msgid "fight.loose"
+msgstr "Shaken loose"
+
+msgid "fight.tell.ring"
+msgstr "Bares its belly, for this turn only"
+
+msgid "fight.tell.mend"
+msgstr "Puts {n} back on the plating"
+
+msgid "fight.tell.swerve"
+msgstr "The big one only grazes, small ones bite"
+
+msgid "fight.tell.swerve.idle"
+msgstr "The big one is not ramming this turn"
+
+msgid "fight.bar.empty"
+msgstr "No shells left"
+
+msgid "fight.bar.spent"
+msgstr "No plates left"
+
+msgid "fight.bar.whole"
+msgstr "The truck is fine"
+
+msgid "fight.bar.gone"
+msgstr "The big one is gone"
+
+msgid "fight.bar.already"
+msgstr "The door is already up"
+
+msgid "fight.key.choose"
+msgstr "W S  Choose"
+
+msgid "fight.key.aim"
+msgstr "A D  Target"
+
+msgid "fight.key.give"
+msgstr "Space  Confirm"
+
+msgid "fight.key.back"
+msgstr "Esc  Back to Mina"
+
+msgid "fight.key.rest"
+msgstr "Esc  Pause"
+
+msgid "fight.key.hurry"
+msgstr "Space  Hold to speed up"
+
+msgid "fight.pad.rest"
+msgstr "Paused"
+
+msgid "fight.pad.won"
+msgstr "Over"
+
+msgid "fight.pad.lost"
+msgstr "Broken down"
+
+msgid "fight.took"
+msgstr "Turns"
+
+msgid "fight.fired"
+msgstr "Shells used"
+
+msgid "fight.car_left"
+msgstr "Truck"
+
+msgid "fight.go_on"
+msgstr "Go on"
+
+msgid "fight.again"
+msgstr "Try again"
+
+msgid "fight.leave"
+msgstr "Leave"
+
+msgid "fight.line.door"
+msgstr "Why is there a ship's door lying in the road?"
+
+msgid "fight.line.quiet"
+msgstr "Hold on. Keep quiet."
+
+msgid "fight.line.tinback"
+msgstr "Tinbacks. Whatever they find, they wear. Never seen one this big, though."
+
+msgid "fight.line.horn"
+msgstr "That door is loose, hear it rattle? Give me the horn. I might shake it open."
+
+msgid "fight.line.run"
+msgstr "Look at it go! Doesn't it want its door?"
+
+msgid "fight.line.another"
+msgstr "It'll find another."
+
+msgid "fight.line.dead"
+msgstr "No good. She won't start."
+
+msgid "fight.line.walk"
+msgstr "Out, then. We walk back to town."

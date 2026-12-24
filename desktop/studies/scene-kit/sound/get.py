@@ -17,6 +17,7 @@ PACKS = {
     "metal": OGA + "100-CC0-wood-metal-SFX.zip",
     "things": OGA + "100-CC0-SFX_0.zip",
     "chain": OGA + "80-CC0-RPG-SFX_0.zip",
+    "guns": OGA + "Prepared%20SFX%20Library.7z",
 }
 VSCO = "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/"
 WANT = {"Strings/Cello Section/susvib/": "_v1_1.", "Strings/Solo Contrabass/Pizz/": "_v1_rr1.", "Keys/Upright Nr1/": "_pp_RR1.",
@@ -49,6 +50,7 @@ for name, url in PACKS.items():
 fetch(OGA + "storm_arwen_2022.flac", RAW / "storm.flac")
 fetch(OGA + "birds-isaiah658_0.ogg", RAW / "birds.ogg")
 fetch(OGA + "loop_generator_1.mp3", RAW / "motor.mp3")
+fetch(OGA + "cannon_fire_0.ogg", RAW / "cannon_fire.ogg")
 tree = json.loads(fetch("https://api.github.com/repos/sgossner/VSCO-2-CE/git/trees/master?recursive=1", RAW / "packs/vsco.json").read_text())["tree"]
 for path in (t["path"] for t in tree):
     if any(path.startswith(d) and w in path for d, w in WANT.items()):
