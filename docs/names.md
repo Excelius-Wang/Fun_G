@@ -53,6 +53,8 @@
 | North Shore Road | 北岸公路 | Old Causeway | 湖床旧堤 |
 | South Grain Road | 南岸粮道 | North Industrial Road | 北岸工业路 |
 
+当地生物：**Tinback 铁背蟹**，背上驮着捡来的铁皮（2026-12-23 确认进入游戏）。
+
 双塔旁的拖船是固定地标。白山背上另有一艘测量船。白盐港路牌受空间限制可以缩写为 W. Salt Port。桥东村与桥下集是两个称呼，按不同地点处理。
 
 ## Greystone · 灰石镇
