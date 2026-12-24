@@ -5,6 +5,7 @@ extends SceneTree
 ##   -- --shots=DIR --at=1.5,8,20                                                 stills at these seconds
 ##   -- --list                                                                    no pictures: when what happens
 ##   -- --lang=en                                                                 in the other language
+##   -- --together                                                                both give their orders before the turn begins
 ##   -- --sound with godot --write-movie FILE.avi --fixed-fps 30                 no pictures, only what is heard
 const Fight = preload("res://battle/fight.gd")
 ## What is ordered, a turn at a time: Mina, then Cal, as "act", or for a weapon "act on whom", the cannon as "plain" or "pierce".
@@ -46,6 +47,7 @@ func _run() -> void:
 	fight.live = false
 	fight.heard = option("sound") != ""
 	fight.brief = option("brief") != ""
+	fight.board.together = option("together") != ""
 	var before := Time.get_ticks_msec()
 	root.add_child(fight)
 	print("BUILT in ", Time.get_ticks_msec() - before, " ms")

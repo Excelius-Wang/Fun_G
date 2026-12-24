@@ -1,10 +1,11 @@
 extends SceneTree
 ## The first fight without a window: the figures against the paper trial, every way of playing it,
-## and the whole thing as it is shown, by the keys, in both languages.
+## and the whole thing as it is shown, by the keys, in both languages, asked one by one and both beforehand.
 const Rules = preload("res://battle/rules.gd")
 const Fight = preload("res://battle/fight.gd")
 const DT := 1.0 / 30.0
 var checks := 0
+var ahead := -1                    # what the board said the car would come to
 var failures := 0
 
 
@@ -15,61 +16,83 @@ func expect(ok: bool, what: String) -> void:
 		print("FAIL ", what)
 
 
-## Plays to the end. how takes the rules and gives [Mina's order, Cal's order] as "act", or "plain" and "pierce" for the cannon,
-## each laid on the big one if there is a choice, or with a - behind it on a small one. Returns turns, rounds and harm.
+## Plays to the end. how takes the rules and who is next and gives the order as "act", or "plain" and "pierce" for the cannon,
+## laid on the big one if there is a choice, or with a - behind it on a small one. Returns turns, rounds, harm and blows taken.
 func run(how: Callable) -> Array:
 	var r := Rules.new()
 	var harm := 0
+	var blows := 0
 	while r.over().is_empty() and r.turn < 13:
-		var o: Array = how.call(r)
-		var orders := {}
-		for i in 2:
-			var word: String = o[i].trim_suffix("-")
+		var order := {}
+		if Rules.ACTS.has(r.line[0]):
+			var said: String = how.call(r, r.line[0])
+			var word := said.trim_suffix("-")
 			var small := r.alive().filter(func(id: String) -> bool: return id != "big")
-			var at: String = "big" if (r.foe("big").life > 0 and not o[i].ends_with("-")) or small.is_empty() else small[-1 if i else 0]
-			orders[["mina", "cal"][i]] = {"act": "shell" if word in ["plain", "pierce"] else word, "load": word if word in ["plain", "pierce"] else "", "at": at}
-		for e: Dictionary in r.play(orders):
+			var at: String = "big" if (r.foe("big").life > 0 and not said.ends_with("-")) or small.is_empty() else small[0]
+			order = {"act": "shell" if word in ["plain", "pierce"] else word, "load": word if word in ["plain", "pierce"] else "", "at": at}
+		for e: Dictionary in r.step(order):
 			harm += e.get("harm", 0)
-	return [r.turn, Rules.ROOM - r.rounds(), harm]
+			blows += int(e.has("harm"))
+	return [r.turn, Rules.ROOM - r.rounds(), harm, blows]
 
 
 func _initialize() -> void:
-	_figures()
-	_every_way()
+	# -- --only=rules | each | both | game does a part, so that they can run side by side
+	var only := ""
+	for a in OS.get_cmdline_user_args():
+		only = a.trim_prefix("--only=")
+	if only in ["", "rules"]:
+		_figures()
+		_every_way()
 	await process_frame
 	root.content_scale_size = Vector2i(1280, 720)
-	for locale in ["zh_CN", "en"]:
-		TranslationServer.set_locale(locale)
-		for how in ["won", "lost"]:
-			await _whole(how)
-	await _again()
-	await _in_game()
+	for together in [false, true]:
+		Fight.Board.together = together
+		if only in ["", "both" if together else "each"]:
+			for locale in ["zh_CN", "en"]:
+				TranslationServer.set_locale(locale)
+				for how in ["won", "lost"]:
+					await _whole(how)
+			await _again()
+	Fight.Board.together = false
+	if only in ["", "game"]:
+		await _switch()
+		await _in_game()
 	print("Fight checks: ", checks, " failures: ", failures)
 	quit(1 if failures else 0)
 
 
 func _figures() -> void:
 	var crowd := func(r: Rules) -> bool: return r.alive().any(func(i: String) -> bool: return i != "big")
-	# The table in studies/first-fight/README.md
+	var big := func(r: Rules) -> bool: return r.foe("big").life > 0
+	var bare := func(r: Rules) -> bool: return r.open or r.rung
+	# The table in studies/first-fight/README.md, worked out beforehand by speed.py: turns, rounds, harm, blows taken
 	var ways := {
-		"plain at once, gun for the small": [func(r: Rules) -> Array: return ["plain" if r.foe("big").life > 0 else "", "burst-"], [2, 2, 0]],
-		"piercing at once, gun for the small": [func(r: Rules) -> Array: return ["pierce" if not r.open else "", "burst-" if crowd.call(r) else "burst"], [2, 1, 0]],
-		"horn and plain at once": [func(r: Rules) -> Array: return ["ring" if r.turn == 1 else "", "plain" if r.turn == 1 else "burst-"], [2, 1, 120]],
-		"small ones first, then wait": [func(r: Rules) -> Array: return ["guard", "burst-" if crowd.call(r) else "plain" if r.open else "guard"], [2, 1, 0]],
-		"no shell, horn": [func(r: Rules) -> Array: return ["guard" if r.open or crowd.call(r) else "ring", "burst-" if crowd.call(r) else "burst"], [4, 0, 60]],
-		"no shell, no horn": [func(r: Rules) -> Array: return ["guard", "burst-" if crowd.call(r) else "burst"], [6, 0, 120]],
-		"only guarding": [func(r: Rules) -> Array: return ["guard", "swerve"], [5, 0, 320]],
+		"Mina pierces, Cal sweeps": [func(r: Rules, who: String) -> String: return ("burst-" if crowd.call(r) else "burst") if who == "cal" else "guard" if not big.call(r) else "plain" if bare.call(r) else "pierce", [2, 2, 80, 2]],
+		"Mina sweeps, Cal pierces": [func(r: Rules, who: String) -> String: return ("burst-" if crowd.call(r) else "burst") if who == "mina" else "guard" if not big.call(r) else "plain" if bare.call(r) else "pierce", [2, 1, 40, 1]],
+		"plain at the door, Cal sweeps": [func(r: Rules, who: String) -> String: return ("burst-" if crowd.call(r) else "burst") if who == "cal" else "plain" if big.call(r) else "guard", [2, 2, 80, 2]],
+		"horn, plain at once, sweep later": [func(r: Rules, who: String) -> String: return ("ring" if r.turn == 1 else "burst-") if who == "mina" else "plain" if r.turn == 1 else "guard", [2, 1, 160, 4]],
+		"Mina sweeps, wait for the hatch": [func(r: Rules, who: String) -> String: return "guard" if who == "cal" else "burst-" if crowd.call(r) else "plain" if r.open else "guard", [2, 1, 40, 1]],
+		"no shell, horn": [func(r: Rules, who: String) -> String: return ("burst-" if crowd.call(r) else "burst" if r.open else "ring") if who == "mina" else "burst" if bare.call(r) and not r.used.has("burst") and not crowd.call(r) else "swerve" if r.open else "guard", [4, 0, 80, 2]],
+		"only guarding": [func(_r: Rules, who: String) -> String: return "guard" if who == "mina" else "swerve", [5, 0, 320, 15]],
 	}
 	for name: String in ways:
 		var got := run(ways[name][0])
 		print("  %-38s turns %d  rounds %d  harm %d" % [name, got[0], got[1], got[2]])
 		expect(got == ways[name][1], "%s gives %s, the table says %s" % [name, got, ways[name][1]])
-	# What the two may and may not do with the same things in one turn
+	# Who acts when
 	var r := Rules.new()
+	expect(r.line == ["small_0", "mina", "small_1", "cal", "small_2", "big"] and r.queue().size() == 12, "they do not act by speed")
+	expect(r.foes_first().size() == 1 and r.line[0] == "mina" and r.car == 280, "the quickest crab does not go first")
+	r.step({"act": "burst", "at": "small_0"})
+	expect(r.line == ["cal", "big"], "beaten ones still wait for their turn")
+	# What the two may and may not do with the same things in one turn
+	r = Rules.new()
 	expect(r.act("mina", {"act": "shell", "load": "plain", "at": "big"}).hits[0].harm == 40 and r.bar("shell") == "used", "a weapon serves two in one turn")
 	expect(r.act("cal", {"act": "shell", "load": "pierce", "at": "big"}).is_empty() and r.shells == {"plain": 4, "pierce": 3}, "the second shot was fired after all")
 	expect(r.act("cal", {"act": "burst", "at": "big"}).hits == [{"at": "big", "harm": 0, "part": "door", "left": 80}], "bullets go through the door")
-	r.answer()
+	while r.turn == 1:
+		r.step()
 	expect(r.bar("shell") == "" and r.used.is_empty(), "the weapon is not free again next turn")
 	expect(r.act("mina", {"act": "swerve"}).is_empty() and r.act("cal", {"act": "ring"}).is_empty(), "somebody does what only the other can")
 	expect(r.act("cal", {"act": "burst", "at": "small_1"}).hits.size() == 3, "the fan does not take in a whole rank")
@@ -79,6 +102,24 @@ func _figures() -> void:
 	r.act("cal", {"act": "swerve"})
 	r.act("mina", {"act": "guard"})
 	expect([r.takes("ram", 120), r.takes("bite", 40)] == [20, 20], "swerving and guarding do not go together")
+	r.act("cal", {"act": "guard"})
+	expect(r.takes("ram", 120) == 60 and r.cover == ["mina", "cal"], "two who guard take off more than one, or he still swerves")
+	r.act("mina", {})
+	expect(r.takes("bite", 40) == 20, "Cal's guard ends with Mina's turn")
+	r.act("cal", {})
+	expect(r.takes("bite", 40) == 40, "a guard outlasts whoever keeps it")
+	r = Rules.new()      # shaken open, it stays so for Cal and until it has run
+	r.foes_first()
+	r.step({"act": "ring"})
+	r.foes_first()
+	expect(r.foresee({"act": "shell", "load": "plain", "at": "big"})[0].part == "belly", "the horn does not open the door for Cal")
+	r.step({"act": "burst", "at": "small_0"})
+	var ran := 0
+	while r.turn < 3 and r.over().is_empty():
+		for e: Dictionary in r.step():
+			ran += int(e.act == "ram")
+			expect(e.act != "ram" or r.turn == 3 and not e.dodged and not r.open, "it does not run at the end of the second turn and hide again")
+	expect(ran == 1, "it ran %d times in two turns" % ran)
 	r.shells = {"plain": 0, "pierce": 1}
 	expect(r.bar("shell") == "" and r.bar("shell", "plain") == "none", "the cannon does not know what it has")
 
@@ -101,71 +142,117 @@ func _orders(r: Rules, who: String) -> Array:
 ## Every order that can be given, four turns deep. States met twice are looked at once.
 func _every_way() -> void:
 	var seen := {}
-	var todo: Array[Rules] = [Rules.new()]
+	var start := Rules.new()
+	start.foes_first()
+	var todo: Array[Rules] = [start]
 	var ends := {"won": 0, "lost": 0}
 	var soonest := 99
 	while not todo.is_empty():
 		var r: Rules = todo.pop_back()
-		for m: Dictionary in _orders(r, "mina"):
-			var half: Rules = r.copy()
-			half.act("mina", m)
-			for c: Dictionary in _orders(half, "cal"):
-				var n: Rules = half.copy()
-				var told := n.foresee(c)
-				var did := n.act("cal", c)
-				expect(did.get("hits", []) == told, "the forecast and the blow differ")
-				var tale := n.answer()
-				if n.car < 0 or n.car > Rules.CAR or n.shells.values().min() < 0 or n.patches < 0 or n.foes.any(func(f: Dictionary) -> bool: return f.life < 0):
-					expect(false, "figures out of bounds")
-				if not n.over().is_empty():
-					ends[n.over()] += 1
-					if n.over() == "won":
-						soonest = mini(soonest, n.turn)
-					expect(tale[-1].act == n.over(), "the end is not told")
-					continue
-				var key := [n.turn, n.car, n.shells, n.patches, n.open, n.foes.map(func(f: Dictionary) -> int: return f.life)]
-				if n.turn <= 3 and not seen.has(key):
-					seen[key] = true
-					todo.append(n)
+		for o: Dictionary in _orders(r, r.line[0]):
+			var n: Rules = r.copy()
+			var told := n.foresee(o)
+			var tale := n.step(o)
+			expect((tale[0].get("hits", []) if not tale.is_empty() else []) == told, "the forecast and the blow differ")
+			tale += n.foes_first()
+			if n.car < 0 or n.car > Rules.CAR or n.shells.values().min() < 0 or n.patches < 0 or n.foes.any(func(f: Dictionary) -> bool: return f.life < 0):
+				expect(false, "figures out of bounds")
+			if not n.over().is_empty():
+				ends[n.over()] += 1
+				if n.over() == "won":
+					soonest = mini(soonest, n.turn)
+				expect(tale[-1].act == n.over(), "the end is not told")
+				continue
+			var key := [n.turn, n.line[0], n.car, n.shells, n.patches, n.open, n.rung, n.dodge, n.cover, n.used.keys(), n.foes.map(func(f: Dictionary) -> int: return f.life)]
+			if n.turn <= 3 and not seen.has(key):
+				seen[key] = true
+				todo.append(n)
 	expect(ends.won > 0 and ends.lost > 0, "it can be neither won nor lost")
 	expect(soonest == 2, "the shortest fight takes %d turns, not 2" % soonest)
 	print("  states ", seen.size(), "  ends ", ends, "  soonest ", soonest)
 
 
-## R gives the orders of the turn before, stops where one cannot be given, and nobody is asked once all of them are beaten.
+func _until_asked(fight: Fight) -> void:
+	for i in 900:
+		if fight.board.asking != "" and fight.board.up >= 1.0 or fight.board.pad_kind != "":
+			break
+		fight.advance(DT)
+
+
+func _begin() -> Fight:
+	var fight := Fight.new()
+	fight.live = false
+	fight.heard = false
+	fight.brief = true
+	root.add_child(fight)
+	return fight
+
+
+## R does what was done last time, stops where that cannot be, and nobody is asked once all of them are beaten.
 func _again() -> void:
 	for way in [["guard", "swerve"], ["shell", "burst"], ["ring", "guard"]]:
-		var fight := Fight.new()
-		fight.live = false
-		fight.heard = false
-		fight.brief = true
-		root.add_child(fight)
+		var fight := _begin()
 		var b = fight.board
-		for turn in 2:
-			for i in 900:
-				if b.asking != "" and b.up >= 1.0:
-					break
-				fight.advance(DT)
-			expect(b.asking == "mina" and fight.rules.turn == turn + 1, "nobody is asked in turn %d" % (turn + 1))
-			if turn == 0:
-				expect(not b.press("same"), "there is something to repeat before anything was done")
-				for i in 2:
-					fight.press(str(b.ROWS[b.asking].find(way[i]) + 1))
-					fight.press("ok")
-					if b.aiming:
-						for n in 4:
-							if b.target != ["big", "small_0"][i]:
-								fight.press("right")
-						fight.press("ok")
-			else:
-				fight.press("same")
+		for i in 2:
+			_until_asked(fight)
+			expect(b.asking == ["mina", "cal"][i] and fight.rules.turn == 1, "the wrong one is asked first")
+			expect(not b.press("same"), "there is something to repeat before anything was done")
+			fight.press(str(b.ROWS[b.asking].find(way[i]) + 1))
+			fight.press("ok")
+			if b.aiming:
+				for n in 4:
+					if b.target != ["big", "small_0"][i]:
+						fight.press("right")
+				fight.press("ok")
+		_until_asked(fight)
+		expect(b.asking == "mina" and fight.rules.turn == 2, "nobody is asked in turn 2")
+		var before: int = fight.rules.shells.plain
+		fight.press("same")
 		if way[0] == "ring":      # the door is up by now
 			expect(b.asking == "mina" and b.orders.is_empty(), "R gave an order that cannot be given")
+		elif way[0] == "shell":
+			expect(fight.rules.over() == "won" and fight.rules.shells.plain == before - 1 and b.asking == "", "R did not fire again")
 		else:
-			expect(b.asking == "" and b.orders.mina.act == way[0] and b.orders.cal.act == ("" if way[0] == "shell" else way[1]), "R did %s" % b.orders)
-			expect(fight.rules.over() == ("won" if way[0] == "shell" else ""), "R did not come out as it should")
+			if not b.together:
+				expect(b.asking == "" and fight.rules.cover == ["mina"], "R did %s" % b.last)
+				_until_asked(fight)
+				expect(b.asking == "cal", "Cal did not get to say what he does")
+				fight.press("same")
+			expect(b.asking == "" and b.last.mina.act == "guard" and b.last.cal.act == "swerve", "R did %s" % b.last)
 		fight.queue_free()
 		await process_frame
+
+
+## The pad changes when one is asked, from the next turn on, and the next fight keeps to it.
+func _switch() -> void:
+	var fight := _begin()
+	var b = fight.board
+	_until_asked(fight)
+	expect(b.wanted == ["mina"], "both are asked though nobody wanted that")
+	fight.press("back")
+	fight.press("down")
+	expect(b.pad_rows()[b.pad_index] == "fight.mode", "the switch is not on the second line")
+	fight.press("ok")
+	expect(b.together and b.pad_kind == "rest", "the switch does not switch")
+	await _drawn(b, "the pad with the switch")
+	fight.press("back")
+	for who in ["mina", "cal", "mina", "cal"]:
+		_until_asked(fight)
+		expect(b.asking == who and b.wanted.size() == (1 if fight.rules.turn == 1 else 2), "turn %d asks %s for %s" % [fight.rules.turn, b.wanted, who])
+		if who == "cal" and fight.rules.turn == 2:      # one can still go back
+			fight.press("back")
+			expect(b.asking == "mina" and b.orders.is_empty(), "Esc does not go back to Mina")
+			fight.press("5")
+			fight.press("ok")
+		fight.press("5")
+		fight.press("ok")
+	fight.queue_free()
+	await process_frame
+	fight = _begin()
+	expect(fight.board.together, "the next fight has forgotten the switch")
+	fight.board.together = false
+	fight.queue_free()
+	await process_frame
 
 
 ## From the menu of the game and back: again gives a new fight, leaving puts the town where it was.
@@ -205,10 +292,11 @@ func _whole(how: String) -> void:
 	fight.heard = false
 	fight.brief = how == "lost"
 	root.add_child(fight)
+	ahead = -1
 	var said := []
 	fight.left.connect(func(result: String) -> void: said.append(result))
 	var b = fight.board
-	var where := "%s %s" % [TranslationServer.get_locale(), how]
+	var where := "%s %s%s" % [TranslationServer.get_locale(), how, " together" if b.together else ""]
 	var steps := 0
 	var looked := ""
 	while b.pad_kind == "" and steps < 6000:
@@ -223,6 +311,10 @@ func _whole(how: String) -> void:
 			var now := "%s %d" % [b.asking, fight.rules.turn]
 			if now != looked and b.up >= 1.0:
 				looked = now
+				if b.wanted.size() == 1:
+					expect(ahead < 0 or fight.rules.car == ahead, "%s: the car came out at %d, the board said %d" % [where, fight.rules.car, ahead])
+				expect(b.cover == fight.rules.cover.filter(func(id: String) -> bool: return b.wanted != [id]), "%s: the board shows %s guarding, it is %s" % [where, b.cover, fight.rules.cover])
+				expect(b.row == fight.rules.queue(), where + ": the order along the top is wrong")
 				await _look(b, "%s turn %d" % [where, fight.rules.turn])
 				_order(fight, how)
 	expect(b.pad_kind == how and fight.rules.over() == how, "%s: ended as '%s' after %d steps" % [where, b.pad_kind, steps])
@@ -237,7 +329,7 @@ func _whole(how: String) -> void:
 	expect(fight.show.busy == 0, where + ": somebody never gets home")
 	expect(fight.field.crabs.values().all(func(c) -> bool: return c.visible == (fight.rules.foe(fight.field.crabs.find_key(c)).life > 0)), where + ": a beaten crab is still there, or the other way round")
 	expect(fight.field.car.position.is_equal_approx(Vector3(fight.field.CAR.x, 0, fight.field.CAR.y)) and is_zero_approx(fight.field.hush) and is_equal_approx(fight.field.zoom, 1.0), where + ": the car or the picture is not back where it was")
-	fight.press("down")
+	fight.press("up")
 	fight.press("ok")
 	for i in 40:
 		fight.advance(DT)
@@ -304,6 +396,6 @@ func _order(fight: Fight, how: String) -> void:
 			if b.target != ("big" if act == "shell" else "small_0"):
 				b.press("right")
 		fight.press("ok")
-	var ahead: int = b.told.car
-	if b.asking == "":
-		expect(fight.rules.car == ahead, "the car came out at %d, the board said %d" % [fight.rules.car, ahead])
+	if b.wanted.size() > 1 and b.asking == "":      # all of it has been worked out by now
+		expect(fight.rules.car == b.told.car, "the car came out at %d, the board said %d" % [fight.rules.car, b.told.car])
+	ahead = b.told.car

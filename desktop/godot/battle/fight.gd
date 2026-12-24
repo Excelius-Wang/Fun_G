@@ -1,5 +1,6 @@
 extends Node
-## One fight from the first dust to the last word. The game adds it over the town and takes it away again when it says left.
+## One fight from the first dust to the last word. Everybody acts by speed. Whoever of the two is next is asked what to do and does
+## it at once, or, with board.together, both are asked before the turn begins and then it is all acted out. The game adds it over the town and takes it away again when it says left.
 ## It runs on advance(), so a film and a check go through the same steps as a player.
 const Rules = preload("rules.gd")
 const Field = preload("field.gd")
@@ -43,14 +44,31 @@ func _ready() -> void:
 
 func _run() -> void:
 	await show.intro(func(n: int) -> void: await _talk("before" if n == 0 else "awake"), brief)
+	board.began = true
 	while rules.over().is_empty():
-		await board.ask()
-		acting = true
-		await show.play(rules.play(board.orders))
-		acting = false
+		board.row = rules.queue()
+		var whom := rules.line.filter(func(id: String) -> bool: return Rules.ACTS.has(id))
+		if board.together and rules.line == rules.everybody():
+			await board.ask(whom)
+			var tale: Array[Dictionary] = []
+			var turn := rules.turn
+			while rules.over().is_empty() and rules.turn == turn:
+				tale.append_array(rules.step(board.orders.get(rules.line[0], {})))
+			await _act(tale)
+		elif Rules.ACTS.has(rules.line[0]):
+			await board.ask([whom[0]])
+			await _act(rules.step(board.orders[whom[0]]))
+		else:
+			await _act(rules.foes_first(board.together))
 	board.actor = ""
 	await _talk(rules.over())
 	board.open_pad(rules.over())
+
+
+func _act(tale: Array[Dictionary]) -> void:
+	acting = true
+	await show.play(tale)
+	acting = false
 
 
 func _talk(when: String) -> void:

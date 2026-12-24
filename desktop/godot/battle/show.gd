@@ -1,6 +1,7 @@
 extends RefCounted
 ## Acts out what rules.gd says happened. Every step waits on beat(), so a film and a test see the same thing as a player.
-## It is kept short: only the blow itself is waited for. Walking home, falling over and running away go on behind the next act.
+## It is kept short: only the blow itself is waited for. Walking home, falling over and running away go on behind the next act,
+## and the next question. An act waits only for those it needs: whoever acts, and whom it is laid on.
 signal beat(dt: float)
 const Crab = preload("crab.gd")
 const Dust = preload("fx.gd")
@@ -10,7 +11,11 @@ const BITES := {"small_0": Vector2(-3.35, 0.35), "small_1": Vector2(-3.2, 1.35),
 var field
 var board
 var fx: Dust
-var busy := 0                         # things still on their way home or out of the picture
+var away := {}                        # by crab, or "car": how many things it still has to see through before it can act again
+var busy: int:
+	get:
+		return away.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
+var latest := {}                      # by thing that glides: the number of its newest glide
 
 
 func _init(place, over) -> void:
@@ -31,6 +36,27 @@ func glide(seconds: float, f: Callable) -> void:
 	while gone < seconds:
 		gone += await beat
 		f.call(minf(gone / seconds, 1.0))
+
+
+## The same for a thing that something else may take over: the newest glide has it.
+func steer(thing: String, seconds: float, f: Callable) -> void:
+	var mine: int = latest.get(thing, 0) + 1
+	latest[thing] = mine
+	await glide(seconds, func(u: float) -> void:
+		if latest[thing] == mine:
+			f.call(u))
+
+
+## Goes on by itself, and whoever it is about is not free until it is done.
+func behind(who: String, f: Callable) -> void:
+	away[who] = away.get(who, 0) + 1
+	await f.call()
+	away[who] -= 1
+
+
+func settled(all: Array) -> void:
+	while all.any(func(id: String) -> bool: return away.get(id, 0) > 0):
+		await beat
 
 
 func together(jobs: Array) -> void:
@@ -58,15 +84,22 @@ func hear(title: String, db: float, at: Vector3, kinds := 1) -> void:
 	field.sound.once(title, db, at, kinds)
 
 
-## ---- the whole of a turn
+## ---- one act after another
 
 func play(tale: Array) -> void:
-	while busy > 0:                    # everybody starts from where they belong
-		await beat
 	var i := 0
 	while i < tale.size():
 		var e: Dictionary = tale[i]
-		if e.who != "" and not e.act in ["rear", "shut"]:
+		if e.act == "bite":            # as many as follow each other, one close behind the other
+			var pack: Array = []
+			while i < tale.size() and tale[i].act == "bite":
+				pack.append(tale[i])
+				i += 1
+			await together(pack.map(func(b: Dictionary) -> Callable: return _bite.bind(b, pack.find(b) * 0.16)))
+			continue
+		i += 1
+		if e.who != "":
+			await settled(["car" if e.who in ["mina", "cal"] else e.who] + e.get("hits", []).map(func(h: Dictionary) -> String: return h.at) + ([e.at] if e.has("at") else []))
 			board.acts(e.who)
 		match e.act:
 			"ring":
@@ -80,36 +113,17 @@ func play(tale: Array) -> void:
 			"swerve":
 				await _rev()
 			"guard":
-				await _guard()
-			"bite":
-				var pack: Array = []
-				while i < tale.size() and tale[i].act == "bite":
-					pack.append(tale[i])
-					i += 1
-				i -= 1
-				await together(pack.map(func(b: Dictionary) -> Callable: return _bite.bind(b, pack.find(b) * 0.13)))
-			"brace":
-				await _brace()
-			"ram":
-				await _ram(e)
+				await _guard(e.who)
 			"rear":
-				_rear()
-			"shut":
-				_later(_shut)
+				behind("big", _rear)
+				await rest(0.24)
+			"ram":
+				await settled(["car"])
+				await _ram(e)
 			"won":
 				await rest(0.55)
 			"lost":
 				await _broken()
-		i += 1
-
-
-## Goes on by itself, once whoever is on the way home has arrived.
-func _later(f: Callable) -> void:
-	while busy > 0:
-		await beat
-	busy += 1
-	await f.call()
-	busy -= 1
 
 
 ## ---- before it starts
@@ -183,10 +197,10 @@ func _aim(at: Vector3, seconds: float, small := false) -> void:
 	var from := node.rotation.y
 	var to := atan2(p.x - node.position.x, p.z - node.position.z)
 	if absf(angle_difference(from, to)) < 0.02:
-		return
-	if not small:
+		to = from
+	elif not small:
 		hear("turret", -10.0, field.car.position + Vector3(0, 1.5, 0))
-	await glide(seconds, func(u: float) -> void: node.rotation.y = lerp_angle(from, to, soft(u)))
+	await steer("small" if small else "turret", seconds if to != from else 0.0, func(u: float) -> void: node.rotation.y = lerp_angle(from, to, soft(u)))
 
 
 func _muzzle(small := false) -> Vector3:
@@ -240,8 +254,8 @@ func _shell(e: Dictionary) -> void:
 		board.pop(at, h.harm, "pierced" if h.part == "door" else "heavy", 2.6 if h.at == "big" else 1.9, 0.05)
 		if h.left > 0:
 			c.pose("hurt", 0.06, "snap")
-			_shove(c, side * 0.55, 0.12)
-			_back_to(c, "shut" if h.part == "door" else "rear", 0.40)
+			behind(h.at, _shove.bind(c, side * 0.55, 0.12))
+			behind(h.at, _back_to.bind(c, "shut" if h.part == "door" else "rear", 0.40))
 	elif h.part == "door":
 		_glance(at + Vector3(0.3, 0.1, 0.3), way)
 		hear("door", 1.0, at, 2)
@@ -249,8 +263,8 @@ func _shell(e: Dictionary) -> void:
 		field.shake = 0.9
 		board.pop(at, h.harm, "blunt", 1.9)
 		c.shiver = 0.09
-		_shove(c, side * 0.45, 0.16)
-		_still(c, 0.35)
+		behind(h.at, _shove.bind(c, side * 0.45, 0.16))
+		behind(h.at, _still.bind(c, 0.35))
 	else:
 		var size := 6.0 if h.at == "big" else 4.2
 		field.shine_at(at, 1.7, 0.60)
@@ -266,10 +280,10 @@ func _shell(e: Dictionary) -> void:
 		field.shake = 1.3
 		board.pop(at, h.harm, "strong" if h.at == "big" else "heavy", size * 1.16 - at.y, 0.07)   # rides up on the fire, once the blow itself has been seen
 	if h.left <= 0:
-		_beaten(h.at, side, 1.0 if e.load == "plain" else 0.7)
+		behind(h.at, _beaten.bind(h.at, side, 1.0 if e.load == "plain" else 0.7))
 	board.hurt(h.at, h.left)
 	_clear(0.10, 0.40)
-	await rest(0.50)
+	await rest(0.36)
 	field.calm = field.LOOK
 	_aim(field.car.body.global_transform * Vector3(0, 1.8, 9.0), 0.5)
 
@@ -278,7 +292,7 @@ func _shell(e: Dictionary) -> void:
 func _clear(after: float, seconds: float) -> void:
 	await rest(after)
 	var from: float = field.hush
-	await glide(seconds, func(u: float) -> void: field.hush = from * (1.0 - soft(u)))
+	await steer("hush", seconds, func(u: float) -> void: field.hush = from * (1.0 - soft(u)))
 
 
 func _ready_clack() -> void:
@@ -310,10 +324,8 @@ func _through(at: Vector3, way: Vector3, large: bool) -> void:
 
 
 ## Everybody down and the steel shutters to.
-func _guard() -> void:
-	if board.braced:
-		return
-	board.braced = true
+func _guard(who: String) -> void:
+	board.cover.append(who)
 	var at: Vector3 = field.car.transform * Vector3(0.6, 1.2, 0.2)
 	hear("breech", -6.0, at)
 	field.kick(0.02, 0.0)
@@ -350,7 +362,7 @@ func _glance(at: Vector3, way: Vector3) -> void:
 func _hush(at: Vector3, how: float, seconds: float) -> void:
 	var from: float = field.hush
 	_spot(at)
-	await glide(seconds, func(u: float) -> void: field.hush = lerpf(from, how, soft(u)))
+	await steer("hush", seconds, func(u: float) -> void: field.hush = lerpf(from, how, soft(u)))
 
 
 func _spot(at: Vector3) -> void:
@@ -370,14 +382,14 @@ func _heart(id: String) -> Vector3:
 func _recoil() -> void:
 	var b: Node3D = field.car.car.barrel
 	var home := Vector3(0, 0.33, 0.74)
-	glide(0.55, func(u: float) -> void: b.position = home - Vector3(0, 0, 0.62 * (1.0 - soft(clampf((u - 0.12) / 0.88, 0.0, 1.0)))))
+	steer("barrel", 0.55, func(u: float) -> void: b.position = home - Vector3(0, 0, 0.62 * (1.0 - soft(clampf((u - 0.12) / 0.88, 0.0, 1.0)))))
 
 
 ## Holds the camera on a point of the window while it comes nearer or goes back.
 func _press(seconds: float, to: float, where: Vector2) -> void:
 	var from: float = field.zoom
 	field.focus = where
-	await glide(seconds, func(u: float) -> void: field.zoom = lerpf(from, to, soft(u)))
+	await steer("zoom", seconds, func(u: float) -> void: field.zoom = lerpf(from, to, soft(u)))
 
 
 ## Lights up at once and stays so while everything stands still on the blow.
@@ -405,7 +417,6 @@ func _shove(c: Crab, by: Vector3, seconds: float) -> void:
 func _burst(e: Dictionary) -> void:
 	var hits: Array = e.hits.duplicate()
 	hits.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return field.crabs[a.at].position.x > field.crabs[b.at].position.x)
-	field.hush = 0.0
 	_hush(_heart(hits[0].at), 0.5, 0.10)
 	await _aim(_heart(hits[0].at), 0.10, true)
 	var node: Node3D = field.car.car.small
@@ -446,11 +457,11 @@ func _burst(e: Dictionary) -> void:
 		board.pop(at, h.harm, "blunt" if h.harm == 0 else "")
 		board.hurt(h.at, h.left)
 		if h.left <= 0:
-			_beaten(h.at, Vector3(-1, 0, -0.1), 0.6)
+			behind(h.at, _beaten.bind(h.at, Vector3(-1, 0, -0.1), 0.6))
 		elif h.part == "belly":
 			c.pose("hurt", 0.10, "snap")
-			_shove(c, Vector3(-0.35, 0, 0), 0.14)
-			_back_to(c, "rear", 0.30)
+			behind(h.at, _shove.bind(c, Vector3(-0.35, 0, 0), 0.14))
+			behind(h.at, _back_to.bind(c, "rear", 0.30))
 	_clear(0.0, 0.25)
 	await rest(0.26)
 	_aim(field.car.body.global_transform * Vector3(-0.6, 1.4, 9.0), 0.4, true)
@@ -544,6 +555,8 @@ func _mend(e: Dictionary) -> void:
 
 func _bite(e: Dictionary, wait: float) -> void:
 	await rest(wait)
+	await settled([e.who, "car"])
+	board.acts(e.who)
 	var c: Crab = field.crabs[e.who]
 	var home := Vector2(c.position.x, c.position.z)
 	var turn := c.rotation.y
@@ -562,13 +575,12 @@ func _bite(e: Dictionary, wait: float) -> void:
 	c.pose("strike", 0.04, "snap")
 	fx.snip(at + Vector3(0.1, 0.1, 0), 3.0, Vector3(1, 0, 0))
 	_strike(at, e, 0.35)
-	_go_home(c, home, turn, 0.20 + far * 0.04)
+	behind(e.who, _go_home.bind(c, home, turn, 0.20 + far * 0.04))
 	await rest(0.10)
 
 
 ## Back to where it stood, while the others go on.
 func _go_home(c: Crab, home: Vector2, turn: float, seconds: float, stance := "carry") -> void:
-	busy += 1
 	await rest(0.05)
 	var high := c.position.y
 	c.pose(stance, 0.18)
@@ -580,7 +592,6 @@ func _go_home(c: Crab, home: Vector2, turn: float, seconds: float, stance := "ca
 	await glide(seconds, func(u: float) -> void:
 		var v := soft(u)
 		c.go(from.lerp(home, v), lerp_angle(look, turn, clampf(v * 1.4 - 0.4, 0.0, 1.0))))
-	busy -= 1
 
 
 func _strike(at: Vector3, e: Dictionary, force: float) -> void:
@@ -596,19 +607,6 @@ func _strike(at: Vector3, e: Dictionary, force: float) -> void:
 	board.car_now(e.car)
 
 
-## The big one digs in behind its door.
-func _brace() -> void:
-	var c: Crab = field.crabs.big
-	if c.now.nose > 0.3:   # Mina had it open
-		await _shut()
-		return
-	hear("rattle", -12.0, c.position)
-	c.shiver = 0.02
-	fx.cloud(c.position + Vector3(1.0, 0.1, 0.8), 3, 0.5, Vector3(0.8, 0.2, 0.5), 0.6, 0.6)
-	await rest(0.14)
-	c.shiver = 0.0
-
-
 func _shut() -> void:
 	var c: Crab = field.crabs.big
 	c.pose("shut", 0.13, "in")
@@ -621,10 +619,13 @@ func _shut() -> void:
 	await rest(0.12)
 
 
-## Throws its door up for the next turn. The orders are already being asked for.
+## Throws its door up, to run with its next turn. If Mina has shaken it open before, it only digs in.
 func _rear() -> void:
 	var c: Crab = field.crabs.big
 	hear("rattle", -6.0, c.position)
+	if c.now.nose > 0.3:
+		c.shiver = 0.03
+		_still(c, 0.24)
 	c.pose("rear", 0.24, "back")
 	fx.cloud(c.transform * Vector3(0, 0.1, 1.2), 5, 0.7, Vector3(1.2, 0.3, 0.7), 1.2)
 	await rest(0.20)
@@ -670,8 +671,8 @@ func _ram(e: Dictionary) -> void:
 		c.pose("hurt", 0.12)   # it has run into nothing
 		hear("slam", -10.0, c.position)
 		await rest(0.22)
-		_go_home(c, home, turn, 0.62, "rear")
-		_drive_back()
+		behind("big", _hide.bind(c, home, turn))
+		behind("car", _drive_back)
 	else:
 		c.pose("strike", 0.06, "snap")
 		_strike(at, e, 1.0)
@@ -689,30 +690,27 @@ func _ram(e: Dictionary) -> void:
 			pick.stand(field.CAR + Vector2(1.25, 0.12) * v, field.HEADING - 0.08 * v)
 			if u < 0.35:
 				_track_dust(0.9)
-		_sway(thrown)
+		behind("car", glide.bind(0.75, thrown))
 		await rest(0.34)
-		_go_home(c, home, turn, 0.62, "rear")
+		behind("big", _hide.bind(c, home, turn))
 	field.calm = field.LOOK
+
+
+## Back to its place, and the door to.
+func _hide(c: Crab, home: Vector2, turn: float) -> void:
+	await _go_home(c, home, turn, 0.62, "rear")
+	await _shut()
 
 
 ## Cal rolls back into line behind the crab's back.
 func _drive_back() -> void:
-	busy += 1
 	await glide(0.66, func(u: float) -> void:
 		field.car.stand(field.CAR + Vector2(2.1, 1.7) * (1.0 - soft(u)), field.HEADING + 0.55 * (1.0 - soft(u)))
 		field.car.roll(0.03, field.age, 2.0))
-	busy -= 1
-
-
-func _sway(f: Callable) -> void:
-	busy += 1
-	await glide(0.75, f)
-	busy -= 1
 
 
 ## Loses what it carried, and with it all its courage.
 func _beaten(id: String, way: Vector3, force: float) -> void:
-	busy += 1
 	var c: Crab = field.crabs[id]
 	var size := c.scale.x
 	c.held = false
@@ -740,7 +738,7 @@ func _beaten(id: String, way: Vector3, force: float) -> void:
 	fx.cloud(c.position, 6 if id == "big" else 3, 0.8 * size + 0.2, Vector3(1.4, 0.2, 0.9) * size, 0.8)
 	c.pose("flat", 0.10, "snap")
 	await rest(0.12)
-	_flee(c, id)
+	await _flee(c, id)
 
 
 func _flee(c: Crab, id: String) -> void:
@@ -758,7 +756,6 @@ func _flee(c: Crab, id: String) -> void:
 		if fx.rng.randf() < 0.45:
 			fx.puff(c.position + Vector3(0.5, 0.05, 0), fx.r(0.4, 0.7), Vector3(1.0, 0.7, 0), 0.6))
 	c.hide()
-	busy -= 1
 
 
 ## Nothing left to drive with.

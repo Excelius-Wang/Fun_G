@@ -597,6 +597,9 @@ msgstr "防御"
 msgid "fight.guarding"
 msgstr "稳住了"
 
+msgid "fight.covered"
+msgstr "伤害减半"
+
 msgid "fight.pierced"
 msgstr "穿过舱门"
 
@@ -619,7 +622,7 @@ msgid "fight.reach.fan"
 msgstr "扇形"
 
 msgid "fight.tell.guard"
-msgstr "这回合车挨的伤减半"
+msgstr "到{who}下次行动前，车挨的伤减半"
 
 msgid "fight.tell.plain.door"
 msgstr "舱门很硬，威力只剩三分之一"
@@ -669,10 +672,13 @@ msgstr "Esc  重选"
 msgid "fight.key.same"
 msgstr "R  照上回合"
 
+msgid "fight.key.same.one"
+msgstr "R  照上次"
+
 msgid "fight.plan.bite"
 msgstr "咬车"
 
-msgid "fight.plan.brace"
+msgid "fight.plan.rear"
 msgstr "下回合冲撞"
 
 msgid "fight.plan.ram"
@@ -691,7 +697,7 @@ msgid "fight.loose"
 msgstr "舱门震开了"
 
 msgid "fight.tell.ring"
-msgstr "让它露出肚子，只有这一回合"
+msgstr "不等它掀门，现在就露出肚子"
 
 msgid "fight.tell.mend"
 msgstr "给车补回 {n}"
@@ -755,6 +761,18 @@ msgstr "车况"
 
 msgid "fight.go_on"
 msgstr "接着打"
+
+msgid "fight.mode"
+msgstr "下令："
+
+msgid "fight.mode.each"
+msgstr "边打边选"
+
+msgid "fight.mode.all"
+msgstr "先选后打"
+
+msgid "fight.mode.from"
+msgstr "从下回合起换"
 
 msgid "fight.again"
 msgstr "再打一次"

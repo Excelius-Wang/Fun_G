@@ -597,6 +597,9 @@ msgstr "Guard"
 msgid "fight.guarding"
 msgstr "Braced"
 
+msgid "fight.covered"
+msgstr "Half harm"
+
 msgid "fight.pierced"
 msgstr "Through the door"
 
@@ -619,7 +622,7 @@ msgid "fight.reach.fan"
 msgstr "Fan"
 
 msgid "fight.tell.guard"
-msgstr "The truck takes half this turn"
+msgstr "Halves every blow until {who} acts again"
 
 msgid "fight.tell.plain.door"
 msgstr "The door takes two thirds of it"
@@ -669,10 +672,13 @@ msgstr "Esc  Choose again"
 msgid "fight.key.same"
 msgstr "R  Same as last turn"
 
+msgid "fight.key.same.one"
+msgstr "R  Same again"
+
 msgid "fight.plan.bite"
 msgstr "Bite"
 
-msgid "fight.plan.brace"
+msgid "fight.plan.rear"
 msgstr "Rams next turn"
 
 msgid "fight.plan.ram"
@@ -691,7 +697,7 @@ msgid "fight.loose"
 msgstr "Shaken loose"
 
 msgid "fight.tell.ring"
-msgstr "Bares its belly, for this turn only"
+msgstr "Bares its belly right now"
 
 msgid "fight.tell.mend"
 msgstr "Puts {n} back on the plating"
@@ -755,6 +761,18 @@ msgstr "Truck"
 
 msgid "fight.go_on"
 msgstr "Go on"
+
+msgid "fight.mode"
+msgstr "Orders: "
+
+msgid "fight.mode.each"
+msgstr "as you go"
+
+msgid "fight.mode.all"
+msgstr "before each turn"
+
+msgid "fight.mode.from"
+msgstr "Changes from the next turn"
 
 msgid "fight.again"
 msgstr "Try again"

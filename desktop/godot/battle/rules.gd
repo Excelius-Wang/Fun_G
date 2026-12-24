@@ -1,7 +1,10 @@
 extends RefCounted
 ## The first ordinary fight in numbers: who does what to whom and in which order. Knows nothing of pictures or words.
 ## Every figure is a trial assumption, see studies/first-fight. Nothing is random.
-## Each of the two in the car acts once a turn. Both may use the car's weapons, but a weapon serves only one of them a turn.
+## Everybody acts once a turn, the fastest first. When the player is asked is not decided here: fight.gd either asks each
+## of the two as their turn comes or both before the turn begins, and the same orders come to the same end.
+## Both may use the car's weapons, but a weapon serves only one of them a turn.
+const SPEED := {"small_0": 60, "mina": 50, "small_1": 40, "cal": 30, "small_2": 20, "big": 10}   # the lighter its load, the quicker a crab
 const CAR := 320                     # what the plating takes
 const ROOM := 8                      # rounds the cannon has room for, whatever they are
 const LOADED := {"plain": 5, "pierce": 3}
@@ -21,19 +24,20 @@ var car := CAR
 var shells := LOADED.duplicate()
 var patches := PATCHES
 var turn := 1
-var open := false                    # the big one has thrown its door up and means to run
+var line: Array = []                 # who has yet to act this turn, the next one first
+var open := false                    # the big one has thrown its door up and runs when its turn comes
 var foes: Array[Dictionary] = []     # id, life and rank, the big one last. A fan sweeps one rank
-# Only until the end of the turn
-var used := {}                       # weapon: who has it
-var rung := false                    # Mina has shaken the door open
-var dodge := false
-var braced := false                  # somebody guards the car: every blow does half
+var used := {}                       # weapon: who has it, until the turn is over
+var rung := false                    # Mina has shaken the door open, until the big one moves
+var dodge := false                   # Cal is ready to swerve, until he acts again
+var cover: Array = []                # who guards the car, each until they act again. Every blow does half
 
 
 func _init(small := 3) -> void:
 	for i in small:
 		foes.append({"id": "small_%d" % i, "life": SMALL, "most": SMALL, "rank": 0})
 	foes.append({"id": "big", "life": BIG, "most": BIG, "rank": 1})
+	line = everybody()
 
 
 func foe(id: String) -> Dictionary:
@@ -47,13 +51,27 @@ func alive() -> Array:
 	return foes.filter(func(f: Dictionary) -> bool: return f.life > 0).map(func(f: Dictionary) -> String: return f.id)
 
 
+## Everybody who can act in a turn, the fastest first.
+func everybody() -> Array:
+	var all: Array = ACTS.keys() + alive()
+	all.sort_custom(func(a: String, b: String) -> bool: return SPEED[a] > SPEED[b])
+	return all
+
+
+## Who acts when from now to the end of the next turn, as [who, turn].
+func queue() -> Array:
+	return line.map(func(id: String) -> Array: return [id, turn]) + everybody().map(func(id: String) -> Array: return [id, turn + 1])
+
+
 ## The same fight once more, to try an order on.
 func copy():
 	var n = get_script().new()
-	for k in ["car", "patches", "turn", "open", "rung", "dodge", "braced"]:
+	for k in ["car", "patches", "turn", "open", "rung", "dodge"]:
 		n.set(k, get(k))
 	n.shells = shells.duplicate()
 	n.used = used.duplicate()
+	n.line = line.duplicate()
+	n.cover = cover.duplicate()
 	n.foes.assign(foes.duplicate(true))
 	return n
 
@@ -66,18 +84,18 @@ func rounds() -> int:
 	return shells.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
 
 
-## What a foe is about to do this turn, shown before anybody gives an order.
+## What a foe does when its turn comes, shown before anybody gives an order.
 func plan(id: String) -> Dictionary:
 	if id != "big":
 		return {"act": "bite", "harm": BITE}
-	return {"act": "ram", "harm": RAM} if open else {"act": "brace", "harm": 0, "next": RAM}
+	return {"act": "ram", "harm": RAM} if open else {"act": "rear", "harm": 0, "next": RAM}
 
 
 ## What such a blow does to the car as things stand now.
 func takes(act: String, harm: int) -> int:
 	if act == "ram" and dodge:
 		harm = GRAZE
-	return harm / 2 if braced else harm
+	return harm if cover.is_empty() else harm / 2
 
 
 ## Why an order cannot be given, or nothing. load asks for one kind of round.
@@ -124,8 +142,11 @@ func foresee(order: Dictionary) -> Array:
 	return hits
 
 
-## One of the two does something. Returns what happened, or nothing if it could not be done.
+## One of the two does something. What they did to keep the car safe the last time ends with it. Returns what happened, or nothing if it could not be done.
 func act(who: String, order: Dictionary) -> Dictionary:
+	cover.erase(who)
+	if who == "cal":
+		dodge = false
 	var what: String = order.get("act", "")
 	if not what in ACTS[who] or not bar(what, order.get("load", "")).is_empty():
 		return {}
@@ -152,40 +173,49 @@ func act(who: String, order: Dictionary) -> Dictionary:
 		"swerve":
 			dodge = true
 		"guard":
-			braced = true
+			cover.append(who)
 	return tale
 
 
-## The foes' half of the turn, and how it ends.
-func answer() -> Array[Dictionary]:
-	var tale: Array[Dictionary] = []
-	for id: String in alive():
-		var next := plan(id)
-		var harm := takes(next.act, next.harm)
-		car = maxi(0, car - harm)
-		tale.append({"who": id, "act": next.act, "harm": harm, "dodged": dodge and next.act == "ram", "car": car})
-		if car <= 0:
-			break
-	used = {}
-	rung = false
-	dodge = false
-	braced = false
-	if over().is_empty():
-		turn += 1
-		if foe("big").life > 0:
-			open = not open
-			tale.append({"who": "big", "act": "rear" if open else "shut"})
-	else:
-		tale.append({"who": "", "act": over()})
-	return tale
+## A foe does what it said it would.
+func _foe(id: String) -> Array[Dictionary]:
+	var next := plan(id)
+	if next.act == "rear":
+		open = true
+		rung = false
+		return [{"who": id, "act": "rear"}]
+	var harm := takes(next.act, next.harm)
+	car = maxi(0, car - harm)
+	if next.act == "ram":      # and hides behind its door again
+		open = false
+	return [{"who": id, "act": next.act, "harm": harm, "dodged": dodge and next.act == "ram", "car": car}]
 
 
-## Plays one turn. orders is {"mina": {"act", "at", "load"}, "cal": the same}. Returns what happened, in order.
-func play(orders: Dictionary) -> Array[Dictionary]:
+## Whoever is next acts: one of the two by the order {"act", "at", "load"}, a foe by itself. Returns what happened, in order.
+func step(order := {}) -> Array[Dictionary]:
 	var tale: Array[Dictionary] = []
-	for who in ["mina", "cal"]:
-		var did := act(who, orders.get(who, {}))
+	var who: String = line.pop_front()
+	if ACTS.has(who):
+		var did := act(who, order)
 		if not did.is_empty():
 			tale.append(did)
-	tale.append_array(answer())
+	else:
+		tale = _foe(who)
+	if not over().is_empty():
+		tale.append({"who": "", "act": over()})
+		return tale
+	line = line.filter(func(id: String) -> bool: return ACTS.has(id) or foe(id).life > 0)
+	if line.is_empty():
+		turn += 1
+		used = {}
+		line = everybody()
+	return tale
+
+
+## The foes act until one of the two is next, or it is over, or if one wants, only to the end of the turn.
+func foes_first(this_turn := false) -> Array[Dictionary]:
+	var tale: Array[Dictionary] = []
+	var began := turn
+	while over().is_empty() and not ACTS.has(line[0]) and not (this_turn and turn > began):
+		tale.append_array(step())
 	return tale

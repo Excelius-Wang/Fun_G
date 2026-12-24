@@ -35,6 +35,21 @@
 - **运镜本身就是难点。** 《星穹铁道》制作人把[角色依次行动时的运镜](https://www.taptap.cn/moment/399955715017410932)列进开发中的难题。
 - **像素画很花时间。** 《合金弹头战略版》的 Aurélien Loos 说[等距视角的像素画非常费时](https://www.kakuchopurei.com/?p=218691)，这是游戏延期的原因之一。
 
+## 轮到谁谁动，还是全队先下令
+
+**用户 2026-12-24 定：轮到谁谁动，先下令的办法留一个开关。** 起因是用户看片子时发现“好像都是我们在打，怪物都没怎么打”。原来的写法是米娜、卡尔、小蟹、大蟹固定排队，我们总在前面。
+
+**客观事实。**
+
+- 《勇气默示录》初代和续作[四个人一次选完再一起打](https://goombastomp.com/whats-new-for-the-series-in-the-bravely-default-ii-demo/)，《勇气默示录2》改成各按速度行动。《勇者斗恶龙11》也从全员先选[改成轮到谁谁动](https://turnbasedlovers.com/originals/from-dd-to-today-the-shifts-of-turn-based-combat-in-rpgs/)。
+- 早期《最终幻想》里几个人选了同一个敌人，它先倒了，[后面的人会打空](https://turnbasedlovers.com/originals/from-dd-to-today-the-shifts-of-turn-based-combat-in-rpgs/)。
+
+**玩家和评测。** 上面那篇《勇气默示录2》试玩文章说，新做法让人更能掌控局面，再也不会选好了治疗，人却先倒下。它也抱怨看不到行动顺序，不好计划。另一位评测者觉得[随机感变强，策略变弱](https://www.nintendoworldreport.com/review/56530)。
+
+**开发者观点。** 《勇气默示录2》的制作人高桥真志说，去掉顺序表是[怕玩家为了猜先后想得太复杂](https://gonintendo.com/stories/377206-bravely-default-ii-devs-explain-why-they-dropped-the-traditional)，后来不少玩家希望加回来。《暗喻幻想》的战斗策划后藤健一说，回合制不受欢迎的一个原因是[战斗变得像做杂活](https://www.rpgsite.net/feature/17065-atlus-discusses-the-potential-of-turn-based-battle-systems-through-the-lens-of-metaphor-refantazio)。没查到《勇气默示录2》和《勇者斗恶龙11》解释为什么改成轮流行动。
+
+**设计推论。** 先下令的乐趣，一半来自“不知道计划成不成”。我们下令前就把伤害和结果都标出来，悬念没了，松手以后只剩等。轮到谁谁动，按下去就响，怪也能插进来还手。代价是一回合要弹几次菜单，所以怪的动作要短，顺序要一直显示。
+
 ## 看过但不建议
 
 - **《女神异闻录》系列、《暗喻幻想》**：界面很有个性，可它靠大字、斜切和红黑撞色，用户已确认不适合我们的像素画风。Atlus 的桥野桂也说这样做[很麻烦、很花时间](https://80.lv/articles/persona-director-says-making-stylish-ui-is-really-annoying/)。只留“命令贴着角色”这一点，《Threads of Time》里也有。

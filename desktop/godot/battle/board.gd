@@ -1,6 +1,7 @@
 extends "res://interface/signs.gd"
-## Everything written over a fight. What each crab means to do hangs over it, the orders stand in the lower right corner next to
-## the car, and an order shows what it will do before it is given. An attack is chosen first and then laid on somebody.
+## Everything written over a fight. What each crab means to do hangs over it, who acts when stands along the top, the orders in
+## the lower right corner next to the car, and an order shows what it will do before it is given. An attack is chosen first and
+## then laid on somebody. Usually one is asked when their turn comes. ask() can also put the question to both beforehand.
 ## Places are counted in the 704 by 396 of signs.gd.
 const Rules := preload("rules.gd")
 const ROWS := Rules.ACTS               # two weapons, each on a plate of its own, and three small plates in one line
@@ -18,9 +19,10 @@ const SPENT := Color("c2b8bf")          # what will not come any more
 const LATER := Color("e6b394")          # what comes next turn
 const DIM := Color(.50, .46, .52)
 signal read                            # a line has been read to its end
-signal ready_to_go                     # both have their orders
+signal ready_to_go                     # everybody who was asked has an order
 signal clicked(what: String)           # turn, stamp or dead, for the ear
 signal picked(row: String)             # from the pad: go on, again or leave
+static var together := false            # both give their orders before a turn begins. Kept from one fight to the next, to compare
 
 var field
 var rules: Rules
@@ -32,23 +34,28 @@ var lives := {}
 var jolt := 0.0                        # the car's slip shakes when the car is hit
 var gained := 0.0
 # Orders
+var wanted: Array = []                 # who gives an order this time, in the order they act
 var asking := ""                       # "mina", "cal", or nobody
 var index := 0
 var aiming := false                    # the weapon is chosen, now on whom
 var load := "plain"                    # what the cannon would fire
 var target := ""
 var aims := {}                         # whom each weapon was laid on last
-var last := {}                         # the orders of the turn before
+var last := {}                         # what each of them did the last time
 var orders := {}
 var base: Rules                        # the fight as it will be when the one who is asked gets to act
-var told := {}                         # what the order in hand would do: hits by crab, everybody's life and the car afterwards
+var early := {}                        # blows that fall before that, by crab
+var early_gain := 0
+var told := {}                         # what the order in hand would do: hits and next blows by crab, everybody's life, the car afterwards
 var asked := 0.0                       # seconds since the question was put
 var mark := 0.0                        # how clearly the ground shows where a weapon reaches
 var up := 0.0                          # 0 the slips are below the edge, 1 they are there
 # While it is acted out
 var actor := ""
-var done: Array = []
-var braced := false                    # the shutters are to until the turn is over
+var row: Array = []                    # who acts when, as [who, turn], the one who is on first
+var places := {}                       # where each of them stands along the top by now
+var cover: Array = []                  # who keeps the shutters to. Until they act again
+var signs := 0.0                       # how clearly the crabs' plans are there. They wait until no figure hangs over a crab
 var cut := {}                          # a face and a shout across the sky
 var pops: Array[Dictionary] = []       # figures that jump out of whoever is hit
 # Words, and the pad for a rest and for the end
@@ -57,7 +64,7 @@ var typed := 0.0
 var pad_kind := ""                     # "rest", "won" or "lost"
 var pad_t := 0.0
 var pad_index := 0
-var began := false                      # the first question has been put
+var began := false                      # the first of them is about to act
 var veil := 1.0                        # 1 all dark
 var veil_to := 0.0
 
@@ -77,9 +84,10 @@ func cut_in(who: String, key: String) -> void:
 
 
 func acts(who: String) -> void:
-	if actor != "" and actor != who and not actor in done:
-		done.append(actor)
 	actor = who
+	cover.erase(who)
+	while row.size() > 1 and row[0][0] != who:
+		row.pop_front()
 
 
 ## Two figures over the same thing stand side by side, or -10 and -10 would read as -110.
@@ -126,36 +134,41 @@ func say(who: String, key: String, mood := 0) -> void:
 
 ## ---- orders
 
-func ask() -> void:
-	began = true
+## Puts the question to one of them, or to both, one after the other. Goes on when all of them have their orders.
+func ask(whom: Array) -> void:
 	pops = pops.filter(func(p: Dictionary) -> bool: return p.kind != "word")   # they would hang over what comes next
-	for p in pops:
-		p.t = maxf(p.t, 0.74)      # and figures shrink away now
-	done.clear()
-	actor = ""
-	braced = false
+	wanted = whom
 	orders = {}
-	_turn_to("mina")
-	await ready_to_go
-	last = orders.duplicate(true)
+	actor = ""
+	if whom.size() == 1:
+		cover.erase(whom[0])
+	if _turn_to(whom[0]):
+		await ready_to_go
 	asking = ""
+	last.merge(orders, true)
 
 
-func _turn_to(who: String) -> void:
-	asking = who
+## Asked beforehand, one has to know how things stand when their turn comes, so the fight is played on to there.
+## False if it is over by then.
+func _turn_to(who: String) -> bool:
 	asked = 0.0
 	aiming = false
 	base = rules.copy()
-	if who == "cal":
-		base.act("mina", orders.mina)
-		if base.over() == "won":                # she has seen to all of them
-			orders.cal = {"act": ""}
-			ready_to_go.emit()
-			return
+	early = {}
+	early_gain = 0
+	while base.over().is_empty() and base.line[0] != who:
+		for e: Dictionary in base.step(orders.get(base.line[0], {})):
+			early_gain += int(e.get("gain", 0))
+			if e.has("harm"):
+				early[e.who] = e.harm
+	if not base.over().is_empty():
+		return false
+	asking = who
 	index = maxi(0, ROWS[who].find(last.get(who, {}).get("act", "shell")))
 	while not bar(ROWS[who][index]).is_empty():     # somebody can always guard
 		index = (index + 1) % ROWS[who].size()
 	foresee()
+	return true
 
 
 func bar(what: String) -> String:
@@ -176,22 +189,30 @@ func order() -> Dictionary:
 	return o
 
 
-## Works out the order in hand on a copy of the fight, so the reader sees exactly what will happen.
+## Works out the order in hand on a copy of the fight, so the reader sees exactly what will happen: to the car until the next
+## of them is asked, and what each crab does with its next turn, as things stand.
 func foresee() -> void:
 	if base.shells[load] <= 0 and base.rounds() > 0:
 		load = LOADS_OF.filter(func(l: String) -> bool: return base.shells[l] > 0)[0]
 	if not aiming:
 		_lay()
-	told = {"hits": {}, "left": {}, "car": car, "gain": 0}
+	told = {"hits": {}, "left": {}, "blows": early.duplicate(), "car": -1, "gain": 0}
 	for h: Dictionary in (base.foresee(order()) if bar(act()).is_empty() else []):
 		told.hits[h.at] = h
 	var ahead: Rules = base.copy()
-	var did := ahead.act(asking, order())
-	told.gain = base.car - car + int(did.get("gain", 0))
+	for e: Dictionary in ahead.step(order()):
+		told.gain += int(e.get("gain", 0))
 	for f in ahead.foes:
 		told.left[f.id] = f.life
-	ahead.answer()
-	told.car = ahead.car
+	while true:
+		var ended := not ahead.over().is_empty()
+		if told.car < 0 and (ended or (ahead.turn > base.turn if wanted.size() > 1 else ROWS.has(ahead.line[0]))):
+			told.car = ahead.car
+		if ended or ahead.line[0] == asking:
+			break
+		for e: Dictionary in ahead.step():
+			if e.has("harm") and not told.blows.has(e.who):
+				told.blows[e.who] = e.harm
 
 
 ## Lays the weapon on whom it was laid on last, or else on somebody it can do something to, the big one first.
@@ -208,7 +229,7 @@ func _lay() -> void:
 ## Whom the weapon in hand can be laid on, from left to right as they stand.
 func targets() -> Array:
 	var all := base.targets(act())
-	all.sort_custom(func(a: String, b: String) -> bool: return field.crabs[a].position.x < field.crabs[b].position.x)
+	all.sort_custom(func(a: String, b: String) -> bool: return field.SPOTS[a].x < field.SPOTS[b].x)
 	return all
 
 
@@ -225,6 +246,8 @@ func press(what: String) -> bool:
 		return what == "ok"
 	if asking == "":
 		return false
+	if what == "ok" and up < 1.0:      # still on its way in: that key was meant for what went before
+		return true
 	if aiming:
 		match what:
 			"left", "right":
@@ -263,11 +286,11 @@ func press(what: String) -> bool:
 		"same":
 			return _same()
 		"back":
-			if asking == "cal":
-				orders.erase("mina")
-				_turn_to("mina")
-				return true
-			return false
+			var before := wanted.find(asking) - 1
+			if before < 0:
+				return false
+			orders.erase(wanted[before])
+			_turn_to(wanted[before])
 		"ok":
 			if not bar(act()).is_empty():
 				asked = 0.13            # the plate gives a start, nothing more
@@ -288,19 +311,18 @@ func _give(o: Dictionary) -> void:
 	if o.has("at"):
 		aims[o.act] = o.at
 	orders[asking] = o
-	if asking == "mina":
-		_turn_to("cal")
-	else:
+	var next := wanted.find(asking) + 1
+	if next == wanted.size() or not _turn_to(wanted[next]):
 		ready_to_go.emit()
 
 
-## Everybody does what they did last turn. Stops at the first who cannot, or whose target is gone.
+## Whoever is asked does what they did last time. Stops at the first who cannot, or whose target is gone.
 func _same() -> bool:
-	if last.is_empty():
+	if not last.has(asking):
 		return false
-	while asking != "" and not orders.has("cal"):
-		var o: Dictionary = last.get(asking, {})
-		if o.get("act", "") == "" or not base.bar(o.act, o.get("load", "")).is_empty():
+	for who: String in wanted.slice(wanted.find(asking)):
+		var o: Dictionary = last.get(who, {})
+		if asking != who or o.is_empty() or not base.bar(o.act, o.get("load", "")).is_empty():
 			break
 		if o.has("at"):
 			var there := base.targets(o.act).filter(func(id: String) -> bool: return id == o.at or o.act == "burst" and base.foe(id).rank == base.foe(o.at).rank)
@@ -319,11 +341,15 @@ func open_pad(kind: String) -> void:
 
 
 func pad_rows() -> Array:
-	return ["fight.go_on", "fight.again", "fight.leave"] if pad_kind == "rest" else ["fight.again", "fight.leave"]
+	return ["fight.go_on", "fight.mode", "fight.again", "fight.leave"] if pad_kind == "rest" else ["fight.again", "fight.mode", "fight.leave"]
 
 
 func _press_pad(what: String) -> bool:
 	var rows := pad_rows()
+	if rows[pad_index] == "fight.mode" and what in ["ok", "left", "right"]:
+		together = not together
+		clicked.emit("turn")
+		return true
 	match what:
 		"up", "down":
 			pad_index = posmod(pad_index + (1 if what == "down" else -1), rows.size())
@@ -353,6 +379,9 @@ func tick(dt: float) -> void:
 	pad_t += dt
 	veil = move_toward(veil, veil_to, dt / .45)
 	up = move_toward(up, 1.0 if asking != "" and pad_kind == "" else 0.0, dt / .12)
+	var clear := pops.all(func(p: Dictionary) -> bool: return p.kind in ["word", "ours", "gain"])
+	signs = move_toward(signs, 1.0 if clear and up > 0.0 else 0.0, dt / .12)
+	_line_up(dt)
 	jolt = move_toward(jolt, 0.0, dt / .35)
 	_mark(dt)
 	gained = move_toward(gained, 0.0, dt / .6)
@@ -397,10 +426,16 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
+## One may already choose while a crab still runs back to its place.
+func at_home(id: String) -> bool:
+	var c: Vector3 = field.crabs[id].position
+	return Vector2(c.x, c.z).distance_to(field.SPOTS[id]) < 0.9
+
+
 ## Over a crab's back, wherever it is by now.
 func top(id: String) -> Vector2:
 	var c: Node3D = field.crabs[id]
-	return field.over(c.position + Vector3(0, (4.2 if rules.open or asking == "cal" and base.rung else 2.75) if id == "big" else 1.62, 0))
+	return field.over(c.position + Vector3(0, (4.2 if rules.open or base.rung else 2.75) if id == "big" else 1.62, 0))
 
 
 ## The same letters at two or three times the size, with an edge that holds against the bright ground.
@@ -415,18 +450,20 @@ func loud(text: String, at: Vector2, color: Color, a := 1.0, times := 2.0) -> vo
 
 ## What each of them is about to do, how much it can take, and what the order in hand does about it.
 func _intents() -> void:
-	var a := clampf(up, 0.0, 1.0)
+	var a := minf(up, signs)
+	if a <= 0.0:
+		return
 	var all := rules.alive()
 	all.sort_custom(func(x: String, y: String) -> bool: return field.crabs[x].position.z < field.crabs[y].position.z)
-	var after: Rules = base.copy()
-	after.act(asking, order())
 	for id: String in all:
+		if not at_home(id):
+			continue
 		var plan := rules.plan(id)
 		var hit: Dictionary = told.hits.get(id, {})
 		var left: int = told.left[id]
 		var falls := left <= 0
 		var says := tr("fight.plan." + plan.act)
-		var harm := "-" + str(after.takes(plan.act, plan.harm) if plan.harm > 0 else plan.get("next", 0))
+		var harm := "-" + str(told.blows.get(id, plan.harm) if plan.harm > 0 else plan.next)
 		var across := ceilf(length(says) + 5.0 + length(harm)) + 13.0
 		var tone := Color(1, 1, 1, a) if not falls else Color(.80, .76, .82, a)
 		on(top(id) + Vector2(-across / 2.0 * P, -20.0 * P))
@@ -469,7 +506,7 @@ func _mark(dt: float) -> void:
 	field.crust.set_shader_parameter("mark", mark * (1.0 if aiming else .62))
 	if not on_now:
 		return
-	var hit: Array = told.hits.keys().map(func(id: String) -> Vector3: return field.crabs[id].position)
+	var hit: Array = told.hits.keys().map(func(id: String) -> Vector3: return Vector3(field.SPOTS[id].x, 0, field.SPOTS[id].y))
 	if act() == "shell":
 		field.crust.set_shader_parameter("ring", Vector3(hit[0].x, hit[0].z, 2.3 if target == "big" else 1.35))
 		field.crust.set_shader_parameter("fan", Vector4.ZERO)
@@ -490,18 +527,44 @@ func _mark(dt: float) -> void:
 	field.crust.set_shader_parameter("fan_far", far)
 
 
-## Who moves when, along the top. Whoever has moved goes grey, whoever will not get to it is struck out.
+## Everybody who has yet to act in this turn and the next moves up along the top as those before them are done.
+func _line_up(dt: float) -> void:
+	var x := 0.0
+	var turn := 0
+	var here := {}
+	for e: Array in row:
+		if lives.get(e[0], 1) <= 0:
+			continue
+		if e[1] != turn:
+			turn = e[1]
+			x += 5.0 if x > 0.0 else 0.0
+			here["%d" % turn] = x
+			x += ceilf(length(tr("fight.turn").format({"n": turn}))) + 12.0 + 6.0
+		here["%s %d" % e] = x
+		x += 29.0
+	for key: String in here:
+		var to: float = here[key]
+		var from: float = places.get(key, to + 24.0 if not places.is_empty() else to)
+		here[key] = to if absf(to - from) < .5 else lerpf(from, to, 1.0 - exp(-dt * 20.0))
+	places = here
+
+
+## Who acts when, along the top: the one who is on in a bright frame, then this turn, then the next one a little darker.
+## Whoever will not get to it is struck out.
 func _strip() -> void:
 	on(Vector2(12, 9) * P)
-	var x := plate(tr("fight.turn").format({"n": rules.turn if asking != "" else rules.turn - int(rules.over().is_empty())}), Vector2(0, 5)) + 7.0
-	for id: String in ["mina", "cal", "small_0", "small_1", "small_2", "big"]:
-		var foe := lives.has(id)
-		if foe and lives[id] <= 0:
+	var on_now := actor if asking == "" else asking
+	for key: String in places:
+		var x := roundf(places[key])
+		var who := key.get_slice(" ", 0)
+		var turn := key.get_slice(" ", 1).to_int()
+		if not " " in key:
+			plate(tr("fight.turn").format({"n": key}), Vector2(x, 5), Color.WHITE if key.to_int() == row[0][1] else Color(.80, .77, .84))
 			continue
-		var now := id == actor or id == asking
+		var now: bool = who == on_now and turn == row[0][1]
 		var y := -2.0 if now else 0.0
-		var gone: bool = asking != "" and told.left.get(id, 1) <= 0
-		piece("mini_" + ("crab_" + LOADS[id] if foe else id), Vector2(x, y), DIM if id in done or gone else Color.WHITE)
+		var gone: bool = asking != "" and told.left.get(who, 1) <= 0
+		piece("mini_" + ("crab_" + LOADS[who] if LOADS.has(who) else who), Vector2(x, y), DIM if gone else Color.WHITE if turn == row[0][1] else Color(.74, .70, .77))
 		if now:
 			for edge in [Rect2(x, y, 26, 1), Rect2(x, y + 25, 26, 1), Rect2(x, y, 1, 26), Rect2(x + 25, y, 1, 26)]:
 				draw_rect(edge, BRASS)
@@ -510,10 +573,6 @@ func _strip() -> void:
 			for i in 14:
 				draw_rect(Rect2(x + 6 + i, y + 6 + i, 2, 1), EMBER)
 				draw_rect(Rect2(x + 19 - i, y + 6 + i, 2, 1), EMBER)
-		x += 29.0
-		if id == "cal":
-			draw_rect(Rect2(x + 1, 3, 2, 20), Color(NIGHT, .55))
-			x += 7.0
 
 
 ## The car in one line: what its plating can still take, and what will be left of it.
@@ -523,7 +582,9 @@ func _bar() -> void:
 	box("slip", Vector2.ZERO, BAR)
 	write(tr("fight.car"), Vector2(9, 6), INK)
 	var after: int = clampi(told.car, 0, Rules.CAR) if asking != "" else car
-	var mended: int = told.gain if asking != "" else 0
+	var mended: int = told.gain + early_gain if asking != "" else 0
+	if not cover.is_empty():
+		plate(tr("fight.covered"), Vector2(BAR.x - 12.0 - ceilf(length(tr("fight.covered"))), -21), Color.WHITE, GREEN)
 	var blink := fmod(clock, .7) < .42
 	var wide := func(n: int) -> float: return roundf(62.0 * n / Rules.CAR)
 	draw_rect(Rect2(50, 9, 64, 8), NIGHT)
@@ -552,7 +613,7 @@ func _orders() -> void:
 	piece("face_%s_%d" % [who, 2 if worried else 0], Vector2(-54, 34), Color(1, 1, 1, a))
 	for edge in [Rect2(-54, 34, 48, 1), Rect2(-54, 81, 48, 1), Rect2(-54, 34, 1, 48), Rect2(-7, 34, 1, 48)]:
 		draw_rect(edge, Color(BRASS, a))
-	if who == "cal":      # what Mina is going to do before him
+	if orders.has("mina"):      # asked beforehand: what she is going to do before him
 		piece("mini_mina", Vector2(-54, 5), Color(1, 1, 1, a))
 		var hers := tr("fight." + orders.mina.act)
 		plate(hers, Vector2(-70.0 - ceilf(length(hers)), 9), Color(1, 1, 1, a), SPENT)
@@ -622,7 +683,7 @@ func _good_for() -> String:
 		return tr("fight.tell.%s.%s" % [load if doing == "shell" else doing, part if part != "" else "small"])
 	if doing == "swerve" and not (base.alive().has("big") and base.open):
 		return tr("fight.tell.swerve.idle")
-	return tr("fight.tell." + doing).format({"n": told.gain if doing == "mend" else 0})
+	return tr("fight.tell." + doing).format({"n": told.gain, "who": tr("fight.name." + asking)})
 
 
 ## The keys in the lower left corner, only those that do something now, in as many lines as they need.
@@ -640,9 +701,9 @@ func _keys() -> void:
 		elif index >= 2:
 			all.append("fight.key.side")
 		all.append("fight.key.next" if targets().size() > 1 else "fight.key.give")
-		if not last.is_empty():
-			all.append("fight.key.same")
-		all.append("fight.key.back" if asking == "cal" else "fight.key.rest")
+		if last.has(asking):
+			all.append("fight.key.same" if wanted.size() > 1 else "fight.key.same.one")
+		all.append("fight.key.back" if wanted.find(asking) > 0 else "fight.key.rest")
 	elif actor != "" and rules.turn <= 3:      # by then one knows
 		all.append("fight.key.hurry")
 	var rows: Array = [[]]
@@ -706,7 +767,7 @@ func _figures() -> void:
 		var left := (1.1 if p.kind == "word" else 0.85) - t
 		var hop := out_back(t / .22) * (26.0 if p.kind != "word" else 6.0) + t * 7.0
 		var place := at + Vector2(ceilf(p.place / 2.0) * (44.0 if p.place % 2 else -44.0), -roundf(hop)) * P
-		on(Vector2(place.x, maxf(place.y, 30.0 * P)))      # never over the upper edge
+		on(Vector2(place.x, maxf(place.y, 58.0 * P)))      # never over those who come next
 		if p.kind == "word":
 			var says := tr(p.key)
 			plate(says, Vector2(-floorf(length(says) / 2.0) - 6.0, 0), Color(1, 1, 1, minf(1.0, left / .12)), BRASS)
@@ -776,7 +837,9 @@ func _pad() -> void:
 		if i == pad_index:
 			lamp(Vector2(20, y + 1), .16)
 			box("ask_lit", Vector2(36, y), Vector2(paper.x - 56.0, 18))
-		write(tr(rows[i]), Vector2(44, y + 3), CREAM if i == pad_index else INK, 130.0)
+		write(tr(rows[i]) + (tr("fight.mode.all" if together else "fight.mode.each") if rows[i] == "fight.mode" else ""), Vector2(44, y + 3), CREAM if i == pad_index else INK, 136.0)
+	if pad_kind == "rest" and together != (wanted.size() > 1):      # the turn that has begun is finished as it began
+		outlined(tr("fight.mode.from"), Vector2(floorf((paper.x - length(tr("fight.mode.from"))) / 2.0), paper.y + 6.0))
 
 
 const PAPER_LINE := Color("c9ab7c")
