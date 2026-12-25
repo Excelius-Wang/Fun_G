@@ -1,0 +1,15 @@
+Two attached images are screenshots of our own game in development. Inspect both first.
+- frame.png is the normal battle view: use it for scale. The big crab fights the armoured truck on the right and is a little taller than the truck.
+- close.png is the same place seen closer: use it for the setting, light and pixel size.
+The big crab in them is the version we REJECTED. Do not copy its body, face or legs. It failed because: legs are thin and equal like table legs, the body has no weight, the eyes look sleepy, and the door looks like a sticker on its back.
+
+Redesign this ONE monster.
+
+WHAT IT IS (fixed)
+A wild salt-flat crab, a living animal, no robot parts, no weapons. Its kind picks up scrap from stranded ships and wears it. This big one took a ship's cabin door: a thick rounded-corner steel door, chipped cream paint, faded teal rim, one round brass porthole, one dark-red hand wheel. It is timid and stubborn: it threatens because it is afraid of losing its door. The door is a separate object: it can be lifted off the back, held in front as a shield, and be shot off by a cannon. Exactly one door, nothing else on its back. Exactly two claws, one much bigger than the other. Eight walking legs, six are enough if two are hidden. Two eyes on stalks.
+
+STYLE (fixed)
+Finished monster sprite for a modern high-end 2.5D pixel-art role-playing game: hand-placed pixels, dark coloured outline, three or four clear flat tones per material, cool shadows, warm low sun from the right, one controlled highlight area. Big simple volumes first, detail gathered at face, claws and door, large quiet areas elsewhere. The silhouette must be readable filled in black. It will later be rebuilt by hand in simple 3D shapes, so every part needs a clear volume and a clear joint. No photo look, no smooth 3D-render look, no plastic shine, no text, no interface, no logo. Original design, do not imitate a monster from any existing game.
+
+MOOD
+Dry, sun-bleached, slightly funny, but a real opponent. The viewer should smile once and still not want to stand in front of it.

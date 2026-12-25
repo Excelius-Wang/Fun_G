@@ -15,6 +15,7 @@ const WAYS := {
 	"horn": [["ring", "plain big"], ["burst small_0", "guard"]],
 	"long": [["plain small_0", "swerve"], ["mend", "swerve"], ["ring", "burst small_1"], ["burst big", "plain big"]],   # a bit of everything
 	"brute": [["guard", "plain big"], ["burst small_0", "swerve"], ["mend", "plain big"], ["burst big", "pierce big"]],
+	"crab": [["pierce big", "burst small_0"], ["guard", "guard"], ["ring", "plain big"]],           # all the big crab does: a hit behind its door, a ram, the horn, the end
 	"lose": [["mend", "swerve"], ["guard", "plain small_1"], ["ring", "swerve"]],
 }
 var fight: Fight

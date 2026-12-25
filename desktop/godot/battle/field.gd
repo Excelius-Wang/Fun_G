@@ -1,16 +1,17 @@
 extends "res://world/scenic/scene.gd"
 ## The salt flat outside Greystone early in the morning, seen from low down: the pickup on the right, the crabs on the left.
 ## It holds the things and the camera. show.gd moves them, board.gd writes over them.
-const Crab = preload("crab.gd")
+const Beast = preload("beast.gd")
+const BigCrab = preload("big_crab.gd")
+const SmallCrab = preload("small_crab.gd")
 const Dust = preload("fx.gd")
 const LOOK := Vector2(0.0, 1.35)
 const CAR := Vector2(5.5, 1.5)
 const HEADING := PI + 0.30                    # nose to the left and a little towards the viewer
-const SPOTS := {"big": Vector2(-5.0, -1.6), "small_0": Vector2(-1.5, 1.5), "small_1": Vector2(-8.6, 1.9), "small_2": Vector2(-6.2, 4.1)}
-const LOADS := {"big": "door", "small_0": "lid", "small_1": "sign", "small_2": "plank"}
-const LARGE := 1.16
+const SPOTS := {"big": Vector2(-4.4, 0.62), "small_0": Vector2(-0.7, 3.3), "small_1": Vector2(-10.3, 3.5), "small_2": Vector2(-6.0, 5.3)}
+const LOADS := {"big": "door", "small_0": "lid", "small_1": "ring", "small_2": "plank"}
 const SMALL := 0.60
-const COLOURS := {"sun_col": Color(1.0, 0.905, 0.735), "sky_col": Color(0.55, 0.66, 0.84), "side_col": Color(0.50, 0.555, 0.72), "bounce_col": Color(0.78, 0.74, 0.74), "sun_gain": 2.05, "fill_gain": 0.72}
+const COLOURS := {"sun_col": Color(1.0, 0.905, 0.735), "sky_col": Color(0.60, 0.665, 0.79), "side_col": Color(0.53, 0.56, 0.67), "bounce_col": Color(0.78, 0.74, 0.74), "sun_gain": 2.05, "fill_gain": 0.72}
 
 var crabs := {}
 var car: Pickup
@@ -49,9 +50,9 @@ func build() -> void:
 	set_root.add_child(car)
 	car.stand(CAR, HEADING)
 	for id: String in SPOTS:
-		var c := Crab.new(pixel, id == "big", LOADS[id], 5 + crabs.size())
+		var c: Beast = BigCrab.new(tilt) if id == "big" else SmallCrab.new(LOADS[id], 5 + crabs.size(), tilt)
 		set_root.add_child(c)
-		c.scale = Vector3.ONE * (LARGE if id == "big" else SMALL)
+		c.scale = Vector3.ONE * (1.0 if id == "big" else SMALL)
 		c.position = Vector3(SPOTS[id].x, 0, SPOTS[id].y)
 		c.rotation.y = facing(SPOTS[id])
 		c.set_stance("carry")
@@ -111,14 +112,14 @@ func dress() -> void:
 	crust.set_shader_parameter("lean", sin(tilt))
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(60, 27)
+	plane.size = Vector2(60, 28)
 	ground.mesh = plane
-	ground.position = Vector3(0, 0, 4.7)
+	ground.position = Vector3(0, 0, 4.2)
 	ground.material_override = crust
 	set_root.add_child(ground)
 	var k := Kit.new(23)
 	# The salt workers mark sounded ground with stakes and whatever cloth they can spare
-	for s in [[-11.3, -3.3, 1.5, 0.10, "c7563c"], [-0.4, -3.9, 1.7, -0.07, "e6dcc0"], [3.2, -5.6, 1.4, 0.05, "c7563c"], [9.6, -3.0, 1.9, 0.09, "e6dcc0"], [-11.6, 5.6, 2.1, 0.12, "c7563c"]]:
+	for s in [[-11.3, -3.3, 1.5, 0.10, "c7563c"], [1.25, -3.7, 1.7, -0.07, "e6dcc0"], [3.2, -5.6, 1.4, 0.05, "c7563c"], [9.6, -3.0, 1.9, 0.09, "e6dcc0"], [-11.6, 5.6, 2.1, 0.12, "c7563c"]]:
 		_stake(k, Vector3(s[0], 0, s[1]), s[2], s[3], s[4])
 	_heap(k, Vector3(8.4, 0, -4.9), 0.95)
 	_heap(k, Vector3(10.3, 0, -5.6), 1.25)
@@ -250,7 +251,7 @@ func stir(dt: float) -> void:
 			_wait = 0.10 if smoking else 0.42
 			var from := car.transform * (Vector3(0.1, 1.5, 1.7) if smoking else Vector3(-0.72, 0.62, -2.75))
 			fx.puff(from, 0.9 if smoking else 0.34, Vector3(-0.4, 1.7, 0) if smoking else Vector3(0.7, 0.35, -0.1), 1.3 if smoking else 0.8, Dust.SOOT if smoking else Dust.POWDER)
-	for c: Crab in crabs.values():
+	for c: Beast in crabs.values():
 		if c.visible:
 			c.tick(dt)
 	if fx:

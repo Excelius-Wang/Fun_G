@@ -1,0 +1,19 @@
+Use your built-in image_gen tool. Inspect all four attached images first. They are our own drafts and our own game.
+- body.png: take the BODY from here. Very low, very wide, heavy; shell grown into a raised collar around the door; thick front legs, small folded rear legs; one huge fist-like claw resting on the ground.
+- peek.png, left figure: take the IDEA of hiding from here. When it hides, one eye stalk looks out through the open round porthole of the door and the other eye peers over the top edge.
+- paint.png: take the SURFACE and LIGHT from here. Worn, chipped, segmented shell plates, dark red-brown back, orange claws with near-black tips, warm low sun, blue shadows, matching our game scene. Do not take its sleepy half-closed eyes.
+- frame.png: the real battle view, for scale, ground and light.
+
+Combine them into ONE monster, a wild salt-flat crab that wears one ship's cabin door: thick steel, rounded corners, chipped cream paint, faded teal rim, one round brass porthole WITHOUT glass (an open hole), one dark-red hand wheel. The door is a separate object, it can be lifted off, held as a shield, and shot off.
+
+FIX these faults of the drafts:
+- the mouth must be a crab's mouth: a dark gap under the front edge of the shell with a few uneven worn shell teeth. No human lips, no human gums, no neat row of teeth.
+- it must look like a weathered wild animal of a dry salt sea, not a clean cartoon toy: scratched shell, dry salt dust along the lower edges and leg tips, rust stains below the door, one old chip in the big claw. Keep it restrained, big quiet areas remain.
+- shell clearly darker and browner than the claws, so that body, claws and door separate at small size.
+- exactly two claws, one much bigger; eight walking legs, six visible are enough; every leg joins the body at a clear place.
+Finished monster sprite for a modern high-end 2.5D pixel-art role-playing game: hand-placed pixels, dark outline, three or four clear flat tones per material. It will be rebuilt by hand from simple 3D shapes, so keep clear volumes and joints. No text, no interface, no logo.
+
+OUTPUT 1: scene.png, 16:9, at least 1536 wide. Close view in our salt flat, same light as paint.png. The crab alone, facing RIGHT and slightly toward the viewer, door seated in the collar on its back, eyes wide and wary under a heavy brow of shell, about to strike. Whole body in frame, about 60 percent of picture height, feet pressed into the salt.
+OUTPUT 2: poses.png, 16:9, using scene.png as the reference: THE SAME animal, door and colours. Three separate full-body poses in a row on one flat light grey ground, same scale, all facing right, wide empty gaps between them: (1) hiding low behind the door planted on the ground in front of it, small claw hooked round the near rim, one eye looking out through the porthole, the other over the top edge, the empty collar on its back shows a paler door-shaped patch; (2) reared up and furious, big claw high, segmented pale underside, mouth gap wide open; (3) beaten and scared, door gone, pressed flat, backing away, big claw held in front of its face.
+
+Work order: generate output 1, check it against every fixed point, at most one corrective edit. Then output 2, check, at most one corrective edit. Save both files in the current directory, write no other files. Finish with two lines: pixel sizes, and an honest list of what is still not right.

@@ -1,0 +1,10 @@
+Use your built-in image_gen tool. Inspect crab.png: a key drawing of our crab hiding behind its door, 1 art pixel = a 3x3 block, 1920x1620. pose.png is the same crab in its normal stance; it shows how the arm of the big claw is built (shoulder ring, thick upper arm, then the claw with its round hinge). EDIT crab.png.
+Shell, collar, strap, belly, all legs, the door with its porthole, wheel and the eye in it, and the tiny eye above the door stay pixel for pixel as they are and where they are. Only the two claws change.
+FAULT 1, the big claw: its round hinge touches the edge of the door, so it looks bolted to the door, and its lower finger lies on the ground like a crutch.
+- A thick arm segment, as in pose.png, comes out from BEHIND the right edge of the door and is clearly visible for about 35 art pixels before the hinge. The door edge overlaps the arm, with a dark shade on the arm next to it.
+- The whole big claw is lifted and reaches forward to the right, open towards the opponent, ready to snap. Its lowest point is at least 45 art pixels above the ground line on which the door stands, so that bright empty background shows under all of it.
+- Same size, same drawing, same hinge, same small teeth as now. It stays inside the picture: nothing right of x=1890, nothing above y=560.
+FAULT 2, the small claw on the left edge of the door: both fingers lie on the front and grip nothing. Now it clamps the edge: the upper finger lies on the front face of the door, the lower finger goes behind the door and is hidden by it.
+It must read at a glance as: a crab ducks behind a door it holds like a shield, and threatens with its big claw past the side of it.
+Style: a dark brown line one art pixel wide round every part, four or five flat tones, no soft shading, only colours that occur in crab.png.
+OUTPUT: canvas 1920x1620, same 3x3 blocks, flat background #E4E4E4 also inside every opening, no shadow, no text. At most two corrective edits. Save as crab_new.png in the current directory, write no other files. Finish with an honest list of what is still wrong.

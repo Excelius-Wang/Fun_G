@@ -1,0 +1,10 @@
+Use your built-in image_gen tool. Inspect all three attached images first. They are our own drafts and our own game.
+- body.png: take the BODY, the surface and the light from here: low, wide, clean broad shell plates, a raised shell collar that holds the door, sturdy legs, one huge claw and one small claw. The mouth is only a small dark gap under the shell edge. No lips, no teeth row.
+- idea.png: an earlier draft of the idea. It came out too creepy: lumpy tumour-like shell, dangling blind stalks, fleshy face, realistic eyeball. Keep none of that.
+- frame.png: the normal battle view of our game, for scale, ground and light.
+
+Design ONE mutant salt-flat crab for a wasteland adventure with warm humour. It has one odd mutation, the rest is a sturdy, readable animal. The player should grin and think "what on earth is that", then respect the big claw. NOT horror, NOT cosmic horror: no tentacles, no veins, no wet or fleshy surfaces, no tumours, no clusters of eyes, no dangling bits, no gore. Dry, hard, sun-bleached shell everywhere.
+
+FIXED: it carries one ship's cabin door: thick steel, rounded corners, chipped cream paint, faded teal rim, one round brass porthole that is an open hole, one dark-red hand wheel. The door is a separate object: sits in the collar on the back, can be held in front as a shield, can be shot off. It is timid and stubborn and threatens because it fears losing the door. Shell dark red-brown, claws brighter orange, door palest. Must read at small size.
+
+STYLE: finished monster sprite for a modern high-end 2.5D pixel-art role-playing game: hand-placed pixels, dark outline, three or four clear flat tones per material, big quiet areas. It will be rebuilt by hand from simple 3D shapes, so clear volumes and joints. No text, no interface, no logo. Original design, do not imitate a monster from any existing game.

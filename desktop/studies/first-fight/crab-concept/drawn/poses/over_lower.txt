@@ -1,0 +1,9 @@
+Use your built-in image_gen tool. Inspect crab.png: a key drawing of our crab holding its door overhead, 1 art pixel = a 3x3 block, 1920x1620. pose.png is the NEXT drawing of the same animation, where it swings the door down to the right. EDIT crab.png.
+THE FAULT: the door is held too high and leaves the screen at the top.
+Shell, collar, strap, eyes, small claw, belly and all legs stay pixel for pixel as they are. Only the raised arm, the big claw and the door change:
+- The arm is bent at the elbow instead of stretched, so that the whole group of claw and door comes down by about 78 art pixels and about 25 art pixels to the right. The highest point of door and claw is at y=280 or lower in the picture, never above.
+- Door and claw keep exactly their size, their drawing and their grip. The door may lean a little more to the right, about 10 degrees less tilted back than now.
+- The door floats clear above the open collar or passes in front of its far rim; the dark hollow of the collar stays readable. The claw does not cover the eyes.
+- It must still read at a glance as: it holds the door up over its head and is about to smash it down on the opponent on the right.
+Style: a dark brown line one art pixel wide round every part, four or five flat tones, no soft shading, only colours that occur in crab.png.
+OUTPUT: canvas 1920x1620, same 3x3 blocks, flat background #E4E4E4 also inside every opening, no shadow, no text. At most two corrective edits. Save as crab_new.png in the current directory, write no other files. Finish with an honest list of what is still wrong.

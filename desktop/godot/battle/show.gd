@@ -3,7 +3,7 @@ extends RefCounted
 ## It is kept short: only the blow itself is waited for. Walking home, falling over and running away go on behind the next act,
 ## and the next question. An act waits only for those it needs: whoever acts, and whom it is laid on.
 signal beat(dt: float)
-const Crab = preload("crab.gd")
+const Beast = preload("beast.gd")
 const Dust = preload("fx.gd")
 const Car = preload("res://actors/pickup/car.gd")
 const BITES := {"small_0": Vector2(-3.35, 0.35), "small_1": Vector2(-3.2, 1.35), "small_2": Vector2(-1.5, 2.35)}   # where they reach the car, from its middle
@@ -133,7 +133,7 @@ func play(tale: Array) -> void:
 ## The car drives up to what looks like scrap, unless one has seen it before.
 func intro(lines: Callable, brief := false) -> void:
 	var pick = field.car
-	for c: Crab in field.crabs.values():
+	for c: Beast in field.crabs.values():
 		c.set_stance("flat")
 		c.bury(true)
 	if brief:
@@ -168,12 +168,12 @@ func intro(lines: Callable, brief := false) -> void:
 ## What looked like things thrown away gets up on its legs.
 func _wake() -> void:
 	var ids := ["big", "small_0", "small_2", "small_1"]
-	var big: Crab = field.crabs.big
+	var big: Beast = field.crabs.big
 	hear("creak", -8.0, big.position, 2)
 	await glide(0.40, func(u: float) -> void: big.shiver = 0.012 + 0.03 * u)
 	big.shiver = 0.0
 	for id: String in ids:
-		var c: Crab = field.crabs[id]
+		var c: Beast = field.crabs[id]
 		c.bury(false)
 		c.set_stance("flat")
 		c.pose("carry", 0.42 if id == "big" else 0.28, "back")
@@ -213,7 +213,7 @@ func _muzzle(small := false) -> Vector3:
 
 func _shell(e: Dictionary) -> void:
 	var h: Dictionary = e.hits[0]
-	var c: Crab = field.crabs[h.at]
+	var c: Beast = field.crabs[h.at]
 	var at := _heart(h.at)
 	_hush(field.car.position + Vector3(-1.0, 1.2, 0), 0.8, 0.16)
 	_press(0.30, 1.13, Vector2(0.86, 0.62))
@@ -253,7 +253,8 @@ func _shell(e: Dictionary) -> void:
 	var side := way * Vector3(1, 0, 1)
 	if e.load == "pierce":
 		_through(at, way, h.at == "big")
-		board.pop(at, h.harm, "pierced" if h.part == "door" else "heavy", 2.6 if h.at == "big" else 1.9, 0.09)
+		var clear := Vector3(-2.2, 0, 0) if h.at == "big" and h.part == "door" else Vector3.ZERO      # over the empty shell, off the little eye above the door
+		board.pop(at + clear, h.harm, "pierced" if h.part == "door" else "heavy", 2.6 if h.at == "big" else 1.9, 0.09)
 		if h.left > 0:
 			c.pose("hurt", 0.06, "snap")
 			behind(h.at, _shove.bind(c, side * 0.55, 0.12))
@@ -264,9 +265,11 @@ func _shell(e: Dictionary) -> void:
 		field.freeze = 0.06
 		field.shake = 0.9
 		board.pop(at, h.harm, "blunt", 1.9)
-		c.shiver = 0.09
+		c.shiver = 0.06
+		c.pose("hurt", 0.06, "snap")
 		behind(h.at, _shove.bind(c, side * 0.45, 0.16))
-		behind(h.at, _still.bind(c, 0.35))
+		behind(h.at, _still.bind(c, 0.30))
+		behind(h.at, _back_to.bind(c, "shut", 0.40))
 	else:
 		var size := 6.0 if h.at == "big" else 4.2
 		field.shine_at(at, 1.7, 0.60)
@@ -371,14 +374,9 @@ func _spot(at: Vector3) -> void:
 	field.post.set_shader_parameter("spot", field.at_pixel(at) / Vector2(field.W, field.H))
 
 
-func _over_big() -> Vector3:
-	return field.crabs.big.position + Vector3(0, 4.1, 0)
-
-
 ## Where a blow lands.
 func _heart(id: String) -> Vector3:
-	var c: Crab = field.crabs[id]
-	return c.transform * (Vector3(0, 1.05, 0.95) if id == "big" else Vector3(0, 0.85, 0.3))
+	return field.crabs[id].heart()
 
 
 func _recoil() -> void:
@@ -395,7 +393,7 @@ func _press(seconds: float, to: float, where: Vector2) -> void:
 
 
 ## Lights up at once and stays so while everything stands still on the blow.
-func _blink(c: Crab, seconds: float, how := 1.0) -> void:
+func _blink(c: Beast, seconds: float, how := 1.0) -> void:
 	var lit := func(u: float) -> void:
 		for m: ShaderMaterial in c.materials():
 			m.set_shader_parameter("hit", how * (1.0 - u))
@@ -403,12 +401,12 @@ func _blink(c: Crab, seconds: float, how := 1.0) -> void:
 	await glide(seconds, lit)
 
 
-func _still(c: Crab, seconds: float) -> void:
+func _still(c: Beast, seconds: float) -> void:
 	var from := c.shiver
 	await glide(seconds, func(u: float) -> void: c.shiver = from * (1.0 - u))
 
 
-func _shove(c: Crab, by: Vector3, seconds: float) -> void:
+func _shove(c: Beast, by: Vector3, seconds: float) -> void:
 	var from := c.position
 	await glide(seconds, func(u: float) -> void:
 		if c.held:      # beaten in the meantime, it goes its own way
@@ -429,7 +427,7 @@ func _burst(e: Dictionary) -> void:
 	var before := _heart(hits[0].at)
 	for n in hits.size():
 		var h: Dictionary = hits[n]
-		var c: Crab = field.crabs[h.at]
+		var c: Beast = field.crabs[h.at]
 		var at := _heart(h.at)
 		var some := 4 if h.at == "big" or n == 0 else 3
 		for i in some:
@@ -480,7 +478,7 @@ func _spout(at: Vector3) -> void:
 		fx.puff(at + Vector3(0, 0.15 * n, 0), 0.62 - 0.12 * n, Vector3(fx.r(-0.3, 0.3), 2.6 + 3.2 * n, 0), fx.r(0.30, 0.46), Dust.WAKE)
 
 
-func _back_to(c: Crab, stance: String, after: float) -> void:
+func _back_to(c: Beast, stance: String, after: float) -> void:
 	await rest(after)
 	if c.held:
 		c.pose(stance, 0.3)
@@ -506,7 +504,7 @@ func _track_dust(size: float) -> void:
 
 ## Mina leans on the horn and finds the note that the door shakes to. The loose salt finds it first.
 func _ring() -> void:
-	var c: Crab = field.crabs.big
+	var c: Beast = field.crabs.big
 	var a: Vector3 = field.car.transform * Vector3(0, 1.0, 2.6)
 	var b := _heart("big")
 	hear("horn", -7.0, a)
@@ -520,7 +518,7 @@ func _ring() -> void:
 		if n == 3:
 			hear("rattle", -3.0, b)
 		for id: String in ["small_0", "small_1", "small_2"]:
-			var s: Crab = field.crabs[id]
+			var s: Beast = field.crabs[id]
 			if s.visible and not s.air:
 				s.shiver = 0.02
 		await rest(0.062)
@@ -537,7 +535,7 @@ func _ring() -> void:
 	for id: String in ["small_0", "small_1", "small_2"]:
 		field.crabs[id].shiver = 0.0
 	c.pose("rear", 0.18, "back")
-	board.word(_over_big(), "fight.loose")
+	board.word(c.position + Vector3(5.4, 4.4, 0), "fight.loose")      # beside the claw, its face stays free
 	await rest(0.34)
 
 
@@ -565,7 +563,7 @@ func _bite(e: Dictionary, wait: float) -> void:
 	await rest(wait)
 	await settled([e.who, "car"])
 	board.acts(e.who)
-	var c: Crab = field.crabs[e.who]
+	var c: Beast = field.crabs[e.who]
 	var home := Vector2(c.position.x, c.position.z)
 	var turn := c.rotation.y
 	var to: Vector2 = field.CAR + BITES[e.who]
@@ -588,7 +586,7 @@ func _bite(e: Dictionary, wait: float) -> void:
 
 
 ## Back to where it stood, while the others go on. If it is beaten on the way it never gets there.
-func _go_home(c: Crab, home: Vector2, turn: float, seconds: float, stance := "carry") -> void:
+func _go_home(c: Beast, home: Vector2, turn: float, seconds: float, stance := "carry") -> void:
 	await rest(0.05)
 	if not c.held:
 		return
@@ -623,22 +621,43 @@ func _strike(at: Vector3, e: Dictionary, force: float) -> void:
 
 
 func _shut() -> void:
-	var c: Crab = field.crabs.big
-	c.pose("shut", 0.13, "in")
-	await rest(0.13)
-	var at := c.transform * Vector3(0, 0.1, 1.1)
+	var c: Beast = field.crabs.big
+	c.pose("shut", 0.0)
+	var wait: float = c.landing()
+	if wait > 0.3:      # it has to take the door off its back first
+		hear("creak", -8.0, c.position, 2)
+		await rest(0.24)
+		hear("snap", -7.0, c.position, 2)
+		wait -= 0.24
+	await rest(wait)
+	var at: Vector3 = c.sill_at()
 	hear("slam", -2.0, at)
 	field.shake = maxf(field.shake, 0.55)
-	fx.cloud(at, 6, 0.8, Vector3(1.4, 0.2, 0.8), 0.9)
 	fx.star(at, 4.6, 0.24, Dust.SALT, 0.36)
+	_salt(at)
 	await rest(0.12)
+
+
+## A door hits the flat: salt rolls away along the ground to both sides, and thin jets of it leap up beside the door.
+func _salt(at: Vector3) -> void:
+	var foot := at + Vector3(0, sin(field.tilt), cos(field.tilt)) * 1.7      # before the door, not behind it
+	for half: float in [-1.0, 1.0]:
+		for i in 5:
+			var u := i / 4.0
+			fx.puff(foot + Vector3(half * (0.55 + 0.35 * u), 0.10, 0.15 * u), 0.95 - 0.40 * u, Vector3(half * (1.6 + 3.4 * u), 0.55 - 0.25 * u, 0.25), 0.50 + fx.r(0.0, 0.18), Dust.WAKE)
+		for i in 4:
+			var v := Vector3(half * (0.9 + 0.8 * i), 5.2 - 0.9 * i, 0.0) * fx.r(0.85, 1.1)
+			for n in 3:
+				fx.puff(foot + Vector3(half * 0.75, 0.1, 0), 0.30 - 0.07 * n, v * (1.0 - 0.22 * n), fx.r(0.34, 0.50), Dust.WAKE)
+	for i in 5:
+		fx.puff(foot + Vector3(fx.r(-0.7, 0.7), 0.05, 0.1), 0.42, Vector3(fx.r(-0.9, 0.9), 0.35, 0.3), 0.42, Dust.WAKE, 0.04)
 
 
 ## Throws its door up, to run with its next turn. If Mina has shaken it open before, it only digs in.
 func _rear() -> void:
-	var c: Crab = field.crabs.big
+	var c: Beast = field.crabs.big
 	hear("rattle", -6.0, c.position)
-	if c.now.nose > 0.3:
+	if c.door == "up":
 		c.shiver = 0.03
 		_still(c, 0.24)
 	c.pose("rear", 0.24, "back")
@@ -649,11 +668,11 @@ func _rear() -> void:
 
 
 func _ram(e: Dictionary) -> void:
-	var c: Crab = field.crabs.big
+	var c: Beast = field.crabs.big
 	var pick = field.car
 	var home := Vector2(c.position.x, c.position.z)
 	var turn := c.rotation.y
-	var to: Vector2 = field.CAR + Vector2(-4.1, -0.7)
+	var to: Vector2 = field.CAR + Vector2(-7.0, -0.6)      # its claw reaches far ahead of it
 	var look := atan2(field.CAR.x - to.x, field.CAR.y - to.y)
 	c.pose("run", 0.14, "in")
 	hear("skitter", -2.0, c.position, 2)
@@ -668,7 +687,7 @@ func _ram(e: Dictionary) -> void:
 			fx.puff(c.position + Vector3(fx.r(-1.6, -0.4), 0.1, fx.r(-0.8, 0.8)), fx.r(0.6, 1.1), Vector3(-2.4, 1.2, 0), 0.5)
 	field.calm = field.LOOK + Vector2(0.9, 0.0)
 	await glide(0.30, dash)
-	var at := c.transform * Vector3(0, 1.0, 1.9)
+	var at: Vector3 = c.position + c.FIST_AT
 	if e.dodged:
 		# The car slides out from under it and only the flank is scraped
 		hear("slide", -2.0, pick.position)
@@ -681,6 +700,8 @@ func _ram(e: Dictionary) -> void:
 		var past := func(u: float) -> void:
 			c.go(to + Vector2(2.6, -0.9) * soft(u))
 		_strike(at + Vector3(0.6, 0, 0.6), e, 0.35)
+		c.pose("strike", 0.0)      # the claw snaps shut on nothing
+		fx.snip(at + Vector3(0.7, 0.1, 0), 3.0, Vector3(1, 0, 0))
 		await together([glide.bind(0.28, slide), glide.bind(0.30, past)])
 		field.rolling = 0.0
 		c.pose("hurt", 0.12)   # it has run into nothing
@@ -712,7 +733,7 @@ func _ram(e: Dictionary) -> void:
 
 
 ## Back to its place, and the door to.
-func _hide(c: Crab, home: Vector2, turn: float) -> void:
+func _hide(c: Beast, home: Vector2, turn: float) -> void:
 	await _go_home(c, home, turn, 0.62, "rear")
 	if c.held:
 		await _shut()
@@ -727,22 +748,24 @@ func _drive_back() -> void:
 
 ## Loses what it carried, and with it all its courage.
 func _beaten(id: String, way: Vector3, force: float) -> void:
-	var c: Crab = field.crabs[id]
+	var c: Beast = field.crabs[id]
 	var size := c.scale.x
 	c.held = false
 	c.shiver = 0.0
 	var flat := Basis.from_euler(Vector3(-PI / 2 + fx.r(-0.10, 0.10), fx.r(-0.5, 0.5), 0.0))
-	var up := (7.5 if id == "big" else 5.2) * (0.8 + 0.3 * force)
-	fx.throw(c.plate, Vector3(way.x * 1.2 + fx.r(-0.6, 1.4), up, fx.r(0.6, 1.8)), Vector3(fx.r(7, 11), fx.r(-3, 3), fx.r(-4, 4)), 0.10 * size, flat, func(where: Vector3, knock: int) -> void:
-		hear("door" if id == "big" else "lid", -5.0 - knock * 4.0, where, 2)
-		fx.cloud(where, 4 if knock == 1 else 2, 0.7 * size + 0.2, Vector3(0.9, 0.2, 0.6), 0.7)
-		if id == "big" and knock == 1:
-			field.shake = maxf(field.shake, 0.5))
+	var up := (4.2 if id == "big" else 5.2) * (0.8 + 0.3 * force)
+	var aside := fx.r(0.3, 1.0) if id == "big" else way.x * 1.2 + fx.r(-0.6, 1.4)      # the door stays behind, clear of the one that runs
+	fx.throw(c.plate, Vector3(aside, up, fx.r(0.6, 1.8)), Vector3(fx.r(7, 11), fx.r(-3, 3), fx.r(-4, 4)), flat, func(where: Vector3, knock: int, lies: bool) -> void:
+		hear("door" if id == "big" else "lid", -4.0 if lies and id == "big" else -5.0 - knock * 4.0, where, 2)
+		var down := Vector3(where.x, 0.05, where.z)
+		fx.cloud(down, 6 if lies and id == "big" else 3, 0.7 * size + 0.2, Vector3(1.5, 0.2, 0.8) if lies else Vector3(0.9, 0.2, 0.6), 0.7)
+		if id == "big" and (lies or knock == 1):
+			field.shake = maxf(field.shake, 0.5 if lies else 0.25))
 	var from := c.position
 	var turn := c.rotation
 	c.pose("hurt", 0.08, "snap")
 	c.air = true
-	var high := 1.2 if id == "big" else 1.5 * force + 0.6
+	var high := 0.0 if id == "big" else 1.5 * force + 0.6      # the big one is drawn with its legs in the air already
 	var over := TAU if id != "big" else 0.0
 	await glide(0.46 if id == "big" else 0.42, func(u: float) -> void:
 		c.position = from + way * (2.0 if id == "big" else 1.7) * out(u) + Vector3(0, sin(u * PI) * high, 0)
@@ -752,17 +775,17 @@ func _beaten(id: String, way: Vector3, force: float) -> void:
 	c.air = false
 	hear("crust", -6.0, c.position, 2)
 	fx.cloud(c.position, 6 if id == "big" else 3, 0.8 * size + 0.2, Vector3(1.4, 0.2, 0.9) * size, 0.8)
-	c.pose("flat", 0.10, "snap")
+	c.pose("down", 0.10, "snap")
 	await rest(0.12)
 	await _flee(c, id)
 
 
-func _flee(c: Crab, id: String) -> void:
+func _flee(c: Beast, id: String) -> void:
 	c.pose("bare", 0.35, "back")
 	c.mood = 2.4
 	await rest(0.36 if id == "big" else 0.16)
 	var from := Vector2(c.position.x, c.position.z)
-	var to := Vector2(-15.5, from.y - 1.2 + fx.r(-1.0, 1.0))
+	var to := Vector2(-18.0 if id == "big" else -15.5, from.y - 1.2 + fx.r(-1.0, 1.0))
 	var turn := c.rotation.y
 	hear("skitter", -5.0 if id == "big" else -10.0, c.position, 2)
 	var far := from.distance_to(to)
@@ -781,7 +804,7 @@ func _broken() -> void:
 	field.smoking = true
 	hear("bang", 0.0, field.car.position, 3)
 	for id: String in field.crabs:
-		var c: Crab = field.crabs[id]
+		var c: Beast = field.crabs[id]
 		if c.visible and c.held:
 			c.pose("rear", 0.3, "back")
 			c.mood = 3.0

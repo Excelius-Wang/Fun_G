@@ -1,0 +1,9 @@
+Use your built-in image_gen tool. Inspect the attached images first.
+- big.png: an approved pixel drawing of a big crab with a ship's door on its back, 1 art pixel = a 3x3 block. It is the authority for STYLE: line, number of tones, colours, wear, light. Look at how the door is drawn.
+- scene.png: the battle, enlarged 2x, with small crabs that carry found things.
+Task: one sheet with THREE things that small crabs carry upright in a slot on their back, side by side in three cells, each seen from the front, turned very slightly so that a thin edge shows on its left side, like the door in big.png:
+1 the lid of a big enamel cooking pot: round, cream white with a worn dark blue rim, a black knob in the middle, two or three chips where the rust shows. About 62 art pixels across.
+2 an old life ring from a ship: a thick round ring with an open hole in the middle, faded red and cream white quarters, a grey rope running round the outside held by four bands, cracked and dirty. No letters. About 66 art pixels across. The hole shows the background.
+3 a piece of a ship's hull: three short weathered boards side by side, faded blue-green paint, held together by two rusty iron straps with rivets, the ends broken off unevenly. About 74 art pixels wide and 52 high, tilted by about 6 degrees.
+Style: a dark brown line one art pixel wide round every part, four or five flat tones per material, no soft shading, no dithering, few and large shapes. The sun stands at the upper RIGHT.
+OUTPUT: canvas 1080x360, 1 art pixel = a 3x3 block on one regular grid, every cell 360x360 with the thing in its middle, flat background #E4E4E4 that also shows through the ring, no ground, no cast shadow, no text, no letters. At most three corrective edits. Save as crab_new.png in the current directory, write no other files. Finish with an honest list of what is still wrong.

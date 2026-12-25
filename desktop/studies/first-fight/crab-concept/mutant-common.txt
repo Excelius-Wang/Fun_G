@@ -1,0 +1,13 @@
+Use your built-in image_gen tool. Inspect the two attached images first.
+- frame.png: the normal battle view of our own game in development. Use it for scale, ground and light. The monster is a little taller than the truck.
+- paint.png: our own draft. Take only the surface and the light: worn chipped shell plates, dark outline, warm low sun, blue shadows. It is a normal crab. We do NOT want a normal crab.
+
+Design ONE mutant monster of a dried-up salt sea, long after the world broke. It descends from crabs, but it has grown wrong. Do not worry about real anatomy: wrong numbers of eyes and limbs, wrong sizes, wrong places are welcome. One big strange idea, shown clearly, beats many small ones. Strange, a bit funny, a bit unsettling, no gore, no blood, no slime, no machine parts in the flesh.
+
+FIXED for the fight:
+- It carries one ship's cabin door: thick steel, rounded corners, chipped cream paint, faded teal rim, one round brass porthole that is an open hole, one dark-red hand wheel. The door is a separate object: it sits on the back, can be held in front as a shield, and can be shot off by a cannon.
+- One oversized claw that it raises high before the heavy blow, so the player sees it coming.
+- It is timid and stubborn. It threatens because it is afraid to lose the door.
+- It must read at small size and filled in black. Shell dark and brown, claws brighter, door palest.
+
+STYLE: finished monster sprite for a modern high-end 2.5D pixel-art role-playing game: hand-placed pixels, dark outline, three or four clear flat tones per material, big quiet areas, detail gathered at one or two places. It will be rebuilt by hand from simple 3D shapes, so clear volumes and clear joints. No human lips or human teeth. No text, no interface, no logo. Original design, do not imitate a monster from any existing game.

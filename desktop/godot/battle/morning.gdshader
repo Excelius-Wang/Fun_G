@@ -24,8 +24,8 @@ void fragment() {
 	bool open_air = d > 90.0;
 	if (!open_air) {
 		ink = edges(ink, uv, e, INV_PROJECTION_MATRIX, d, FRAGCOORD.xy, vec3(1.0, 0.80, 0.52), true);
-		float far = smoothstep(-2.0, -8.6, w.z) * (1.0 - smoothstep(0.4, 2.2, w.y));
-		ink = mix(ink, mix(to_linear(vec3(0.76, 0.79, 0.84)), to_linear(vec3(0.95, 0.90, 0.78)), smoothstep(0.15, 0.95, uv.x)) * 0.86, floor(far * 0.82 * 12.0 + 0.5 + bayer(FRAGCOORD.xy)) / 12.0);
+		float far = smoothstep(-3.4, -8.6, w.z) * (1.0 - smoothstep(0.4, 2.2, w.y));
+		ink = mix(ink, mix(to_linear(vec3(0.76, 0.79, 0.84)), to_linear(vec3(0.95, 0.90, 0.78)), smoothstep(0.15, 0.95, uv.x)) * 0.86, floor(far * 0.82 * 40.0 + 0.5 + bayer(FRAGCOORD.xy)) / 40.0);
 	}
 	float east = exp(-length((uv - vec2(1.02, 0.26)) * vec2(1.25, 1.5)) * 2.6);
 	ink += vec3(0.20, 0.135, 0.06) * east;

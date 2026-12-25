@@ -191,9 +191,43 @@ func bits(at: Vector3, count: int, speed: float, size: float, tints: Array, kind
 
 
 ## Throws a part of something that was there already. It bounces, comes to lie as `rest` and stays.
-func throw(node: Node3D, v: Vector3, spin: Vector3, low: float, rest: Basis, landed := Callable()) -> void:
+func throw(node: Node3D, v: Vector3, spin: Vector3, rest: Basis, landed := Callable()) -> void:
 	node.reparent(field.set_root)
-	live.append({"node": node, "way": "throw", "v": v, "spin": spin, "t": 0.0, "last": 9.0, "from": 1.0, "to": 1.0, "low": low, "rest": rest, "scale": node.basis.get_scale(), "landed": landed, "knocks": 0})
+	var ends := PackedVector3Array()      # the corners of the thing, so that it comes down on whichever is lowest
+	for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		var box := m.get_aabb()
+		for i in 8:
+			ends.append(m.transform * box.get_endpoint(i))
+	live.append({"node": node, "way": "throw", "v": v, "spin": spin, "t": 0.0, "last": 9.0, "from": 1.0, "to": 1.0, "ends": ends, "rest": rest, "scale": node.basis.get_scale(), "landed": landed, "knocks": 0, "tips": 0.0})
+
+
+## A thrown thing: turns over in the air, comes down on a corner or an edge, then tips over faster and faster until it lies flat.
+func _tumble(f: Dictionary, n: Node3D, dt: float) -> void:
+	f.v.y -= 11.0 * dt
+	n.position += f.v * dt
+	if f.knocks == 0:
+		n.basis = Basis.from_euler(f.spin * dt) * n.basis
+	else:
+		f.tips += dt
+		n.basis = n.basis.orthonormalized().slerp(f.rest, 1.0 - exp(-dt * (1.0 + 22.0 * f.tips))) * Basis.from_scale(f.scale)
+	var low := 0.0
+	for p: Vector3 in f.ends:
+		low = minf(low, (n.basis * p).y)
+	if n.position.y > -low:
+		return
+	n.position.y = -low
+	if f.v.y < -1.6:
+		f.knocks += 1
+		f.v = Vector3(f.v.x * 0.5, -f.v.y * 0.24, f.v.z * 0.5)
+		if f.landed.is_valid():
+			f.landed.call(n.position, f.knocks, false)
+	else:
+		f.v = Vector3(f.v.x * exp(-dt * 9.0), 0.0, f.v.z * exp(-dt * 9.0))
+	if f.knocks > 0 and n.basis.orthonormalized().get_rotation_quaternion().angle_to((f.rest as Basis).get_rotation_quaternion()) < 0.05:
+		n.basis = Basis(f.rest) * Basis.from_scale(f.scale)
+		live.erase(f)
+		if f.landed.is_valid():
+			f.landed.call(n.position, f.knocks + 1, true)
 
 
 func tick(dt: float) -> void:
@@ -232,7 +266,9 @@ func tick(dt: float) -> void:
 				f.v.y -= 9.0 * dt
 				n.position += f.v * dt
 				n.scale = Vector3.ONE * lerpf(f.from, f.to, u)
-			"bounce", "throw":
+			"throw":
+				_tumble(f, n, dt)
+			"bounce":
 				f.v.y -= 11.0 * dt
 				n.position += f.v * dt
 				n.basis = Basis.from_euler(f.spin * dt) * n.basis
@@ -240,15 +276,5 @@ func tick(dt: float) -> void:
 					n.position.y = f.low
 					f.v = Vector3(f.v.x * 0.55, -f.v.y * 0.38, f.v.z * 0.55)
 					f.spin *= 0.55
-					if f.way == "throw":
-						f.knocks += 1
-						if f.landed.is_valid():
-							f.landed.call(n.position, f.knocks)
-						if f.knocks >= 3:
-							n.basis = Basis(f.rest) * Basis.from_scale(f.scale)
-							live.erase(f)
-				if f.way == "throw" and f.knocks > 0:   # settles into the way it will lie
-					var now := n.basis.orthonormalized().slerp(f.rest, 1.0 - exp(-dt * 7.0))
-					n.basis = now * Basis.from_scale(f.scale)
-				if f.way == "bounce" and u > 0.75:
+				if u > 0.75:
 					n.scale = Vector3.ONE * (1.0 - u) * 4.0

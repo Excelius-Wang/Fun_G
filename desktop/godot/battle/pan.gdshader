@@ -36,6 +36,7 @@ vec4 cells(vec2 p) {                       // distance to the nearest crack, id,
 void fragment() {
 	vec2 g = vec2(1.0 / DENSITY, 1.0 / DENSITY / lean);
 	vec2 p = (floor(wp.xz / g) + 0.5) * g;
+	if (p.y < -9.50 + 0.75 * vnoise(vec2(p.x * 0.8, 3.0)) + 0.30 * vnoise(p * vec2(3.1, 1.0))) discard;   // ends ragged, not along a ruler
 	float d0 = hash1(floor(wp.xz / g));
 	float n = fbm(p * vec2(0.22, 0.30) + 5.0);
 	float n2 = fbm(p * 2.3 + 4.0);
@@ -57,13 +58,13 @@ void fragment() {
 	else if (lip < tall + 0.09 && sunny < -0.25) t -= 0.16;
 	if (s.x * 0.62 < 0.016 && s.y > 0.42 && lip > tall) t -= 0.34;
 	else if (s.x * 0.62 < 0.045 && s.y > 0.42 && lip > tall && dot(s.zw, vec2(0.86, 0.50)) < 0.0) t += 0.26;
-	// The way the salt carts take, tread still in it
+	// The way the salt carts take
 	float road = p.y - 1.15 - 0.35 * sin(p.x * 0.17 + 0.6);
 	float rut = min(abs(road - 0.92), abs(road + 0.92));
-	float worn = 1.0 - smoothstep(0.16, 0.34, rut + 0.10 * (n2 - 0.5));
+	float worn = (1.0 - smoothstep(0.16, 0.34, rut + 0.10 * (n2 - 0.5))) * smoothstep(0.40, 0.56, fbm(p * vec2(0.42, 1.1) + 17.0));   // blown over in places
 	if (worn > 0.0) {
 		c = mix(c, vec3(0.70, 0.66, 0.67), floor(worn * 3.0 + 0.4) / 3.0 * 0.75);
-		t = mix(t, mod(p.x * 5.5 + step(0.0, p.y - road) * 0.5, 1.0) < 0.45 ? -0.30 : 0.10, worn * 0.8);
+		t = mix(t, rut < 0.13 ? -0.20 : 0.16, worn * 0.7);   // pressed down in the middle, squeezed up beside it
 	}
 	float ember = 0.0;
 	for (int i = 0; i < 8; i++) {

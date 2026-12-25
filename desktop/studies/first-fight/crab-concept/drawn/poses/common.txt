@@ -1,0 +1,8 @@
+Use your built-in image_gen tool. Inspect the two attached images first.
+- crab.png: THE approved pixel sprite of our big crab, 1 art pixel = a 3x3 block. It is the authority for everything: proportions, size, colours, line, door, eyes, claws, legs.
+- pose.png: an older cartoon sketch. Take from it ONLY the idea of the pose. Not its drawing, not its white eyeballs, not its colours, not its round shell.
+Draw the same crab, same individual, at exactly the same scale, seen from the same side and height, facing right, in the new pose described below. It is one key drawing of an animation, so it must match crab.png when the two are shown one after the other: same size of shell, eyes, legs, claws and door, same chips and rivets in the same places, same number of legs, rear legs standing on the same spots.
+The door: same size, teal frame, beige panel with the same rust, brass porthole that is an open hole, red hand wheel below it. The collar on the back is the seat of the door: when the door is out, the collar stands open, an empty dark hollow with its strap hanging loose.
+Style: a dark brown line one art pixel wide round every part, four or five flat tones per material, light from the right, no soft shading, only colours that occur in crab.png. No motion blur, no effect lines.
+Not horror, no gore, no teeth in the face, no human mouth, no white eyeballs.
+THE POSE:

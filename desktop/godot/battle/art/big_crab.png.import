@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dk7w37bvy11jj"
-path="res://.godot/imported/mini_crab_sign.png-9d4070dfab69808fce6a6264bc76b918.ctex"
+uid="uid://jknp8mg5kf5e"
+path="res://.godot/imported/big_crab.png-bb47b53d2df888274785600160c4ba7c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/kit/mini_crab_sign.png"
-dest_files=["res://.godot/imported/mini_crab_sign.png-9d4070dfab69808fce6a6264bc76b918.ctex"]
+source_file="res://battle/art/big_crab.png"
+dest_files=["res://.godot/imported/big_crab.png-bb47b53d2df888274785600160c4ba7c.ctex"]
 
 [params]
 

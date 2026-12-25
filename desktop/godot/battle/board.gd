@@ -6,7 +6,7 @@ extends "res://interface/signs.gd"
 const Rules := preload("rules.gd")
 const ROWS := Rules.ACTS               # two weapons, each on a plate of its own, and three small plates in one line
 const LOADS_OF := ["plain", "pierce"]  # what the cannon can be loaded with, from left to right
-const LOADS := {"big": "door", "small_0": "lid", "small_1": "sign", "small_2": "plank"}
+const LOADS := {"big": "door", "small_0": "lid", "small_1": "ring", "small_2": "plank"}
 const EDGE := 12                       # nothing comes nearer to the edge of the screen
 const ASK := Vector2(502, 304)         # the plates with the orders, upper left corner
 const WIDTH := 190                     # and how wide they are
@@ -448,8 +448,7 @@ func at_home(id: String) -> bool:
 
 ## Over a crab's back, wherever it is by now.
 func top(id: String) -> Vector2:
-	var c: Node3D = field.crabs[id]
-	return field.over(c.position + Vector3(0, (4.2 if rules.open or base.rung else 2.75) if id == "big" else 1.62, 0))
+	return field.over(field.crabs[id].sign_at())
 
 
 ## The same letters at two or three times the size, with an edge that holds against the bright ground.
@@ -501,7 +500,10 @@ func _intents() -> void:
 			var text := "-" + str(hit.harm) if hit.harm > 0 else tr("fight.blocked")
 			var size_now := 2.0 if hit.harm > 0 else 1.0
 			# Right on the one it is about: a figure floating free could belong to any of them
-			loud(text, Vector2(floorf((across - length(text) * size_now) / 2.0), (52.0 if id == "big" else 34.0) + roundf(sin(clock * 4.0))), BRASS if hit.harm > 0 else CREAM, a, size_now)
+			var spot := Vector2(across / 2.0, 34.0)
+			if id == "big":      # its sign hangs beside it, the figure stays on it
+				spot = ((field.over(field.crabs.big.heart()) - origin) / P).round() + Vector2(0, 4)
+			loud(text, spot + Vector2(-floorf(length(text) * size_now / 2.0), roundf(sin(clock * 4.0))), BRASS if hit.harm > 0 else CREAM, a, size_now)
 		if aiming and id == target:
 			_aim(across, a)
 
@@ -811,13 +813,16 @@ func _line() -> void:
 	var said := lines(text, run)
 	overflow = overflow or said.get_line_count() > 3
 	var size_now := Vector2(maxf(ceilf(said.get_size().x), 110.0) + 74.0, maxf(56.0, LINE * said.get_line_count() + 16.0))
-	var head: Vector2 = field.over(field.car.transform * Vector3(0.0, 2.35, -0.4))
-	var place := grid(Vector2(clampf(head.x - size_now.x * P * .62, 24.0, 1256.0 - size_now.x * P), head.y - (size_now.y + 8.0) * P))
+	# Under the car, where the flat is empty. Over it the slip would hide the big crab's claw
+	var head: Vector2 = field.over(field.car.position)
+	var place := grid(Vector2(clampf(head.x - size_now.x * P * .62, 24.0, 1256.0 - size_now.x * P), head.y + 34.0 * P))
 	var a := out(line.t / .14)
 	var tone := Color(1, 1, 1, a)
 	on(place + Vector2(0, (1.0 - a) * 12.0))
 	box("slip", Vector2.ZERO, size_now, tone)
-	piece("slip_tail", Vector2(roundf(clampf((head.x - origin.x) / P, 24.0, size_now.x - 24.0)) - 6.0, size_now.y - 2.0), tone)
+	draw_set_transform(origin + Vector2(roundf(clampf((head.x - origin.x) / P, 24.0, size_now.x - 24.0)) - 6.0, 2.0) * P, 0.0, Vector2(P, -P))      # its tail points up at them
+	piece("slip_tail", Vector2.ZERO, tone)
+	draw_set_transform(origin, 0.0, Vector2(P, P))
 	piece("face_%s_%d" % [line.who, line.mood], Vector2(4, floorf((size_now.y - 48.0) / 2.0)), tone)
 	plate(tr("fight.name." + line.who), Vector2(56, -13), tone)
 	flow(text, Vector2(62, floorf((size_now.y - LINE * said.get_line_count()) / 2.0) + 3.0), run, Color(INK, a), 3, int(typed))

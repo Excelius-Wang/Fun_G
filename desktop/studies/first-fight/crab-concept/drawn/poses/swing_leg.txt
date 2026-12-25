@@ -1,0 +1,5 @@
+Use your built-in image_gen tool. Inspect crab.png: a key drawing of our crab swinging its door, 1 art pixel = a 3x3 block, 1920x1620. pose.png shows the same crab standing, for the look of its front right leg. EDIT crab.png. Everything except one leg stays pixel for pixel as it is.
+THE FAULT: the front right leg, under the big eye, is curled into a lump like a fist.
+REDRAW ONLY THIS LEG: from a clear root ring under the belly the thigh goes to the right and a little down, one knee with the brass rivet, then a long tapering shin that stabs into the ground in front, with the pale salted tip on the line y=1512, about 60 art pixels further right than now. It is bent and carries the thrown weight. A strip of background, at least 5 art pixels, stays between it and the small claw above.
+Style: a dark brown line one art pixel wide round every part, four or five flat tones, no soft shading, only colours that occur in crab.png.
+OUTPUT: canvas 1920x1620, same 3x3 blocks, flat background #E4E4E4, no shadow, no text. At most two corrective edits. Save as crab_new.png in the current directory, write no other files. Finish with an honest list of what is still wrong.

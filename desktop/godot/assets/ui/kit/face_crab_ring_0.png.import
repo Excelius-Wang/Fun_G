@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bfgifiwapju6g"
-path="res://.godot/imported/face_crab_sign_0.png-80d60efaedfb3cfdc34a8a5a695957cd.ctex"
+uid="uid://ys7x1a7kurse"
+path="res://.godot/imported/face_crab_ring_0.png-3bb8051bdd7a283cf392c732b2ff70dc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/kit/face_crab_sign_0.png"
-dest_files=["res://.godot/imported/face_crab_sign_0.png-80d60efaedfb3cfdc34a8a5a695957cd.ctex"]
+source_file="res://assets/ui/kit/face_crab_ring_0.png"
+dest_files=["res://.godot/imported/face_crab_ring_0.png-3bb8051bdd7a283cf392c732b2ff70dc.ctex"]
 
 [params]
 

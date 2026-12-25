@@ -1,0 +1,11 @@
+You are a senior art director for monster design in 2D and pixel role-playing games. Read the nine png files A to I in the current folder. Each is a battle or encounter picture from a different game or a different fight. Judge only THE MONSTER in each and how it sits in its picture (A: the armoured beast in the middle; B: the red heap with skulls and swords; C: the lion-like one on the right; D: the winged one on the left; E: the biggest crab; F: the green one at the top; G: the big one, a close-up; H: the big creature; I: the one on the left). Some come from old handheld consoles with few pixels: do not punish the low resolution itself, judge what was done with it. Do not guess or mention which game is which, ignore reputation. Be strict: 10 = could not be better, 9 = among the best there is, 8 = solid commercial quality, 6 = clearly weaker, 4 = poor. Do not be polite to anyone. Different items must be judged separately.
+Score each from 0 to 10, halves allowed:
+1 readable at first glance: what it is, what it is about to do
+2 idea: would one remember it and tell a friend about it
+3 temper: does it have a mood and a character
+4 opponent: does it look like a worthy, dangerous enough opponent
+5 joints and contacts: legs, claws, feet on the ground, things it carries, nothing floating or cut through
+6 colour blocks and light: clean shapes, clear light and dark, good pixel work
+7 fit: does it look made by the same hand as the ground, the vehicles and the other figures in the same picture
+Then for E only: the five worst concrete flaws, worst first, each with the place in the picture and one concrete change; and what the best of the others does better than E.
+Reply in Chinese, plain short sentences: first one table (rows = the seven items, columns = A to I), then the list. No introduction. Write no files.

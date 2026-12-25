@@ -149,13 +149,15 @@ def cut(path, left, top, right, bottom, high):
     return np.dstack([np.array(face.convert("RGB")), np.where(solid, 255, 0)]).astype(np.uint8)
 
 
-def crab(i, frame=FACE):
-    "A crab's head, taken from the model by studies/first-fight/stage.gd --crabs=faces. Small ones show only the eyes and what is above them."
-    im = Image.open(Path(__file__).parent / "art/crabs.png").convert("RGBa").crop((i * 44, 0, i * 44 + 44, 44)).convert("RGBA")
+def crab(what, frame=FACE):
+    "A crab's face, cut out of its drawing by the atlas.py beside that drawing in studies/first-fight/crab-concept."
     n = frame - 4
-    if n < 44:
-        left, top = (16, 5) if i == 0 else (15, 10)
-        im = im.crop((left, top, left + n, top + n))
+    im = Image.open(Path(__file__).parent / ("art/crab_%s.png" % what)).convert("RGBA")
+    if im.width != n:
+        im = im.convert("RGBa").resize((n, n), Image.BOX).convert("RGBA")
+        hard = im.filter(ImageFilter.UnsharpMask(0.6, 90, 0))
+        hard.putalpha(im.getchannel("A").point(lambda v: 255 if v > 110 else 0))
+        im = hard
     ground = behind(n, (34, 48, 62), (92, 118, 128))
     ground.alpha_composite(im)
     out = sheet(frame, frame, DARK, cut=1)
@@ -419,9 +421,9 @@ def main():
     put("stamp", stamp())
     put("sketch_motor", sketch_motor())
     put("sketch_bowls", sketch_bowls())
-    for i, what in enumerate(("door", "lid", "sign", "plank")):
-        put("face_crab_%s_0" % what, crab(i))
-        put("mini_crab_%s" % what, crab(i, 26))
+    for what in ("door", "lid", "ring", "plank"):
+        put("face_crab_%s_0" % what, crab(what))
+        put("mini_crab_%s" % what, crab(what, 26))
     put("mini_cal", portrait(HEADS["cal"][0] % "neutral", 432, 146, 128, 26))
     put("mini_mina", portrait(HEADS["mina"][0] % "neutral", 316, 176, 172, 26))
     put("cut_cal", cut(HEADS["cal"][0] % "serious", 288, 66, 572, 224, 92))
