@@ -52,6 +52,9 @@ var run_duration := 0.0
 var last_run_dir_x := 1.0
 var settle_rem := 0.0
 var settle_frame := 0
+var shown := 0                          # which picture is up, and whether it is turned round
+var mirrored := false
+var nudge: Dictionary = {}             # pixels some pictures were cut off by, to the side and up: without this he jumps aside when he blinks and runs above the ground
 var skid_rem := 0.0
 var skid_dir_x := 1.0
 var just_skidded := false
@@ -90,6 +93,7 @@ func _load_character(cid: String) -> void:
 	cols = int(mf.get("cols", 8))
 	rows = int(mf.get("rows", 6))
 	anims = mf.get("anims", {})
+	nudge = mf.get("nudge", {})
 
 	var atlas_c: Texture2D = load(base + cid + "_atlas.png")
 	var atlas_n: Texture2D = load(base + cid + "_normal.png")
@@ -191,6 +195,11 @@ func _apply_frame(frame_idx: int, flip_h: bool, lift := 0.0):
 		return
 	var fi := clampi(frame_idx, 0, frames.size() - 1)
 	texture = frames[fi]
+	shown = fi
+	mirrored = flip_h
+	if mesh_node:
+		var n: Array = nudge.get(str(fi), [0, 0])
+		mesh_node.position = Vector3(-n[0] if flip_h else n[0], -n[1] / cos(deg_to_rad(PITCH_DEG)), 0) / PIX_PER_UNIT
 	if actor_mat:
 		var c := fi % cols
 		var r := fi / cols

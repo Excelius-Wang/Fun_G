@@ -23,6 +23,7 @@ import json
 import math
 import os
 from collections import deque
+import numpy as np
 from PIL import Image, ImageDraw
 
 # Battle-tested Material Profiles proven across Cal (Tier S), Mina (Tier S), and Nora (Tier A)
@@ -52,6 +53,31 @@ MATERIAL_PROFILES = {
         "max_stray_edge_px": 1.0,
     },
 }
+
+
+
+def nudges(atlas, anims, events, tile_w, tile_h, foot_y, cols):
+    """How many pixels a picture has to move, to the right and down, because they were cut one by one.
+    Standing: the body stays where it is in the first one, without this he jumps aside whenever he blinks.
+    Walking and running: a foot that carries him comes down to the ground, most of the way: all of it would make him limp.
+    godot/actors/hd2d_actor.gd reads it."""
+    a = np.asarray(atlas.convert("RGBA")).astype(int)
+    tile = lambda i: a[i // cols * tile_h:(i // cols + 1) * tile_h, i % cols * tile_w:(i % cols + 1) * tile_w]
+    part = np.s_[90:foot_y, tile_w // 2 - 62:tile_w // 2 + 68]
+    out = {}
+    if anims.get("idle_breeze"):
+        base = tile(anims["idle_breeze"][0])[part]
+        for i in anims.get("idle_down", []) + anims.get("l3_idle", []):
+            off = min(range(-16, 17), key=lambda s: np.abs(np.roll(tile(i), -s, 1)[part] - base).mean())
+            if abs(off) > 2:
+                out[str(i)] = [-off, 0]
+    for name in ("walk_side", "run_side"):
+        flying = events.get(name, {}).get("airborne_frames", [])
+        for n, i in enumerate(anims.get(name, [])):
+            above = foot_y - 1 - int(np.where((tile(i)[..., 3] > 128).any(1))[0][-1])
+            if above > 3:
+                out[str(i)] = [0, round(above * (0.3 if n in flying else 0.6))]
+    return out
 
 
 def resolve_path(p, base_dir):
@@ -824,6 +850,7 @@ def main():
         "rows": rows,
         "anims": manifest_anims,
         "events": manifest_events,
+        "nudge": nudges(atlas_c, manifest_anims, manifest_events, tile_w, tile_h, foot_y, cols),
     }
     with open(os.path.join(out_dir, f"{char_id}_manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2, ensure_ascii=False)
