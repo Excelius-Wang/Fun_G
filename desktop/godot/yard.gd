@@ -27,6 +27,7 @@ var replay := preload("res://check/replay.gd").new()
 var at_high_res := true
 var show_hud := true
 var fight: Node                    # a fight on trial, over the town
+var opening: Node                  # how the game begins, over the town as well
 
 
 func _ready():
@@ -72,6 +73,7 @@ func _ready():
 	if not replay.mode.is_empty():
 		start_map = "greystone"   # the recorded drive is one of the old street
 	sim = Travel.new(start_map)
+	var fresh := save_folder == "user://v06" and not saves.has(Saves.AUTO)      # checks bring a folder of their own
 	restore(Saves.AUTO)
 	arrive()
 	if place == null:
@@ -79,6 +81,10 @@ func _ready():
 	show_hud = replay.mode.is_empty()
 	if OS.get_cmdline_user_args().has("--fight"):
 		start_fight()
+	if OS.get_cmdline_user_args().has("--opening"):
+		start_opening(true)
+	elif fresh:
+		start_opening()
 
 
 ## Show the map the player is on now.
@@ -126,6 +132,29 @@ func start_fight(brief := false):
 	fight.left.connect(end_fight)
 	fight.board.switched.connect(keep.bind("fight", "together"))
 	add_child(fight)
+
+
+## The opening. A new game begins with it; on trial nothing of it is kept.
+func start_opening(trial := false):
+	book.open("")
+	show_town(false)
+	opening = load("res://opening/opening.gd").new()
+	opening.left.connect(end_opening.bind(trial))
+	add_child(opening)
+
+
+func end_opening(how: String, trial: bool):
+	opening.queue_free()
+	opening = null
+	if not trial:
+		order.after_opening()
+		if how == "done":              # he sits in the pickup already
+			sim.person = sim.car + Vector2(0, Travel.RADIUS + 0.5).rotated(-sim.angle)
+			sim.switch_seat()
+		save(Saves.AUTO)
+	arrive()
+	if how == "leave":
+		book.open("menu")
 
 
 func end_fight(_how := ""):
@@ -193,6 +222,8 @@ func leave():
 	show_town(false)
 	if fight:
 		fight.field.show_on(false)
+	if opening:
+		opening.place.show_on(false)
 	await get_tree().create_timer(.1).timeout
 	get_tree().quit()
 
@@ -253,6 +284,7 @@ func action(id: String):
 			book.cargo = cargo
 			book.open("")
 			arrive()
+			start_opening()
 		"menu.language":
 			language()
 		"menu.fight":
@@ -270,7 +302,7 @@ func _unhandled_key_input(e: InputEvent):
 	if key == KEY_I:
 		language()
 		return
-	if fight:      # it listens for itself
+	if fight or opening:      # they listen for themselves
 		return
 	if not book.mode.is_empty():
 		action(book.step(key))
@@ -356,7 +388,7 @@ func axis(neg, neg2, pos, pos2) -> float:
 
 
 func _process(dt: float):
-	if fight:
+	if fight or opening:
 		return
 	var d := minf(dt, .05)
 	var direction := Vector2(

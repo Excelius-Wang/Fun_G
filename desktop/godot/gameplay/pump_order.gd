@@ -24,11 +24,17 @@ func restore(data: Dictionary) -> bool:
 	if work in ["idle", "asked"]:
 		if meal != "none":
 			return false
-	elif meal not in ["message", "lamp", "carrying", "delivered"]:
+	elif meal not in ["message", "lamp", "carrying", "delivered"] + ([] if work == "rubbing" else ["none"]):
 		return false
 	pump = work
 	supper = meal
 	return true
+
+
+## Where the opening leaves off: the pump is down, the pickup is lent, and the bowls have found their people without him.
+func after_opening() -> void:
+	pump = "filed"
+	supper = "none"
 
 
 func page(who: String) -> Dictionary:
@@ -59,7 +65,7 @@ func water_page() -> Dictionary:
 		return line("lu.receive", [["deliver", "option.deliver"], LEAVE])
 	if pump == "handed":
 		return line("lu.handed")
-	return line("lu." + supper)
+	return line("lu.none" if supper == "none" else "lu." + supper)
 
 
 func kitchen_page() -> Dictionary:

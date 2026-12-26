@@ -6,6 +6,8 @@ render_mode unshaded, fog_disabled, cull_disabled, depth_draw_never;
 
 uniform float opacity = 0.50;
 uniform float lift = 0.0;
+uniform vec3 outer = vec3(0.055, 0.072, 0.145);      // a blue shade turns green on salt that a lamp lights
+uniform vec3 inner = vec3(0.025, 0.032, 0.072);
 
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
@@ -15,6 +17,6 @@ void fragment() {
 	float penumbra = exp(-dot(soft_p, soft_p) * 2.2) * 0.50;
 	float edge = 1.0 - smoothstep(0.68, 1.0, length(p * vec2(0.95, 1.12)));
 	float fade = clamp(1.0 - lift * 0.78, 0.18, 1.0);
-	ALBEDO = mix(vec3(0.055, 0.072, 0.145), vec3(0.025, 0.032, 0.072), clamp(core * 1.4, 0.0, 1.0));
+	ALBEDO = mix(outer, inner, clamp(core * 1.4, 0.0, 1.0));
 	ALPHA = clamp((core + penumbra) * edge * opacity * fade, 0.0, 0.68);
 }

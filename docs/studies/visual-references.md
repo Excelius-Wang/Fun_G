@@ -1,6 +1,6 @@
-# 四款画面参考与场景搭建
+# 五款画面参考与场景搭建
 
-**已确认（2026-12-22）。** 《旧岸》的画面参考换成下面四款，**以《Threads of Time》为主**。用户特别喜欢它的画面风格，也指出我们之前只学了光影，没学场景布局。
+**已确认（2026-12-22，2026-12-26 补一款）。** 《旧岸》的画面参考是下面五款，**以《Threads of Time》为主**。用户特别喜欢它的画面风格，也指出我们之前只学了光影，没学场景布局。《最终幻想 Resonance》是用户 2026-12-26 加的，[看什么、不学什么](#最终幻想-resonance)单独写在后面。
 
 | 参考 | 官方全名 | 主要看什么 |
 | --- | --- | --- |
@@ -8,12 +8,13 @@
 | 《歧路旅人Ⅱ》 | [OCTOPATH TRAVELER II](https://store.steampowered.com/app/1971650/)（Square Enix、ACQUIRE，2023） | 明暗对比、近景虚化、街巷 |
 | 《星之海》 | [Sea of Stars](https://store.steampowered.com/app/1244090/)（Sabotage Studio，2023） | 高低路线、攀爬、哪里能走一眼看清 |
 | 《勇者斗恶龙Ⅲ HD-2D》 | [DRAGON QUEST III HD-2D Remake](https://store.steampowered.com/app/2701660/)（Square Enix、ARTDINK，2024） | 大型建筑、台阶、远近尺度 |
+| 《最终幻想 Resonance》 | [FINAL FANTASY RESONANCE](https://store.steampowered.com/app/3259780/)（Square Enix、LANCARSE，2026 年 10 月 22 日发售） | 像素小人怎么站进立体场景、让小人自己演剧情、技能照亮全场 |
 
 [美术总则](../art-bible.md) · [《Threads of Time》早期逐图观察](threads-of-time.md) · [灰石镇布局样板](../../desktop/studies/greystone-stage/README.md)
 
 ## 场景是怎么搭的
 
-> 以下是对四款游戏官方截图的观察。能查到的开发者访谈很少谈到布局，所以这些规律不代表主创原话。
+> 以下是对前四款游戏官方截图的观察。能查到的开发者访谈很少谈到布局，所以这些规律不代表主创原话。
 
 **地形先分层。** 《Threads of Time》的山崖村有三层高度，中间断开，一座吊桥连起两边。集市的广场架在石墙上，楼梯通到下层。《歧路旅人Ⅱ》的水道、《星之海》的红岩谷也是一层层台地。镜头朝北俯视，每抬高一层，玩家就能看到一面朝南的墙，画面自然有了厚度。
 
@@ -49,6 +50,23 @@
 4. 从玩家站的位置到目的地，路线有没有转折？
 5. 广场中央能不能放心走？人和货物是不是成组靠边？
 
+## 最终幻想 Resonance
+
+**用户 2026-12-26 加进标杆。** 它把手机游戏《最终幻想 Brave Exvius》第一季的故事[重做成单机](https://www.gamesradar.com/games/final-fantasy/final-fantasy-resonance-announced-the-first-final-fantasy-game-in-hd-2d-as-square-enix-continues-to-keep-the-octopath-traveler-vibes-coming/)，是这个系列第一款 HD-2D，回合制战斗。[Steam](https://store.steampowered.com/app/3259780/) 上有免费试玩版。我们看的是官方截图和两支预告片，还没有上手玩。
+
+**学什么。** 前两条是开发者说的，后面几条是我们看截图和预告片看出来的。
+
+- **小人要站得实。** 导演[古屋海斗](https://game.watch.impress.co.jp/docs/interview/2114860.html)说，像素小人自己不会随镜头转身，不调的话，路人看着就[像飘在地上，或者陷进地里](https://80.lv/articles/interview-how-final-fantasy-resonance-turns-hd-2d-pixel-art-into-a-cinematic-experience/)。他们按每个镜头角度微调朝向，有的动作干脆为那个角度重画。
+- **剧情让小人自己演。** 同一篇访谈里说，他们不想靠黑屏和特效带过去。早先试过夸张逗趣的演法，画面变写实以后又收了回来。人和人隔多远也专门调过。
+- **站着的时候少动，动在要紧处。** 预告片里，男孩站在篝火边看一朵花，一秒多几乎没动，然后只抬了一下头。
+- **跑步的图不多，每张姿势都拉得开。** 照预告片逐格量，一圈约六张，每张停 0.11 秒左右。头发和衣摆跟着变，身子有起伏。
+- **远处画得简单，但是真有其地。** 世界地图是一整块立体地形，远处罩着雾，只剩轮廓和颜色。我们的远景也照这个来，[只画地图上有的](../design/exploration.md)。
+- **荒野。** 预告片里有一段红沙漠，铁路上停着一列火车，云影落在沙地上。做驾车地图时拿来比。
+
+战斗画面和界面学什么，见[战斗参考](battle-references.md#建议名单)。
+
+**不学什么。** 光晕和虚化开得很重，小人常常糊在光里。大招穿插 3D 人物长特写，我们的战斗动画[要精简](../design/principles.md#品质标准)。字是平滑的细字，我们用像素字。人物、水晶、召唤兽和标志都是人家的，不碰。
+
 ## 原创边界
 
-只学搭建方法。不照搬四款游戏里的建筑、角色、图案和具体构图。《旧岸》的陶瓷残骸、铁路时代的钢板和当代的修补，都从[三代文明的历史](../design/story.md#三代文明因果链方案-h1已确认)里推出来。
+只学搭建方法。不照搬五款游戏里的建筑、角色、图案和具体构图。《旧岸》的陶瓷残骸、铁路时代的钢板和当代的修补，都从[三代文明的历史](../design/story.md#三代文明因果链方案-h1已确认)里推出来。

@@ -3,6 +3,8 @@ render_mode specular_disabled, ambient_light_disabled;
 // Hand-drawn rules for each material, evaluated on a pixel grid fixed to the face.
 #include "common.gdshaderinc"
 uniform vec4 cut = vec4(0.0, -99.0, 0.0, 0.0); // person behind a roof: x, y, z, on
+uniform vec3 dirt = vec3(0.80, 0.60, 0.45);      // what the wind has laid on everything
+uniform float netting = 0.7;      // how far the steps of light run into one another in a net of dots; in the dark the net would show
 uniform float hit = 0.0;   // 1 while a blow lands: the whole thing goes white for a frame or two, -1 black
 varying flat vec4 tag;
 varying vec2 size;
@@ -186,12 +188,12 @@ void fragment() {
 			float foot = wp.y > -0.02 ? wp.y : wp.y + 0.9;
 			dust = max(dust, (1.0 - smoothstep(0.0, 0.42, foot + 0.24 * (n1 - 0.5))) * 0.55);
 		}
-		c = mix(c, vec3(0.80, 0.60, 0.45), floor(dust * 4.0) / 4.0);
+		if (wear > -0.5) c = mix(c, dirt, floor(dust * 4.0) / 4.0);   // below 0: spotless, whatever the weather
 	}
 	if (top && wp.y > -1.0 && wp.y < 0.14 && m != 7 && glow < 0.5) {
 		vec2 g = floor(wp.xz * vec2(DENSITY, DENSITY * 0.6157)) / vec2(DENSITY, DENSITY * 0.6157);
 		float run = floor(sand_run(g) * 2.0 + 0.6) / 2.0;
-		c = mix(c, vec3(0.95, 0.77, 0.60), run * 0.46);
+		c = mix(c, min(dirt * vec3(1.1875, 1.2833, 1.3333), vec3(1.0)), run * 0.46);
 		t = mix(t, 0.25, run * 0.6);
 	}
 	if (top && m == 1 && wp.y > -0.2 && wp.y < 0.12) {
@@ -220,7 +222,7 @@ void fragment() {
 
 void light() {
 	if (stage != 1) {
-		float dither = bayer(FRAGCOORD.xy) * 0.7;
+		float dither = bayer(FRAGCOORD.xy) * netting;
 		if (LIGHT_IS_DIRECTIONAL) {
 			float d = max(dot(NORMAL, LIGHT), 0.0) * ATTENUATION;
 			d = clamp(floor(d * 6.0 + 0.5 + dither) / 6.0, 0.0, 1.2);

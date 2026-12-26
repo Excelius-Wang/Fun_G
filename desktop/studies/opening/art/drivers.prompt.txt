@@ -1,0 +1,16 @@
+Use your built-in image_gen tool. Inspect the attached image first.
+- people.png: approved pixel sprites from one game, 1 art pixel = a 5x5 block: a young man, a mechanic, a cook and three townspeople. They are the authority for style: size of the people, proportions, line, number of tones, muted warm wasteland colours, light from the upper left.
+Task: one sheet with TWO NEW people from the same game, the two drivers of an old water truck. Ordinary working people, tired, likeable, a little funny. No weapons, no uniform.
+A, the OLDER one, about 55: broad, short grey beard, weathered brown face, a flat round felt cap in faded olive with a brim, a long padded waistcoat in dull ochre over a grey-blue shirt with rolled sleeves, heavy dark trousers, a leather belt with a rag.
+B, the YOUNGER one, about 17: thin, tall, ears that stick out, short reddish brown hair, an oversized dark green rain jacket with a patched elbow, one trouser leg tucked into the boot, a coil of hose over one shoulder.
+Eight drawings, 4 columns and 2 rows:
+1 A stands facing right, holding his left wrist with the right hand, the wrist wrapped in a rag, pained and annoyed.
+2 A stands facing right with his cap on, sound hand raised, calling something.
+3 A WITHOUT his cap (thin grey hair): seen from behind and the side, facing left, both arms stretched up to shoulder height, pressing his crumpled cap flat against something in front of him to the left, legs braced.
+4 A sits on a low box facing right with a bowl in one hand and chopsticks in the other, bent over it. The bowl is cream with a blue rim.
+5 B stands facing right, shoulders up, looking worried, hands in his sleeves.
+6 B stands facing left, leaning forward, one arm stretched out to the left, pointing.
+7 B sits on the ground, back against nothing, facing right, knees drawn up, looking up.
+8 B sits on a low box facing left with the same blue-rimmed bowl at his mouth, slurping.
+Standing height from hat or hair to boots: A 106 art pixels, B 112 art pixels, the same scale as people.png. Outline near-black brown, one art pixel wide. Four or five flat tones per material, big clear shapes. No glow, no soft shading, no dithering, no single stray pixels.
+OUTPUT: canvas 2160x1800, 1 art pixel = a 5x5 block on one regular grid, 4 columns and 2 rows of cells 540x900. Flat background #E4E4E4 that shows through every opening, no ground, no cast shadow, no text, no grid lines. Feet or the lowest point stand on the line 100 pixels above the lower edge of the cell (y=800 and y=1700). Nothing touches a cell's edge. Before you finish lay drawing 1 beside people.png at the same scale and compare size, line and colours; repaint what looks like another game. At most three corrective edits. Save as new.png in the current directory, write no other files. Do not ask questions. Finish with an honest list of what is still wrong.

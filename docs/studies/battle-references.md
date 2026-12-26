@@ -20,13 +20,14 @@
 | --- | --- | --- |
 | **[Threads of Time](https://store.steampowered.com/app/2090210/)**（2027 年发售） | 界面怎么摆：命令贴着角色，状态靠角落，底下一条细时间轴。打中时技能的颜色照亮半个场地 | 平滑的细字，我们用像素字 |
 | **《歧路旅人》[Ⅱ](https://store.steampowered.com/app/1971650/)、[0](https://store.steampowered.com/app/3014320/)** | 打中那一下：光从目标身上炸开，场景压暗，近处光斑虚化，数字又大又斜 | 光太满，会把目标吞掉 |
+| **[最终幻想 Resonance](https://store.steampowered.com/app/3259780/)**（用户 2026-12-26 加） | 放技能时命令菜单和队伍状态都收起，整个场地染上技能的颜色，连远处的树和草都亮了。行动顺序是顶上一条细线，头像挂在线的上下，一眼看出我方和敌方 | 光圈和射线铺满画面，看不清谁打了谁（官方截图里有一张）。人物的长特写。平滑字和半透明蓝面板 |
 | **[崩坏：星穹铁道](https://hsr.hoyoverse.com/)** | 节奏和镜头：放大招先切近景，再回到全场 | 手机上的按钮摆法，3D 人物的长特写 |
 | [合金弹头战略版](https://store.steampowered.com/app/1590760/) | 像素爆炸和像素坦克怎么画：火柱往上卷，底下一圈黑烟，白色尖角往外冲 | 四角都是厚框的界面 |
 | [陷阵之志](https://store.steampowered.com/app/590380/) | 下令前把敌人要做什么、会伤多少全摆出来 | 棋盘和冷色面板 |
 | [光与影：33号远征队](https://store.steampowered.com/app/1903340/) | 菜单跟着角色斜放，敌人出手时命令菜单收起，只留状态和按键提示 | 实时格挡，写实画风 |
 | [超级机器人大战Y](https://store.steampowered.com/app/1909950/) | 开炮前驾驶员露脸喊一句，再切到机体 | 每次都放一整段的长动画 |
 
-前三款是主标杆，逐项打分用。后四款各管一件事，做到那一项时才拿出来比。[《最终幻想战略版》](https://blog.playstation.com/?p=407831)继续当“下令前看得清”的标杆。它的新版把行动顺序[一直显示在画面上](https://noisypixel.net/final-fantasy-tactics-ivalice-chronicles-interview/)，导演说原版要翻菜单才看得到。
+前四款是主标杆，逐项打分用。后四款各管一件事，做到那一项时才拿出来比。[《最终幻想战略版》](https://blog.playstation.com/?p=407831)继续当“下令前看得清”的标杆。它的新版把行动顺序[一直显示在画面上](https://noisypixel.net/final-fantasy-tactics-ivalice-chronicles-interview/)，导演说原版要翻菜单才看得到。
 
 ## 开发者怎么说
 

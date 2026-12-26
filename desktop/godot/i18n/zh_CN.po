@@ -787,7 +787,7 @@ msgid "fight.line.quiet"
 msgstr "坐稳，别出声。"
 
 msgid "fight.line.tinback"
-msgstr "铁背蟹，捡着什么背什么。这么大的，我也是头一回见。"
+msgstr "又是铁背蟹。捡着什么背什么。"
 
 msgid "fight.line.horn"
 msgstr "那扇门没扣紧，一动就响。喇叭借我，兴许能把它震开。"
@@ -803,3 +803,324 @@ msgstr "不行，打不着火了。"
 
 msgid "fight.line.walk"
 msgstr "先下车，走回镇上。"
+
+msgid "open.skip"
+msgstr "跳过开场"
+
+msgid "open.leave"
+msgstr "回主菜单"
+
+msgid "open.water"
+msgstr "水"
+
+msgid "open.name.cal"
+msgstr "卡尔"
+
+msgid "open.name.nora"
+msgstr "诺拉婶"
+
+msgid "open.name.mack"
+msgstr "麦克"
+
+msgid "open.name.finn"
+msgstr "芬恩"
+
+msgid "open.name.driver"
+msgstr "司机"
+
+msgid "open.name.mate"
+msgstr "学徒"
+
+msgid "open.hint.walk"
+msgstr "W A S D  走"
+
+msgid "open.hint.douse"
+msgstr "F  灭灯"
+
+msgid "open.hint.guard"
+msgstr "W S  换一样"
+
+msgid "open.hint.board"
+msgstr "E  上车"
+
+msgid "open.hint.lights"
+msgstr "F  关车灯"
+
+msgid "open.hint.engine"
+msgstr "E  熄火"
+
+msgid "open.hint.start"
+msgstr "E  发动"
+
+msgid "open.key.choose"
+msgstr "W S  选"
+
+msgid "open.key.do"
+msgstr "Space  就这样"
+
+msgid "open.do.jab"
+msgstr "戳"
+
+msgid "open.do.guard"
+msgstr "挡"
+
+msgid "open.do.hook"
+msgstr "钩灯"
+
+msgid "open.good.jab"
+msgstr "撬松一点"
+
+msgid "open.good.guard"
+msgstr "挡住这一下"
+
+msgid "open.good.hook"
+msgstr "把灯钩下来"
+
+msgid "open.crab.pinch"
+msgstr "夹一下"
+
+msgid "open.crab.pounce"
+msgstr "扑过来"
+
+msgid "open.crab.dizzy"
+msgstr "摔懵了"
+
+msgid "open.pop.loose"
+msgstr "松了"
+
+msgid "open.pop.held"
+msgstr "挡住了"
+
+msgid "open.say.heard"
+msgstr "又响了。就在前头。"
+
+msgid "open.say.nothing"
+msgstr "喇叭就在这边响的……"
+
+msgid "open.say.feet"
+msgstr "灯越照，前头越黑。"
+
+msgid "open.say.there"
+msgstr "那边有灯。"
+
+msgid "open.say.hello"
+msgstr "师傅！灰石镇来接您的！"
+
+msgid "open.say.not_you"
+msgstr "……您不是司机。"
+
+msgid "open.say.lamp"
+msgstr "水车的应急灯。车不远了。"
+
+msgid "open.say.near"
+msgstr "听见了！这就来！"
+
+msgid "open.say.who"
+msgstr "站那儿别动！你是人不是？"
+
+msgid "open.say.yours"
+msgstr "灰石镇的。您那盏灯，叫螃蟹背跑了。"
+
+msgid "open.say.darker"
+msgstr "我说怎么越修越黑。"
+
+msgid "open.say.hand"
+msgstr "追它摔的，这手攥不住挡把了。……会开车吗？"
+
+msgid "open.say.horn"
+msgstr "我会按喇叭。"
+
+msgid "open.say.i_drive"
+msgstr "镇上的车，我都挪过。"
+
+msgid "open.say.mend"
+msgstr "……挪过。行，上来吧。"
+
+msgid "open.say.clutch"
+msgstr "离合慢点松！慢……算了。"
+
+msgid "open.say.stakes"
+msgstr "跟着木桩走。发黑的地方壳薄，绕开！"
+
+msgid "open.say.blink"
+msgstr "咦？刚才那边……"
+
+msgid "open.say.white"
+msgstr "桩子呢？"
+
+msgid "open.say.home"
+msgstr "看见了！那边有灯！"
+
+msgid "open.say.nora"
+msgstr "诺拉婶挂的。"
+
+msgid "open.say.gone"
+msgstr "堤上那盏灯呢？"
+
+msgid "open.say.stop"
+msgstr "停车。……熄火。快。"
+
+msgid "open.say.lights"
+msgstr "灯！关灯！"
+
+msgid "open.say.seen"
+msgstr "那是谁家的车？"
+
+msgid "open.say.saw_us"
+msgstr "他们……没看见我们？"
+
+msgid "open.say.seen_us"
+msgstr "看见了。"
+
+msgid "open.say.water"
+msgstr "叔，水！水在漏！"
+
+msgid "open.say.hat"
+msgstr "我拿帽子去堵！小子，踩到底！"
+
+msgid "open.name.clara"
+msgstr "克拉拉"
+
+msgid "open.name.burt"
+msgstr "巴特"
+
+msgid "open.name.toby"
+msgstr "托比"
+
+msgid "open.hint.talk"
+msgstr "E  说话"
+
+msgid "open.hint.down"
+msgstr "W  下台阶"
+
+msgid "open.hint.pour"
+msgstr "Space  按住放水"
+
+msgid "open.hint.other"
+msgstr "A D  换一样"
+
+msgid "open.hint.see"
+msgstr "E  看看"
+
+msgid "open.say.watch"
+msgstr "又替人守堤？你那买车钱，攒够没有？"
+
+msgid "open.say.for_him"
+msgstr "够个雨刷了。"
+
+msgid "open.say.late"
+msgstr "往常这会儿，水都分完了。"
+
+msgid "open.say.two"
+msgstr "是水车！"
+
+msgid "open.say.arrived"
+msgstr "第二声怎么断了？"
+
+msgid "open.say.i_go"
+msgstr "别是撞上什么了。我去接。"
+
+msgid "open.say.take"
+msgstr "拿着。找不着路就回头，我这盏一直亮着。"
+
+msgid "open.say.bang"
+msgstr "炮响那会儿，我还当你们回不来了。"
+
+msgid "open.say.line"
+msgstr "水到白线就停。后头还排着呢。"
+
+msgid "open.say.more"
+msgstr "还没到线呢。"
+
+msgid "open.say.over"
+msgstr "过线了过线了！你自己那份不要了？"
+
+msgid "open.say.plenty"
+msgstr "比上回矮一指。辛苦了。"
+
+msgid "open.say.less"
+msgstr "比上回矮一截。够做饭了，脸明天再洗。"
+
+msgid "open.say.neighbour"
+msgstr "这桶替隔壁提的，他腿脚不好。"
+
+msgid "open.say.cup"
+msgstr "我就要一杯，给锈耳的。"
+
+msgid "open.say.thanks"
+msgstr "一滴都没洒！"
+
+msgid "open.say.spilt"
+msgstr "洒了它也喝。你看，舔上了。"
+
+msgid "open.say.bowls"
+msgstr "一碗多葱，一碗没葱。快吃。"
+
+msgid "open.say.no_onion"
+msgstr "嘿，真没葱！"
+
+msgid "open.say.remembers"
+msgstr "她回回都记得。"
+
+msgid "open.say.who_shot"
+msgstr "谁开的炮？"
+
+msgid "open.say.white_cars"
+msgstr "没看见人。一溜白车，一点灰都没有。"
+
+msgid "open.say.in_pot"
+msgstr "你的在锅里，自己盛。"
+
+msgid "open.say.box"
+msgstr "买车钱。再攒三年，够个轮子。"
+
+msgid "open.say.card"
+msgstr "东岸。等有了车，先去看看海是不是真这么蓝。"
+
+msgid "open.say.lamp_yet"
+msgstr "……还睡不着。"
+
+msgid "open.say.below"
+msgstr "……地底下？"
+
+msgid "open.say.clutch_gone"
+msgstr "离合片都烧糊了。昨晚谁开的？"
+
+msgid "open.say.me"
+msgstr "我。"
+
+msgid "open.say.came_back"
+msgstr "……人回来就行。片子我换，账你得还。"
+
+msgid "open.say.motor"
+msgstr "剩下那台泵也在吃沙子，撑不了几天。西岸货站有电机，你拉一台回来，咱俩两清。"
+
+msgid "open.say.white_too"
+msgstr "昨晚那队白车，也往西去了。"
+
+msgid "open.say.go_round"
+msgstr "……看见了，就绕着走。"
+
+msgid "open.say.keys"
+msgstr "这回离合慢点松！"
+
+msgid "lu.none"
+msgstr "昨晚那点水，省着用能撑三天。\n电机的事麦克师傅跟我说了。路上当心。"
+
+msgid "open.say.dry"
+msgstr "水车还没来？锈耳的碗都舔干了。"
+
+msgid "open.say.go_in"
+msgstr "托比，带锈耳回去，把窗关好。"
+
+msgid "open.say.and_water"
+msgstr "那水呢？"
+
+msgid "open.say.never_mind"
+msgstr "……那算了。我另找人。"
+
+msgid "open.say.i_will"
+msgstr "我又没说不去。钥匙呢？"
+
+msgid "open.say.know_them"
+msgstr "你认得他们？"

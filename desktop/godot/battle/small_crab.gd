@@ -1,7 +1,8 @@
 extends "beast.gd"
 ## The young crabs, one body for all of them. Only what they carry differs.
 ## How the pictures are made: desktop/studies/first-fight/crab-concept/small/README.md
-const THINGS := {"lid": preload("res://battle/art/small_crab_lid.png"), "ring": preload("res://battle/art/small_crab_ring.png"), "plank": preload("res://battle/art/small_crab_plank.png")}
+const THINGS := {"lid": preload("res://battle/art/small_crab_lid.png"), "ring": preload("res://battle/art/small_crab_ring.png"), "plank": preload("res://battle/art/small_crab_plank.png"),
+	"lamp": preload("res://battle/art/small_crab_lamp.png")}
 const HELD := ["stand", "blink", "ready", "bite"]      # one row of the sheet for each thing
 const BARE := ["hit", "flee_1", "flee_2"]              # the last row, the same for all
 
@@ -12,7 +13,7 @@ func _init(carries: String, seed_value: int, view: float) -> void:
 	var names := []
 	for thing: String in THINGS:
 		names += HELD if thing == carries else ["", "", "", ""]
-	super(preload("res://battle/art/small_crab.png"), Vector2(4, 4), Vector2(240, 200), 180.0, names + BARE, THINGS[carries], view)
+	super(preload("res://battle/art/small_crab.png"), Vector2(4, THINGS.size() + 1), Vector2(240, 200), 180.0, names + BARE, THINGS[carries], view)
 	_lump(Vector3(0.80, 0.26, 0.42), Vector3(-0.05, 0.42, 0.05))
 	_tell("shins", Vector2(0.80, 0.88))
 	deep = 100.0

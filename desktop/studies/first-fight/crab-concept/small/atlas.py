@@ -2,6 +2,7 @@
 """python3 -I atlas.py [folder to write to]: two drawings become the three small crabs the game loads.
 crab.png    six pictures of one crab: stand, ready, bite / hit, flee_1, flee_2. The slot on its back is magenta where a thing goes in
 things.png  the lid, the ring and the plank, seen from the front
+lamp.png    the emergency lamp of the water truck, for the crab in the opening
 Written: battle/art/small_crab.png (a row for each thing: stand, blink, ready, bite. Last row: hit, flee_1, flee_2),
 battle/art/small_crab_<thing>.png (the thing alone, for when it flies), tools/ui-kit/art/crab_<thing>.png (faces for the order of turns)
 """
@@ -16,7 +17,7 @@ from blobs import blobs
 
 DESKTOP = HERE.parents[3]
 W, H, K, GROUND = 240, 200, 3, 180
-THINGS = ["lid", "ring", "plank"]
+THINGS = ["lid", "ring", "plank", "lamp"]
 DARK, SHADE = (43, 15, 30), (38, 34, 78)
 # Where the thing stands in the slot: pixels to the right of the middle of the slot, and down from its upper edge to the foot of the thing
 LID, LID_LIT = (158, 54, 42), (210, 80, 46)
@@ -119,9 +120,9 @@ def main():
     art = out or DESKTOP / "godot/battle/art"
     kit = out or DESKTOP / "tools/ui-kit/art"
     six = dict(zip(["stand", "ready", "bite", "hit", "flee_1", "flee_2"], cells(HERE / "crab.png", 3, W, H, 100)))
-    things = dict(zip(THINGS, map(trim, cells(HERE / "things.png", 3, 120, 120))))
+    things = dict(zip(THINGS, map(trim, cells(HERE / "things.png", 3, 120, 120) + cells(HERE / "lamp.png", 1, 120, 120))))
     six["blink"] = blink(six["stand"])
-    whole = Image.new("RGBA", (W * 4, H * 4))
+    whole = Image.new("RGBA", (W * 4, H * (len(THINGS) + 1)))
     for row, thing in enumerate(THINGS):
         for col, name in enumerate(("stand", "blink", "ready", "bite")):
             a = carrying(six[name], things[thing], SEAT[name if name != "blink" else "stand"], ASIDE.get(thing, 0))
@@ -136,7 +137,7 @@ def main():
         a = six[name]
         if name != "hit":
             stand(a)
-        whole.paste(Image.fromarray(a), (col * W, 3 * H))
+        whole.paste(Image.fromarray(a), (col * W, len(THINGS) * H))
     whole.save(art / "small_crab.png", optimize=True)
 
 

@@ -16,21 +16,32 @@ var birds: Array = []
 var _rng := RandomNumberGenerator.new()
 
 
-func _init(spots: Array, count: int, look: Shader) -> void:
+var looks: Array
+## What each of them does while it sits, four things in turn: which picture, and 1 to face the other way. Bird after bird, from the start again when they run out
+var habits := [[Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 0), Vector2i(1, 0)]]
+var _tall := 0.0
+
+
+## kind: other pictures and inks than the small ones above
+func _init(spots: Array, count: int, look: Shader, kind := LOOKS, ink := INK) -> void:
 	perches = spots
+	looks = kind
+	var w: int = looks[0][0].length()
+	var h: int = looks[0].size()
+	_tall = h / cos(PITCH) / DENSITY
 	_rng.seed = 5
-	var img := Image.create(12 * LOOKS.size(), 9, false, Image.FORMAT_RGBA8)
-	for f in LOOKS.size():
-		for y in 9:
-			for x in 12:
-				var c: String = LOOKS[f][y][x]
-				if INK.has(c):
-					img.set_pixel(f * 12 + x, y, Color(INK[c]))
+	var img := Image.create(w * looks.size(), h, false, Image.FORMAT_RGBA8)
+	for f in looks.size():
+		for y in h:
+			for x in w:
+				var c: String = looks[f][y][x]
+				if ink.has(c):
+					img.set_pixel(f * w + x, y, Color(ink[c]))
 	var tex := ImageTexture.create_from_image(img)
 	for i in count:
 		var m := MeshInstance3D.new()
 		var q := QuadMesh.new()
-		q.size = Vector2(12, 9.0 / cos(PITCH)) / DENSITY
+		q.size = Vector2(w / DENSITY, _tall)
 		m.mesh = q
 		var s := ShaderMaterial.new()
 		s.shader = look
@@ -38,7 +49,7 @@ func _init(spots: Array, count: int, look: Shader) -> void:
 		s.set_shader_parameter("edge", 0.18)
 		m.material_override = s
 		add_child(m)
-		birds.append({"node": m, "skin": s, "perch": i, "air": -1.0, "wait": _rng.randf_range(0.0, 1.0), "from": spots[i], "to": spots[i], "turn": _rng.randf_range(0, 9)})
+		birds.append({"habit": i, "node": m, "skin": s, "perch": i, "air": -1.0, "wait": _rng.randf_range(0.0, 1.0), "from": spots[i], "to": spots[i], "turn": _rng.randf_range(0, 9)})
 
 
 signal voice(what: String, where: Vector3)   # "wings" when one takes off, "chirp" now and then
@@ -68,9 +79,10 @@ func tick(dt: float, wind, walker: Vector3) -> void:
 		b.turn += dt
 		if b.air < 0.0:
 			var at: Vector3 = perches[b.perch]
-			node.position = at + Vector3(0, 0.10, 0.02)
+			node.position = at + Vector3(0, _tall * 0.5, 0.02)
 			var look: int = int(floor(b.turn * 0.6 + b.wait * 7.0)) % 4
-			_show(b, 0 if look < 3 else 1, look == 1)
+			var pose: Vector2i = habits[b.habit % habits.size()][look]
+			_show(b, pose.x, pose.y == 1)
 			b.wait -= dt
 			if fmod(b.turn, 5.3) < dt and wind.at(at) < 0.5:
 				voice.emit("chirp", at)
@@ -94,5 +106,5 @@ func tick(dt: float, wind, walker: Vector3) -> void:
 
 
 func _show(b: Dictionary, frame: int, flip: bool) -> void:
-	b.skin.set_shader_parameter("uv_rect", Vector4(frame / float(LOOKS.size()), 0.0, 1.0 / LOOKS.size(), 1.0))
+	b.skin.set_shader_parameter("uv_rect", Vector4(frame / float(looks.size()), 0.0, 1.0 / looks.size(), 1.0))
 	b.skin.set_shader_parameter("flip", flip)

@@ -15,6 +15,9 @@ uniform float sunk = 0.0;      // pixels it still lies in the salt
 uniform float hit = 0.0;       // 1 white, -1 black
 uniform float quarter = 0.0;   // turned over by so many quarter turns, clockwise, about the middle of the cell
 uniform vec3 shade : source_color = vec3(0.36, 0.34, 0.62);
+uniform vec3 tint = vec3(1.0);              // the light it stands in. The drawing itself is by day
+uniform vec4 glass = vec4(0.0);            // a pane that lets a light behind it through: middle and half size, in pixels of the picture
+uniform vec3 behind = vec3(0.0);           // that light
 
 void fragment() {
 	vec2 p = floor(UV * size) + 0.5;
@@ -42,5 +45,7 @@ void fragment() {
 	float low = smoothstep(0.30, 0.0, (ground - high) / ground);
 	c.rgb = mix(c.rgb, c.rgb * mix(vec3(1.0), shade * 1.7, 0.55), floor(low * 4.0 + 0.5) / 4.0 * 0.6);
 	c.rgb = mix(c.rgb, vec3(1.0, 0.96, 0.86), max(hit, 0.0) * 0.85);
+	c.rgb *= tint;
+	if (glass.z > 0.0 && length((p - glass.xy) / glass.zw) < 1.0) c.rgb += behind;
 	ALBEDO = c.rgb * (1.0 + 0.9 * min(hit, 0.0));
 }

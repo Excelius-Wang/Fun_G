@@ -1,0 +1,8 @@
+Use your built-in image_gen tool. Inspect the attached concept.png first: it is an approved key picture of a pixel-art game. It is the authority for style, colours and level of detail: crisp pixels in clean clusters, hand-placed shapes, no soft airbrush, no photo texture, no text, no letters, no frame, no signature.
+Task: ONE close picture from the same game, landscape canvas 1536x864: a small attic room at night, seen from a chair at the table. We look a little down on an old wooden table top that fills the lower half. On it, from left to right, well apart from each other:
+- an open flat tin box, dented, blue paint half gone, with a few dull coins in it and nothing else, its lid leaning open;
+- in the middle, a plain dented tin cup full of water up to a finger below the rim, seen from above at an angle so that the round water surface is clearly visible as a wide ellipse, dark and quite still, with the reflection of the lamp in it; the ellipse about 150 pixels wide, its middle at 52 percent of the width and 66 percent of the height;
+- at the right a small storm lantern with a low flame, the only warm light in the room.
+Behind the table a board wall. On the wall over the tin box one old faded picture postcard is pinned with a nail: a bright blue sea with a white lighthouse and a small sail, its corners curled; it is the only blue sea in this world. To the right of it a small window with four panes, outside deep blue night, a dark roof edge and the moon.
+Warm lamplight from the right against cool moonlight from the window. Quiet, poor, tidy, a little lonely. No person, no hands.
+At most two corrective edits. Save as new.png in the current directory, write no other files. Do not ask questions.

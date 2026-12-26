@@ -1,6 +1,6 @@
 # 《Threads of Time》与《旧岸》的画面方向
 
-**已确认。** 《Threads of Time》是 Oldshore《旧岸》的主要画面与艺术风格参考。下文是对公开画面的观察和试作建议。人物比例、光影做法和场景安排仍待验证。**场景布局和另外三款参考见[四款画面参考与场景搭建](visual-references.md)。** [游戏设计纲要](../game-design.md) · [美术验收](../art-bible.md) · [早期风格比较及人物精度实测](../archives/hd-2d.md)
+**已确认。** 《Threads of Time》是 Oldshore《旧岸》的主要画面与艺术风格参考。下文是对公开画面的观察和试作建议。人物比例、光影做法和场景安排仍待验证。**场景布局和另外四款参考见[五款画面参考与场景搭建](visual-references.md)。** [游戏设计纲要](../game-design.md) · [美术验收](../art-bible.md) · [早期风格比较及人物精度实测](../archives/hd-2d.md)
 
 ## 先看这三张图
 

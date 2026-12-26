@@ -1,0 +1,11 @@
+Use your built-in image_gen tool. Inspect the attached images first.
+- big.png: an approved pixel drawing of a big crab with a ship's door on its back, 1 art pixel = a 3x3 block. It is the authority for STYLE: line, number of tones, wear, light. Look at how the door is drawn.
+- things.png: three things that small crabs carry upright on their back in the same game: a pot lid, a life ring, a plank. The new thing takes its place next to them, same scale, same hand.
+- people.png: only for faces, see below.
+Task, first picture, things: ONE thing in one cell, seen from the front, turned very slightly so that a thin edge shows on its left side: the emergency lamp of an old truck. A heavy square iron box with rounded corners, painted signal orange long ago, now mostly rust and bare iron; in front a big round ribbed amber glass in a dark iron ring with three short guard bars; a thick handle on top; a torn cable hanging from the lower left corner; a dented corner. About 58 art pixels wide and 64 high with the handle. The glass is lit: pale yellow in the middle, amber at the edge, in four flat tones. No glow outside the glass.
+Canvas 360x360, 1 art pixel = a 3x3 block on one regular grid, the lamp in the middle, flat background #E4E4E4. Save as lamp.png.
+Second picture, two portraits for a dialogue box, side by side, 1 art pixel = a 10x10 block, canvas 960x480, each portrait 48x48 art pixels, head and shoulders, three-quarter view facing right, flat background #E4E4E4:
+left: a truck driver of about 55, broad, short grey beard, weathered brown face, flat round felt cap in faded olive, ochre waistcoat over a grey-blue shirt, one eyebrow up, dry humour.
+right: a thin boy of about 17, ears that stick out, short reddish brown hair, oversized dark green rain jacket, wide eyes, mouth a little open, worried.
+Pixel portraits with clear planes, five tones of skin, a near-black brown outline one pixel wide, the same muted warm colours as people.png, light from the upper left. No dithering, no soft shading, no text.
+Save as faces.png. Write no other files. At most three corrective edits for each. Do not ask questions. Finish with an honest list of what is still wrong.

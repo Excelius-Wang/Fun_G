@@ -90,6 +90,13 @@ func branches():
 		expect(model.lent() == state[1], "pickup lent while " + state[0])
 	expect(not model.restore({"pump": "asked", "supper": "delivered"}), "impossible combination")
 	expect(not model.restore({"pump": "rubbing", "supper": false}), "bad flags")
+	expect(not model.restore({"pump": "rubbing", "supper": "none"}), "the rubbing always comes with a message")
+	var begun = model.get_script().new()
+	begun.after_opening()
+	expect(begun.lent() and begun.target() == "depot" and begun.errand().is_empty(), "after the opening the pickup is lent and nothing else is open")
+	expect(begun.restore(begun.snapshot()), "and that can be kept")
+	for who: String in ["garage", "station", "stall"]:
+		expect(not begun.page(who).is_empty(), "everybody has something to say after the opening")
 
 
 ## Handing over takes exactly one motor out of the world, and a save cannot bring it back.

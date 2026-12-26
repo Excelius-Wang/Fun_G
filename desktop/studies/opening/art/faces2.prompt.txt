@@ -1,0 +1,10 @@
+Use your built-in image_gen tool. Inspect the attached images first.
+- kit.png: six approved face pictures from one pixel-art game, each 48x48 art pixels. They are the authority for style: size of the head in its frame, line, number of tones, dark plum background, light from the upper left.
+- faces.png: two of them larger, 1 art pixel = a 10x10 block.
+- people.png: full figures of the people whose faces are wanted.
+Task: one sheet with THREE face pictures side by side in exactly the same style and framing (head and shoulders, head filling most of the frame):
+1 the small boy from people.png (first figure): about nine, tousled brown hair, rust-red waistcoat, bright hopeful eyes, one tooth missing in his smile.
+2 the woman with the grey-green headscarf (third figure): about thirty-five, blue apron, brown hair under the scarf, tired, kind, a small wry smile.
+3 the old man with the wide straw hat with goggles on it (fifth figure): about sixty-five, short white beard, weathered brown face, friendly crow's feet.
+Canvas 1440x480: three cells of 480x480, 1 art pixel = a 10x10 block on one regular grid. Background of every cell the same dark plum as in faces.png, no frame line, no text. No soft shading, no single stray pixels.
+Before you finish lay the three beside kit.png at the same scale and repaint what looks like another game. At most three corrective edits. Save as new.png in the current directory, write no other files. Do not ask questions.

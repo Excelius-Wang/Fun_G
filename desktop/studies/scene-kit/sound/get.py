@@ -17,6 +17,7 @@ PACKS = {
     "metal": OGA + "100-CC0-wood-metal-SFX.zip",
     "things": OGA + "100-CC0-SFX_0.zip",
     "chain": OGA + "80-CC0-RPG-SFX_0.zip",
+    "water": OGA + "water-splash-slime-sfx.zip",
     "guns": OGA + "Prepared%20SFX%20Library.7z",
 }
 VSCO = "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/"

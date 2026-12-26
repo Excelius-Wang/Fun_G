@@ -31,6 +31,7 @@ var chain: Dictionary = {}           # small pictures for glow and focus
 var screen := ColorRect.new()        # what the window shows
 var set_root := Node3D.new()
 var cam := Camera3D.new()
+var sun := DirectionalLight3D.new()
 var pixel := ShaderMaterial.new()
 var post := ShaderMaterial.new()
 var final := ShaderMaterial.new()
@@ -71,6 +72,14 @@ var pan_x := Vector2(-1.5, 1.9)      # how far the camera follows
 var pan_u := Vector2(2.7, 4.7)
 
 
+## A scene that was only asked for its props was never put together, so nobody else lets go of these.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for part: Node in [buffer, screen, set_root, cam, sun]:
+			if is_instance_valid(part) and not part.get_parent():
+				part.free()
+
+
 ## Build the set, lamps and signs.
 func dress() -> void:
 	pass
@@ -89,6 +98,11 @@ func noises() -> void:
 ## What Cal's boots land on: "stone" or "sand".
 func underfoot(_p: Vector2) -> String:
 	return "sand"
+
+
+## A foot comes down, for a place where that leaves a mark. moved is the way he goes, left says which foot.
+func trod(_at: Vector2, _moved: Vector2, _left: bool) -> void:
+	pass
 
 
 ## How things stand in the story, on arrival and whenever that changes. After sync(), so the pickup is there.
@@ -150,7 +164,6 @@ func light() -> void:
 	cam.far = 120.0
 	set_root.add_child(cam)
 	cam.current = true
-	var sun := DirectionalLight3D.new()
 	set_root.add_child(sun)
 	sun.basis = Basis.looking_at(-to_sun)
 	sun.shadow_enabled = true
@@ -397,6 +410,7 @@ func step(who: Actor, at: Vector2, moved: Vector2, dt: float, run: bool) -> void
 	var foot := int(who.walk_dist * 2.0)
 	if moved.length() > 0.3 and foot != strides.get(who, 0):
 		sound.once(underfoot(at), (-7.0 if run else -12.0) - (0.0 if who == cal else 5.0), who.position, 6)
+		trod(at, moved, foot % 2 == 0)
 	strides[who] = foot
 
 
@@ -508,6 +522,9 @@ func _listen(dt: float) -> void:
 	sound.tick(cal.position if cal else Vector3(look.x, 0, 0), dt)
 
 
+var puff := Color(0.92, 0.74, 0.46, 0.62)      # by day. A place in the dark says what it is there
+
+
 ## The same puffs as in the game, see world/stage.gd there.
 func _boot_dust(who: Actor, dx: float, count: int, push: Vector3) -> void:
 	_kick(who.position, dx, count, push)
@@ -520,7 +537,7 @@ func _kick(at: Vector3, dx: float, count: int, push: Vector3, size := 1.0) -> vo
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var s := ShaderMaterial.new()
 		s.shader = BootDust
-		s.set_shader_parameter("puff_color", Color(0.92, 0.74, 0.46, 0.62))
+		s.set_shader_parameter("puff_color", puff)
 		s.render_priority = 5
 		m.material_override = s
 		m.position = at + Vector3(dx + randf_range(-0.10, 0.10), randf_range(0.08, 0.16), 0.04 + randf_range(-0.08, 0.08))

@@ -137,6 +137,16 @@ def portrait(path, cx, cy, span, frame=FACE):
     return out
 
 
+def driver(i, frame=FACE, sheet_of="faces"):
+    "People of the opening, drawn pixel by pixel in studies/opening/art/source: the two from the water truck, and the neighbours."
+    n = frame - 4
+    a = np.array(Image.open(ROOT / "studies/opening/art/source" / (sheet_of + ".png")).convert("RGB"))[5::10, 5::10][2:46, i * 48 + 2:i * 48 + 46]
+    out = sheet(frame, frame, DARK, cut=1)
+    there = np.abs(a.astype(int) - 228).max(axis=2) > 10
+    out[2:-2, 2:-2, :3] = np.where(there[..., None], a, np.array(behind(n).convert("RGB")))
+    return out
+
+
 def cut(path, left, top, right, bottom, high):
     "A band out of a portrait for the moment before a big shot, cut out and without a ground."
     im = Image.open(BUSTS / path).convert("RGBA").crop((left, top, right, bottom)).transpose(Image.FLIP_LEFT_RIGHT).convert("RGBa")
@@ -421,7 +431,11 @@ def main():
     put("stamp", stamp())
     put("sketch_motor", sketch_motor())
     put("sketch_bowls", sketch_bowls())
-    for what in ("door", "lid", "ring", "plank"):
+    for i, who in enumerate(("driver", "mate")):
+        put("face_%s_0" % who, driver(i))
+    for i, who in enumerate(("toby", "clara", "burt")):
+        put("face_%s_0" % who, driver(i, sheet_of="faces2"))
+    for what in ("door", "lid", "ring", "plank", "lamp"):
         put("face_crab_%s_0" % what, crab(what))
         put("mini_crab_%s" % what, crab(what, 26))
     put("mini_cal", portrait(HEADS["cal"][0] % "neutral", 432, 146, 128, 26))

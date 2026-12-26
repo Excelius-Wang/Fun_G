@@ -72,6 +72,15 @@ check_log "$out/ui.log"
 "$godot" --headless --script "$root/tools/fight_checks.gd" 2>&1 | tee "$out/fight.log"
 grep -q 'failures: 0' "$out/fight.log"
 check_log "$out/fight.log"
+for way in good bad; do      # side by side, each takes the better part of a minute
+    "$godot" --headless --script "$root/tools/opening_checks.gd" -- "--way=$way" >"$out/opening_$way.log" 2>&1 &
+done
+wait
+for way in good bad; do
+    tail -3 "$out/opening_$way.log"
+    grep -q 'failures: 0' "$out/opening_$way.log"
+    check_log "$out/opening_$way.log"
+done
 "$godot" --headless --fixed-fps 60 --quit-after 6000 -- "--town-check=$(mktemp -d "$out/walk.XXXXXX")" 2>&1 | tee "$out/walk.log"
 grep -q 'Town walk ok=true' "$out/walk.log"
 check_log "$out/walk.log"

@@ -242,4 +242,32 @@ for i in (1, 2):
     save("turn_%d" % i, hit(bit("things/paper_0%d.ogg" % (i + 1), 1.5, 0.11, 700, 9000), 0.25))
 save("stamp", hit(mix((bit("things/wooden_01.ogg", 0.9, 0.16, 90, 4200), 1.0), (bit("things/paper_01.ogg", 1.2, 0.10, 800, 8000), 0.35)), 0.45))
 save("dead", hit(bit("things/switch_02.ogg", 0.7, 0.14, 200, 3000), 0.35))
+# The opening. The water truck's horn: two reeds, a little apart, from an old bus
+x = t(0.42)
+reeds = sum(np.sign(np.sin(2 * np.pi * f * x + 0.4)) * a for f, a in ((233, 1.0), (294, 0.8), (296, 0.5)))
+save("honk", hit(np.tanh(band(reeds / 2, 200, 2600)) * np.minimum(1, x * 45) * np.clip((0.42 - x) * 16, 0, 1), 0.6))
+# The second one breaks off in the middle
+save("honk_cut", hit(np.tanh(band(reeds / 2, 200, 2600)) * np.minimum(1, x * 45) * np.clip((0.17 - x) * 60, 0, 1), 0.6))
+# Water into a tin bucket, and thinner out of a hole in the tank
+w = read(RAW / "water/loop_water_02.ogg", 1)
+tin = sum(band(w, f * 0.94, f * 1.06, 2) * g for f, g in ((520, 1.6), (1240, 1.2), (2150, 0.8)))
+save("pour", ring(level(band(w, 220, 6500) + tin, -22), 5.5))
+save("leak", ring(level(band(speed(read(RAW / "water/loop_water_01.ogg", 1), 1.25), 900, 7500), -25), 2.2))
+for i, n in ((1, "splash_01"), (2, "splash_05")):       # a wheel in the brine
+    save("splash_%d" % i, hit(mix((bit("water/%s.ogg" % n, 0.8, 1.2, 120, 6000), 1.0), (boom(0.4, 90, 50, 10), 0.35)), 0.65))
+for i in (1, 2, 3):
+    save("coin_%d" % i, hit(bit("chain/item_coins_0%d.ogg" % i, 1.0, 0.5, 700, 9000), 0.35))
+# What runs under the ground at night: two slow wheels that are not quite in step. The upper tones are for small loudspeakers
+x = t(9.0)
+low = sum(np.sin(2 * np.pi * f * x) * a for f, a in ((41, 1.0), (43, 0.9), (82, 0.6), (86, 0.5), (123, 0.35), (129, 0.3), (164, 0.18)))
+save("hum", ring(level(low * (0.8 + 0.2 * np.sin(2 * np.pi * x / 4.0)) + band(noise(9.0), 60, 300) * 0.25, -20), 8.0))
+# A pump that draws sand
+for i in (1, 2):
+    n = [3, 2][i - 1]
+    cough = np.zeros((int(1.1 * SR), 1))
+    for k in range(n):
+        a = int((0.04 + k * 0.30 + rng.uniform(0, 0.05)) * SR)
+        one = mix((boom(0.26, 130, 62, 12), 1.0), (band(noise(0.26), 700, 3600) * fall(0.26, 15) / 3, 0.8), (bit("metal/metal_hit_0%d.ogg" % (k + 1), 0.6, 0.22, 150, 2400), 0.5))
+        cough[a:a + len(one)] += one[: len(cough) - a] * (1 - 0.18 * k)
+    save("cough_%d" % i, hit(cough, 0.6))
 print(len(list(OUT.glob("*.ogg"))), "sounds")

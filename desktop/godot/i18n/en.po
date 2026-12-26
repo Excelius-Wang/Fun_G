@@ -787,7 +787,7 @@ msgid "fight.line.quiet"
 msgstr "Hold on. Keep quiet."
 
 msgid "fight.line.tinback"
-msgstr "Tinbacks. Whatever they find, they wear. Never seen one this big, though."
+msgstr "Tinbacks again. Whatever they find, they wear."
 
 msgid "fight.line.horn"
 msgstr "That door is loose, hear it rattle? Give me the horn. I might shake it open."
@@ -803,3 +803,324 @@ msgstr "No good. She won't start."
 
 msgid "fight.line.walk"
 msgstr "Out, then. We walk back to town."
+
+msgid "open.skip"
+msgstr "Skip the opening"
+
+msgid "open.leave"
+msgstr "Back to the menu"
+
+msgid "open.water"
+msgstr "Water"
+
+msgid "open.name.cal"
+msgstr "Cal"
+
+msgid "open.name.nora"
+msgstr "Nora"
+
+msgid "open.name.mack"
+msgstr "Mack"
+
+msgid "open.name.finn"
+msgstr "Finn"
+
+msgid "open.name.driver"
+msgstr "Driver"
+
+msgid "open.name.mate"
+msgstr "Boy"
+
+msgid "open.hint.walk"
+msgstr "W A S D  Walk"
+
+msgid "open.hint.douse"
+msgstr "F  Lamp out"
+
+msgid "open.hint.guard"
+msgstr "W S  Something else"
+
+msgid "open.hint.board"
+msgstr "E  Get in"
+
+msgid "open.hint.lights"
+msgstr "F  Headlamps off"
+
+msgid "open.hint.engine"
+msgstr "E  Engine off"
+
+msgid "open.hint.start"
+msgstr "E  Start her up"
+
+msgid "open.key.choose"
+msgstr "W S  Choose"
+
+msgid "open.key.do"
+msgstr "Space  Do it"
+
+msgid "open.do.jab"
+msgstr "Jab"
+
+msgid "open.do.guard"
+msgstr "Block"
+
+msgid "open.do.hook"
+msgstr "Hook the lamp"
+
+msgid "open.good.jab"
+msgstr "pries it looser"
+
+msgid "open.good.guard"
+msgstr "stops this one"
+
+msgid "open.good.hook"
+msgstr "pulls it off"
+
+msgid "open.crab.pinch"
+msgstr "Pinch"
+
+msgid "open.crab.pounce"
+msgstr "Pounce"
+
+msgid "open.crab.dizzy"
+msgstr "Dazed"
+
+msgid "open.pop.loose"
+msgstr "Looser"
+
+msgid "open.pop.held"
+msgstr "Blocked"
+
+msgid "open.say.heard"
+msgstr "There it is again. Just ahead."
+
+msgid "open.say.nothing"
+msgstr "The horn came from right around here..."
+
+msgid "open.say.feet"
+msgstr "The more I light it, the darker it gets out there."
+
+msgid "open.say.there"
+msgstr "There's a light."
+
+msgid "open.say.hello"
+msgstr "Hey! I'm from Greystone, come to fetch you!"
+
+msgid "open.say.not_you"
+msgstr "...You're not the driver."
+
+msgid "open.say.lamp"
+msgstr "The truck's emergency lamp. Can't be far now."
+
+msgid "open.say.near"
+msgstr "I hear you! Coming!"
+
+msgid "open.say.who"
+msgstr "Stay right there! Are you a person?"
+
+msgid "open.say.yours"
+msgstr "From Greystone. A crab's run off with your lamp."
+
+msgid "open.say.darker"
+msgstr "And I wondered why it got darker the more I fixed."
+
+msgid "open.say.hand"
+msgstr "Fell chasing it. Can't grip the stick. ...Can you drive?"
+
+msgid "open.say.horn"
+msgstr "I can do the horn."
+
+msgid "open.say.i_drive"
+msgstr "I've moved every car in town."
+
+msgid "open.say.mend"
+msgstr "...Moved. Right. Get in."
+
+msgid "open.say.clutch"
+msgstr "Easy off the clutch! Easy... never mind."
+
+msgid "open.say.stakes"
+msgstr "Follow the stakes. Where it's dark, the crust is thin. Go round!"
+
+msgid "open.say.blink"
+msgstr "Huh? Just now, over there..."
+
+msgid "open.say.white"
+msgstr "Where are the stakes?"
+
+msgid "open.say.home"
+msgstr "I see it! There's a light!"
+
+msgid "open.say.nora"
+msgstr "Nora hung that."
+
+msgid "open.say.gone"
+msgstr "Where's that lamp gone?"
+
+msgid "open.say.stop"
+msgstr "Stop the truck. ...Engine off. Now."
+
+msgid "open.say.lights"
+msgstr "Lamps! Kill the lamps!"
+
+msgid "open.say.seen"
+msgstr "Whose cars are those?"
+
+msgid "open.say.saw_us"
+msgstr "They... didn't see us?"
+
+msgid "open.say.seen_us"
+msgstr "They saw us."
+
+msgid "open.say.water"
+msgstr "The water! It's running out!"
+
+msgid "open.say.hat"
+msgstr "I'll plug it with my cap! Foot down, kid!"
+
+msgid "open.name.clara"
+msgstr "Clara"
+
+msgid "open.name.burt"
+msgstr "Burt"
+
+msgid "open.name.toby"
+msgstr "Toby"
+
+msgid "open.hint.talk"
+msgstr "E  talk"
+
+msgid "open.hint.down"
+msgstr "W  down the steps"
+
+msgid "open.hint.pour"
+msgstr "Space  hold to pour"
+
+msgid "open.hint.other"
+msgstr "A D  something else"
+
+msgid "open.hint.see"
+msgstr "E  look"
+
+msgid "open.say.watch"
+msgstr "On the wall for the old man again? How's the car money coming?"
+
+msgid "open.say.for_him"
+msgstr "I can afford a wiper."
+
+msgid "open.say.late"
+msgstr "Most days we'd have shared the water out by now."
+
+msgid "open.say.two"
+msgstr "That's the water truck!"
+
+msgid "open.say.arrived"
+msgstr "Why did the second one stop?"
+
+msgid "open.say.i_go"
+msgstr "Something's hit them. I'll go."
+
+msgid "open.say.take"
+msgstr "Take this. If you lose the way, look back. Mine stays lit."
+
+msgid "open.say.bang"
+msgstr "When that gun went off, I thought we'd lost you."
+
+msgid "open.say.line"
+msgstr "Stop at the chalk line. There's a queue."
+
+msgid "open.say.more"
+msgstr "That's not up to the line yet."
+
+msgid "open.say.over"
+msgstr "Whoa, that's over the line! Don't you want any yourself?"
+
+msgid "open.say.plenty"
+msgstr "A finger lower than last time. Thank you."
+
+msgid "open.say.less"
+msgstr "Lower than last time. Enough to cook with. Faces can wait."
+
+msgid "open.say.neighbour"
+msgstr "This one's for next door. Bad legs."
+
+msgid "open.say.cup"
+msgstr "Just a cup, please. It's for Rusty."
+
+msgid "open.say.thanks"
+msgstr "Not a drop spilt!"
+
+msgid "open.say.spilt"
+msgstr "He'll have the spilt bit too. See?"
+
+msgid "open.say.bowls"
+msgstr "One with extra onion, one with none. Eat."
+
+msgid "open.say.no_onion"
+msgstr "Hey, no onion at all!"
+
+msgid "open.say.remembers"
+msgstr "She never forgets."
+
+msgid "open.say.who_shot"
+msgstr "Whose gun was it?"
+
+msgid "open.say.white_cars"
+msgstr "Never saw a face. A row of white cars. Not a speck of dust on them."
+
+msgid "open.say.in_pot"
+msgstr "Yours is in the pot. Help yourself."
+
+msgid "open.say.box"
+msgstr "For a car of my own. Three more years and I'll have a wheel."
+
+msgid "open.say.card"
+msgstr "The east coast. When I've got a car, I'll go and see if the sea's really that blue."
+
+msgid "open.say.lamp_yet"
+msgstr "...Not sleepy yet."
+
+msgid "open.say.below"
+msgstr "...Under the ground?"
+
+msgid "open.say.clutch_gone"
+msgstr "This clutch is burnt to toast. Who was driving?"
+
+msgid "open.say.me"
+msgstr "Me."
+
+msgid "open.say.came_back"
+msgstr "...You came back. That'll do. I'll change it. You'll owe me."
+
+msgid "open.say.motor"
+msgstr "The last pump's eating sand too. It won't hold long. There's a motor at the west shore depot. Haul it back and we're square."
+
+msgid "open.say.white_too"
+msgstr "Those white cars last night. They went west too."
+
+msgid "open.say.go_round"
+msgstr "...If you see them, go round."
+
+msgid "open.say.keys"
+msgstr "And easy off the clutch this time!"
+
+msgid "lu.none"
+msgstr "If we're careful, last night's water will do for three days.\nMack told me about the motor. Mind how you go."
+
+msgid "open.say.dry"
+msgstr "No truck yet? Rusty's licked his bowl dry."
+
+msgid "open.say.go_in"
+msgstr "Toby, take Rusty home. Shut the windows."
+
+msgid "open.say.and_water"
+msgstr "What about the water?"
+
+msgid "open.say.never_mind"
+msgstr "...Forget it, then. I'll find somebody else."
+
+msgid "open.say.i_will"
+msgstr "I never said I wouldn't go. Where are the keys?"
+
+msgid "open.say.know_them"
+msgstr "You know them?"

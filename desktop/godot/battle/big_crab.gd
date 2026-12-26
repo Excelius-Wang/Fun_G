@@ -126,6 +126,11 @@ func sign_at() -> Vector3:
 	return position + Vector3(-1.3, 4.4, 0).lerp(Vector3(-4.6, 4.9, 0), up)
 
 
+## The middle of the round window in the door it carries, in pixels of the drawing from its feet: to the right and up.
+func window() -> Vector2:
+	return {"run_1": Vector2(-31, 241), "run_2": Vector2(-32, 247)}.get(picture, Vector2(-110, 261))
+
+
 ## The foot of the door when it stands on the ground.
 func sill_at() -> Vector3:
 	return position + Vector3(0.75, 0.1, 0.5)

@@ -1,0 +1,13 @@
+Use your built-in image_gen tool. Inspect the attached image first.
+- people.png: approved pixel sprites from one game, 1 art pixel = a 5x5 block: a young man, a mechanic, a cook with a red headscarf, and three townspeople. They are the authority for style: size of the people, proportions, line, number of tones, muted warm wasteland colours, light from the upper left.
+- child.png: an approved small boy from the same game in the same scale. He is the authority for the boy.
+Task: one sheet with SIX drawings, six columns, one row:
+1 the BOY from child.png, facing RIGHT, holding up a dented tin cup with both hands to somebody taller, hopeful.
+2 the same BOY, seen from the side, walking RIGHT very carefully with the full tin cup held in front of him in both hands, eyes on the water, tongue between his lips.
+3 the woman in the blue apron from people.png (fifth person), without the basin: standing, facing RIGHT, holding an empty tin bucket in front of her with both hands.
+4 the same woman, facing LEFT, carrying the now full bucket away with one hand, leaning a little against the weight, the other arm out for balance.
+5 the old man with the wide hat from people.png (fourth person), without the rake: standing, facing RIGHT, one empty tin bucket in each hand hanging down.
+6 the same old man seen facing LEFT, one hand at his hat as a thank-you, a full bucket in the other.
+Canvas 3240x900, six cells of 540x900. Heights as in people.png and child.png at the same scale. Soles stand on the line 100 pixels above the lower edge (y=800).
+Outline near-black brown, one art pixel wide. Four or five flat tones per material, big clear shapes. No glow, no soft shading, no dithering, no single stray pixels.
+OUTPUT: 1 art pixel = a 5x5 block on one regular grid. Flat background #E4E4E4 that shows through every opening, no ground, no cast shadow, no text, no grid lines. Nothing touches the edge of a cell. Before you finish lay the first drawing beside people.png at the same scale and compare size, line, face and colours; repaint what looks like another game. At most three corrective edits. Save as new.png in the current directory, write no other files. Do not ask questions. Finish with an honest list of what is still wrong.

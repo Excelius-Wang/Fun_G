@@ -145,6 +145,11 @@ func file_path(slot: String) -> String:
 	return folder.path_join(slot + ".json")
 
 
+## Whether anything was ever kept here, readable or not.
+func has(slot: String) -> bool:
+	return FileAccess.file_exists(file_path(slot)) or FileAccess.file_exists(file_path(slot) + ".bak")
+
+
 func read(slot: String) -> Dictionary:
 	message = ""
 	var path := file_path(slot)

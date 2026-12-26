@@ -1,6 +1,6 @@
 #!/bin/bash
 # Launch Oldshore for manual interactive play (no automated replay).
-# Usage: desktop/tools/play.sh [fight]    fight goes straight to the first fight
+# Usage: desktop/tools/play.sh [fight|opening]    straight to the first fight, or to the opening. Neither touches your game
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 source "$root/tools/display.sh"
